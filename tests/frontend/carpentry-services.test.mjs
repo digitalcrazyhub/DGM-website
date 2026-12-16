@@ -181,7 +181,7 @@ test('carpentry-services.html covers all 8 carpentry work types, 5 common requir
     assert.ok(carpentryHtml.includes(`src="${rel.img}"`), `Missing related service image: ${rel.img}`);
   }
 
-  for (const route of ['/index.html', '/services.html', '/residential.html', '/commercial.html', '/maintenance-contracts.html', '/contact.html']) {
+  for (const route of ['/index.html', '/services.html', '/contact.html']) {
     assert.ok(carpentryHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }
 });

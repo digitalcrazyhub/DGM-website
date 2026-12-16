@@ -182,7 +182,7 @@ test('waterproofing-services.html covers all 8 enquiry categories, 5 visible sig
     assert.ok(waterproofingHtml.includes(`src="${rel.img}"`), `Missing related service image: ${rel.img}`);
   }
 
-  for (const route of ['/index.html', '/services.html', '/residential.html', '/commercial.html', '/maintenance-contracts.html', '/contact.html']) {
+  for (const route of ['/index.html', '/services.html', '/contact.html']) {
     assert.ok(waterproofingHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }
 });

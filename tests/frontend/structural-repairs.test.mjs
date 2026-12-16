@@ -181,7 +181,7 @@ test('structural-repairs.html covers all 8 general maintenance enquiry categorie
     assert.ok(structuralHtml.includes(`src="${rel.img}"`), `Missing related service image: ${rel.img}`);
   }
 
-  for (const route of ['/index.html', '/services.html', '/residential.html', '/commercial.html', '/maintenance-contracts.html', '/contact.html']) {
+  for (const route of ['/index.html', '/services.html', '/contact.html']) {
     assert.ok(structuralHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }
 });

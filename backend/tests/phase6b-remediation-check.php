@@ -145,6 +145,38 @@ $baseEnquiry = [
 ];
 
 foreach ([
+    '9876543210' => '9876543210',
+    '+91 98765 43210' => '9876543210',
+    '91-9876543210' => '9876543210',
+] as $phone => $normalizedDigits) {
+    $result = Validator::validatePublicEnquiry(array_merge($baseEnquiry, [
+        'email' => 'meera@example.com',
+        'phone' => $phone,
+    ]));
+    assertTrue($result['valid'] === true, "Valid Indian mobile number must pass Validator: {$phone}");
+    assertTrue(
+        $result['data']['phone_digits'] === $normalizedDigits,
+        "Country code must be removed from normalized phone digits: {$phone}"
+    );
+}
+
+foreach ([
+    '044-2223-4567',
+    '+1 (415) 555-0199',
+    '5987654321',
+    '91+9876543210',
+] as $invalidPhone) {
+    $result = Validator::validatePublicEnquiry(array_merge($baseEnquiry, [
+        'email' => 'meera@example.com',
+        'phone' => $invalidPhone,
+    ]));
+    assertTrue(
+        $result['valid'] === false && isset($result['errors']['phone']),
+        "Invalid Indian mobile number must fail Validator: {$invalidPhone}"
+    );
+}
+
+foreach ([
     'meera@example.com',
     'meera.nair+work@sub.domain.co.in',
     'contact@xn--d1acpjx3f.xn--p1ai',
@@ -537,7 +569,6 @@ try {
         $r = new Request('POST', '/api/v1/admin/cms/navigation-item-create.php', ['content-type' => 'application/json'], [], json_encode([
             'menu_id' => $menuId,
             'label' => 'Verified Guide',
-            'url' => '/maintenance-contracts.html',
             'display_order' => 6,
             'is_active' => 1,
         ], JSON_THROW_ON_ERROR), '127.0.0.1');

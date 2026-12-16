@@ -110,6 +110,13 @@ try {
     $login = $authService->attemptLogin($email, $plainPassword, false, '127.0.0.1');
     integrationAssert(($login['authenticated'] ?? false) === true, 'Valid integration administrator did not authenticate.');
     integrationAssert(isset($login['csrf_token']) && is_string($login['csrf_token']), 'Login did not rotate a CSRF token.');
+    $rotatedPasswordHash = $passwordHasher->hash('Phase2-Rotated-Test!2026');
+    $adminRepository->updatePasswordHash($admin->id, $rotatedPasswordHash);
+    $rotatedPasswordHash = '';
+    integrationAssert(
+        $authService->getAuthenticatedAdmin(false) === null,
+        'Credential rotation did not invalidate the existing administrator session.'
+    );
 
     $activeStage = 'CMS page/section CRUD and revision history';
     $suffix = bin2hex(random_bytes(6));

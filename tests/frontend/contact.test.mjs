@@ -15,14 +15,21 @@ import {
   buildEnquiryPayload,
   resolveQueryPreselection,
   dispatchEnquirySubmission,
+  initPublicEnquiryForm,
 } from '../../assets/js/pages/contact.js';
+import { buildProject } from '../helpers/build-project.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '../..');
 const PUBLIC_DIR = path.join(PROJECT_ROOT, 'dist');
 const CONTACT_HTML_PATH = path.join(PUBLIC_DIR, 'contact.html');
+const HOME_HTML_PATH = path.join(PUBLIC_DIR, 'index.html');
 const CONTACT_CSS_PATH = path.join(PUBLIC_DIR, 'assets', 'css', 'pages', 'contact.css');
 const CONTACT_JS_PATH = path.join(PUBLIC_DIR, 'assets', 'js', 'pages', 'contact.js');
+
+test.before(() => {
+  buildProject({ projectRoot: PROJECT_ROOT, includeFixtures: true });
+});
 
 const APPROVED_NINE_SERVICES = [
   { name: 'Electrical Services', href: 'electrical-services.html', slug: 'electrical-services' },
@@ -94,21 +101,27 @@ test('contact.js pure validation, allowlists, phone/email rules, and query prese
   assert.equal(isValidEmail('not-an-email'), false);
   assert.equal(isValidEmail('user@domain'), false);
 
-  // Flexible phone validation (no single country format assumed)
+  // Indian mobile validation, with or without the +91 country code
   assert.equal(isValidPhone('9840012345'), true);
   assert.equal(isValidPhone('+91 98400 12345'), true);
-  assert.equal(isValidPhone('044-2223-4567'), true);
-  assert.equal(isValidPhone('+1 (415) 555-0199'), true);
+  assert.equal(isValidPhone('91-98400-12345'), true);
+  assert.equal(isValidPhone('044-2223-4567'), false);
+  assert.equal(isValidPhone('+1 (415) 555-0199'), false);
   assert.equal(isValidPhone('12345'), false);
   assert.equal(isValidPhone('12345678901234567'), false);
+  assert.equal(isValidPhone('5980012345'), false);
   assert.equal(isValidPhone('98400-ABCD'), false);
   assert.equal(isValidPhone('91+9840012345'), false);
 
-  // Empty input rejects all 8 required fields + consent
+  assert.equal(isValidEmail('name@bad..example.com'), false);
+  assert.equal(isValidEmail('first_last+maintenance@example.co.in'), true);
+
+  // Empty input rejects every required field, including enquiry type and consent
   const emptyCheck = validateEnquiryInput({});
   assert.equal(emptyCheck.valid, false);
   assert.equal(Object.keys(emptyCheck.errors).length, 9);
   assert.ok(emptyCheck.errors.consent);
+  assert.ok(emptyCheck.errors.enquiry_type);
 
   // Valid input passes cleanly
   const validInput = {
@@ -136,9 +149,16 @@ test('contact.js pure validation, allowlists, phone/email rules, and query prese
   const badService = validateEnquiryInput({ ...validInput, service_required: 'interior-design' });
   assert.equal(badService.valid, false);
   assert.ok(badService.errors.service_required);
+  const missingEnquiryType = validateEnquiryInput({ ...validInput, enquiry_type: '' });
+  assert.equal(missingEnquiryType.valid, false);
+  assert.ok(missingEnquiryType.errors.enquiry_type);
+  const invalidIndianMobile = validateEnquiryInput({ ...validInput, phone: '+1 (415) 555-0199' });
+  assert.equal(invalidIndianMobile.valid, false);
+  assert.ok(invalidIndianMobile.errors.phone);
 
   // Payload builder maps cleanly to PHP 8.4 API contract
   const payload = buildEnquiryPayload(validInput);
+  assert.equal(payload.enquiry_type, 'maintenance_contract');
   assert.equal(payload.service_slug, 'electrical-services');
   assert.equal(payload.enquiry_source, 'contact');
   assert.equal(payload.consent, true);
@@ -171,7 +191,8 @@ test('contact.js dispatchEnquirySubmission never reports false success when back
 
   assert.equal(fetchCalled, false, 'Must not fire network request when data-api-connected="false"');
   assert.equal(disconnected.status, 'not_connected');
-  assert.match(disconnected.message, /not yet connected/i);
+  assert.match(disconnected.message, /currently disabled/i);
+  assert.match(disconnected.message, /not sent or saved/i);
   assert.match(disconnected.message, /dgmfacilityservices@gmail\.com/);
 
   // Future connected flow: CSRF + 201 Created returns success with reference code
@@ -208,6 +229,29 @@ test('contact.js dispatchEnquirySubmission never reports false success when back
   assert.equal(successResult.referenceCode, 'DGM-2026-000001');
   assert.equal(calls.length, 2);
   assert.equal(calls[1].headers['X-CSRF-Token'], 'abc123token');
+
+  const networkFailure = await dispatchEnquirySubmission({
+    isConnected: true,
+    apiEndpoint: '/api/v1/enquiries/create.php',
+    csrfEndpoint: '/api/v1/csrf-token.php',
+    payload: { full_name: 'Test User' },
+    fetchImpl: async () => { throw new Error('offline'); },
+  });
+  assert.equal(networkFailure.status, 'error');
+  assert.match(networkFailure.message, /kept in the form/i);
+  assert.doesNotMatch(networkFailure.message, /offline/);
+
+  const unconfirmedSuccess = await dispatchEnquirySubmission({
+    isConnected: true,
+    apiEndpoint: '/api/v1/enquiries/create.php',
+    csrfEndpoint: '/api/v1/csrf-token.php',
+    payload: { full_name: 'Test User' },
+    fetchImpl: async (url) => url.includes('csrf-token.php')
+      ? { ok: true, status: 200, json: async () => ({ success: true, data: { csrf_token: 'tok' } }) }
+      : { ok: true, status: 201, json: async () => ({ success: true, data: { status: 'received' } }) },
+  });
+  assert.equal(unconfirmedSuccess.status, 'error');
+  assert.match(unconfirmedSuccess.message, /did not confirm a saved submission/i);
 
   // Connected flow hitting 404/network failure still never reports false success
   const missingBackend = await dispatchEnquirySubmission({
@@ -308,8 +352,156 @@ test('contact.js dispatchEnquirySubmission never reports false success when back
     }),
   });
   assert.equal(disabledRes.status, 'not_connected');
-  assert.match(disabledRes.message, /not yet connected/i);
+  assert.match(disabledRes.message, /currently disabled/i);
   assert.doesNotMatch(disabledRes.message, /ENQUIRY_SUBMISSIONS_ENABLED/);
+});
+
+test('public form submission lock blocks a rapid duplicate submit', async () => {
+  const fieldValues = {
+    full_name: 'Ramesh Sundaram',
+    email: 'ramesh@example.com',
+    phone: '+91 98401 23456',
+    property_type: 'apartment',
+    enquiry_type: 'individual_service',
+    service_required: 'electrical-services',
+    location: 'Hasthinapuram, Chennai',
+    message: 'Please inspect the apartment electrical panel.',
+    consent: true,
+    website_url: '',
+  };
+  const fields = Object.fromEntries(Object.entries(fieldValues).map(([name, value]) => [
+    name,
+    {
+      name,
+      value: typeof value === 'boolean' ? '' : value,
+      checked: value === true,
+      type: name === 'consent' ? 'checkbox' : 'text',
+      tagName: name === 'service_required' || name === 'property_type' || name === 'enquiry_type' ? 'SELECT' : 'INPUT',
+      attributes: {},
+      addEventListener() {},
+      setAttribute(key, item) { this.attributes[key] = item; },
+      getAttribute(key) { return this.attributes[key] ?? null; },
+      removeAttribute(key) { delete this.attributes[key]; },
+      focus() {},
+    },
+  ]));
+  const errors = Object.fromEntries(
+    Object.keys(fieldValues)
+      .filter((fieldName) => fieldName !== 'website_url')
+      .map((fieldName) => [fieldName, { hidden: true, textContent: '' }])
+  );
+  const status = {
+    className: 'c-alert',
+    hidden: true,
+    children: [],
+    classList: { add() {}, remove() {} },
+    setAttribute() {},
+    appendChild(child) { this.children.push(child); },
+    focus() {},
+  };
+  const submitLabel = { textContent: 'Submit Enquiry' };
+  const submitButton = {
+    disabled: false,
+    querySelector() { return submitLabel; },
+  };
+  const formAttributes = {
+    'data-api-connected': 'true',
+    'data-api-endpoint': '/api/v1/enquiries/create.php',
+    'data-csrf-endpoint': '/api/v1/csrf-token.php',
+  };
+  let submitHandler;
+  let busyStarts = 0;
+  const form = {
+    tagName: 'FORM',
+    dataset: {},
+    attributes: formAttributes,
+    addEventListener(eventName, handler) {
+      if (eventName === 'submit') submitHandler = handler;
+    },
+    querySelector(selector) {
+      const fieldMatch = selector.match(/^\[name="([^"]+)"\]$/);
+      if (fieldMatch) return fields[fieldMatch[1]] ?? null;
+      const errorMatch = selector.match(/^\[data-field-error="([^"]+)"\]$/);
+      if (errorMatch) return errors[errorMatch[1]] ?? null;
+      if (selector === '[data-form-status]') return status;
+      if (selector === '[data-form-submit]') return submitButton;
+      if (selector === '[data-consent-wrapper]') return { classList: { add() {}, remove() {} } };
+      return null;
+    },
+    getAttribute(key) { return this.attributes[key] ?? null; },
+    setAttribute(key, value) {
+      this.attributes[key] = value;
+      if (key === 'aria-busy' && value === 'true') busyStarts += 1;
+    },
+    removeAttribute(key) { delete this.attributes[key]; },
+    reset() {},
+  };
+  const previousDocument = globalThis.document;
+  const createNode = () => ({
+    children: [],
+    setAttribute() {},
+    appendChild(child) { this.children.push(child); },
+  });
+  globalThis.document = {
+    createElementNS: createNode,
+    createElement: createNode,
+    createTextNode(text) { return { textContent: text }; },
+  };
+
+  try {
+    initPublicEnquiryForm(form);
+    const first = submitHandler({ preventDefault() {} });
+    const second = submitHandler({ preventDefault() {} });
+    await Promise.all([first, second]);
+
+    assert.equal(busyStarts, 1, 'Only the first submit should enter the in-flight state');
+    assert.equal(submitButton.disabled, false, 'Submit control should be re-enabled after completion');
+    assert.equal(status.hidden, false, 'The first submit should render the unavailable-gate notice');
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
+});
+
+test('homepage and Contact forms share the complete, canonical enquiry contract', () => {
+  const homeHtml = fs.readFileSync(HOME_HTML_PATH, 'utf8');
+  const contactHtml = readCompiledContactHtml();
+  const requiredNames = [
+    'full_name',
+    'email',
+    'phone',
+    'enquiry_type',
+    'service_required',
+    'property_type',
+    'location',
+    'message',
+    'consent',
+  ];
+
+  for (const [page, html, formId] of [
+    ['home', homeHtml, 'home-enquiry-form'],
+    ['contact', contactHtml, 'dgm-enquiry-form'],
+  ]) {
+    const formMatch = html.match(new RegExp(`<form\\b(?=[^>]*id="${formId}")[^>]*>[\\s\\S]*?<\\/form>`, 'i'));
+    assert.ok(formMatch, `Missing ${page} enquiry form`);
+    const formHtml = formMatch[0];
+    assert.match(formHtml, /method="post"/i);
+    assert.match(formHtml, /action="\/api\/v1\/enquiries\/create\.php"/);
+    assert.match(formHtml, /data-api-endpoint="\/api\/v1\/enquiries\/create\.php"/);
+    assert.match(formHtml, /data-csrf-endpoint="\/api\/v1\/csrf-token\.php"/);
+    assert.match(formHtml, /data-api-connected="true"/);
+    assert.doesNotMatch(formHtml, /<button[^>]*\bdisabled\b/i);
+
+    for (const name of requiredNames) {
+      assert.match(formHtml, new RegExp(`name="${name}"`), `${page} form is missing ${name}`);
+    }
+
+    const serviceOptions = [...formHtml.matchAll(/<option value="([^"]+)">/g)]
+      .map((match) => match[1])
+      .filter((value) => value === 'general-enquiry' || SERVICE_REQUIRED_OPTIONS.some((option) => option.value === value));
+    assert.equal(serviceOptions.length, 10, `${page} form must offer the same 9 services and General Enquiry`);
+    assert.doesNotMatch(formHtml, /value="(?:amc|maintenance-contract|ams)"/i);
+  }
 });
 
 test('compiled public/contact.html satisfies SEO, canonical, single H1, active nav, and verified JSON-LD', () => {
@@ -387,15 +579,8 @@ test('compiled public/contact.html renders all 12 sections, verified contact det
 
   // All required section IDs & landmarks
   const requiredSectionIds = [
-    'enquiry-preparation',
     'contact-details',
-    'enquiry-options',
-    'residential-enquiries',
-    'commercial-enquiries',
-    'contract-enquiries',
     'enquiry-form',
-    'location-map',
-    'approved-services',
     'contact-faq',
   ];
   for (const id of requiredSectionIds) {
@@ -416,20 +601,17 @@ test('compiled public/contact.html renders all 12 sections, verified contact det
   assert.ok(html.includes('Doorstep General Maintenance'));
   assert.ok(html.includes('Quality Work. Every Time.'));
 
-  // Links to Residential, Commercial, Maintenance Contracts, Services, Privacy Policy
-  assert.match(html, /href="residential\.html"/);
-  assert.match(html, /href="commercial\.html"/);
-  assert.match(html, /href="maintenance-contracts\.html"/);
+  // Links to Services and Privacy Policy
   assert.match(html, /href="services\.html"/);
   assert.match(html, /href="privacy-policy\.html"/);
 
-  // Main form configuration: POST method, configurable API endpoint, disconnected in frontend phase
+  // Main form configuration: canonical API endpoint remains behind the disabled feature gate
   assert.match(html, /id="dgm-enquiry-form"/);
   assert.match(html, /method="post"/i);
   assert.match(html, /data-api-endpoint="\/api\/v1\/enquiries\/create\.php"/);
-  assert.match(html, /data-api-connected="false"/);
+  assert.match(html, /data-api-connected="true"/);
 
-  // Exact 8 required fields + unchecked consent checkbox
+  // Required fields + unchecked consent checkbox
   const requiredFieldIds = [
     'contact-full-name',
     'contact-email',
@@ -466,26 +648,6 @@ test('compiled public/contact.html renders all 12 sections, verified contact det
     );
   }
 
-  // Section 9 displays exactly 9 approved service cards
-  const servicesSectionMatch = html.match(/<section id="approved-services"[\s\S]*?<\/section>/);
-  assert.ok(servicesSectionMatch, 'Missing #approved-services section');
-  const serviceCards = servicesSectionMatch[0].match(/class="c-service-link-card"/g) || [];
-  assert.equal(serviceCards.length, 9, `Expected exactly 9 service cards in Section 9, found ${serviceCards.length}`);
-  for (const svc of APPROVED_NINE_SERVICES) {
-    assert.ok(
-      servicesSectionMatch[0].includes(`href="${svc.href}"`),
-      `Missing service link ${svc.href} in Section 9`
-    );
-    assert.ok(
-      servicesSectionMatch[0].includes(svc.name),
-      `Missing service title ${svc.name} in Section 9`
-    );
-  }
-
-  // Section 8 map placeholder (no unverified Google Maps iframe or URL)
-  assert.match(html, /data-map-slot="pending-pin-verification"/);
-  assert.doesNotMatch(html, /<iframe/i, 'Must not embed unverified map iframe');
-  assert.doesNotMatch(html, /google\.com\/maps|goo\.gl\/maps|maps\.app\.goo\.gl/i, 'Must not invent Google Maps URL');
 });
 
 test('contact.html and contact.js enforce strict security, privacy, and factual boundaries', () => {

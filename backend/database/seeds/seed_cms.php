@@ -2,7 +2,7 @@
 
 /**
  * DGM Facility Services — CMS Initial Data Seed Script.
- * Idempotently seeds the 20 existing public pages, default design tokens, and site settings.
+ * Idempotently seeds the 17 existing public pages, default design tokens, and site settings.
  * CLI-only execution guard.
  */
 
@@ -98,13 +98,12 @@ foreach ($defaultTokens as [$k, $v, $c]) {
 }
 fwrite(STDOUT, "[OK] Seeded default design tokens successfully.\n");
 
-// 3. Seed the 20 Existing Public Pages
+// 3. Seed the 17 Existing Public Pages
 $existingPages = [
     ['DGM Facility Services — Professional Property Maintenance', 'index', 'default', 1, 1],
     ['About Us — DGM Facility Services', 'about', 'default', 1, 6],
     ['Our Services — DGM Facility Services', 'services', 'default', 1, 2],
     ['Contact Us — DGM Facility Services', 'contact', 'default', 1, 7],
-    ['Annual Maintenance Contracts — DGM Facility Services', 'maintenance-contracts', 'default', 1, 5],
     ['DGM Facility Services Gallery', 'gallery', 'default', 0, 0],
     ['Professional Electrical Services — DGM Facility Services', 'electrical-services', 'service', 0, 0],
     ['Expert Plumbing & Pipework Services — DGM Facility Services', 'plumbing-services', 'service', 0, 0],
@@ -115,8 +114,6 @@ $existingPages = [
     ['Expert Carpentry & Woodwork Services — DGM Facility Services', 'carpentry-services', 'service', 0, 0],
     ['Structural Repair & Restoration Services — DGM Facility Services', 'structural-repairs', 'service', 0, 0],
     ['Professional Waterproofing Solutions — DGM Facility Services', 'waterproofing-services', 'service', 0, 0],
-    ['Residential Property Maintenance — DGM Facility Services', 'residential', 'default', 1, 3],
-    ['Commercial Facility Management — DGM Facility Services', 'commercial', 'default', 1, 4],
     ['Privacy Policy — DGM Facility Services', 'privacy-policy', 'legal', 0, 0],
     ['Terms & Conditions — DGM Facility Services', 'terms', 'legal', 0, 0],
     ['Page Not Found — DGM Facility Services', '404', 'error', 0, 0],
@@ -140,7 +137,7 @@ foreach ($existingPages as [$title, $slug, $template, $navVisible, $navOrder]) {
         ':seo_desc' => $title . ' — Residential and commercial property maintenance services in Chennai by DGM Facility Services.',
     ]);
 }
-fwrite(STDOUT, "[OK] Seeded the 20 existing public pages successfully.\n");
+fwrite(STDOUT, "[OK] Seeded the 17 existing public pages successfully.\n");
 fwrite(STDOUT, "\nCMS database initialization and seeding completed successfully.\n");
 $pdo->commit();
 } catch (Throwable $exception) {

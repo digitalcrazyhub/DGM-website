@@ -14,8 +14,8 @@ final class Validator
     public const MIN_FULL_NAME_LENGTH = 2;
     public const MAX_EMAIL_LENGTH = 190;
     public const MAX_PHONE_LENGTH = 30;
-    public const MIN_PHONE_DIGITS = 7;
-    public const MAX_PHONE_DIGITS = 15;
+    public const MIN_PHONE_DIGITS = 10;
+    public const MAX_PHONE_DIGITS = 12;
     public const MAX_LOCATION_LENGTH = 120;
     public const MIN_LOCATION_LENGTH = 2;
     public const MIN_MESSAGE_LENGTH = 10;
@@ -108,19 +108,21 @@ final class Validator
                 $errors['email'] = 'Please enter your email address.';
             } elseif (
                 strlen($email) > self::MAX_EMAIL_LENGTH
-                || filter_var($email, FILTER_VALIDATE_EMAIL) === false
+                || !self::hasValidEmailLocalPart($email)
                 || !self::hasValidEmailDomain($email)
             ) {
                 $errors['email'] = 'Please enter a valid email address (for example, name@example.com).';
             }
         }
 
-        // 3. phone (strict parity with approved contact.js rules: 7-15 digits, optional leading +)
+        // 3. phone (10-digit Indian mobile, optionally prefixed by +91)
         if (!isset($errors['phone'])) {
             if ($phone === '') {
                 $errors['phone'] = 'Please enter your phone number.';
             } elseif (!self::isValidPhone($phone, $phoneDigits)) {
-                $errors['phone'] = 'Please enter a valid phone number containing 7 to 15 digits.';
+                $errors['phone'] = 'Please enter a valid 10-digit Indian mobile number, optionally prefixed by +91.';
+            } else {
+                $phoneDigits = self::normalizeIndianMobileDigits($phoneDigits) ?? $phoneDigits;
             }
         }
 
@@ -200,8 +202,31 @@ final class Validator
             }
         }
 
-        $digitCount = strlen($digits);
-        return $digitCount >= self::MIN_PHONE_DIGITS && $digitCount <= self::MAX_PHONE_DIGITS;
+        return self::normalizeIndianMobileDigits($digits) !== null;
+    }
+
+    private static function normalizeIndianMobileDigits(string $digits): ?string
+    {
+        if (strlen($digits) === self::MAX_PHONE_DIGITS && str_starts_with($digits, '91')) {
+            $digits = substr($digits, 2);
+        }
+
+        return strlen($digits) === self::MIN_PHONE_DIGITS
+            && preg_match('/^[6-9]\d{9}$/', $digits) === 1
+                ? $digits
+                : null;
+    }
+
+    private static function hasValidEmailLocalPart(string $email): bool
+    {
+        $atPos = strrpos($email, '@');
+        if ($atPos === false) {
+            return false;
+        }
+
+        $localPart = substr($email, 0, $atPos);
+        return strlen($localPart) <= 64
+            && preg_match('/^[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*$/D', $localPart) === 1;
     }
 
     private static function hasValidEmailDomain(string $email): bool

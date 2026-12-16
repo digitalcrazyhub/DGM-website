@@ -15,8 +15,7 @@ const PAGE_NAMES = [
   'index.html', 'about.html', 'services.html', 'electrical-services.html',
   'plumbing-services.html', 'ac-services.html', 'deep-cleaning.html',
   'pest-control-services.html', 'painting-services.html', 'carpentry-services.html',
-  'structural-repairs.html', 'waterproofing-services.html', 'residential.html',
-  'commercial.html', 'maintenance-contracts.html', 'gallery.html', 'contact.html',
+  'structural-repairs.html', 'waterproofing-services.html', 'gallery.html', 'contact.html',
   'privacy-policy.html', 'terms.html', '404.html',
 ];
 
@@ -25,7 +24,7 @@ test('PHP CLI assembler creates a standalone deployable tree without exposing ba
   const outputRoot = path.join(PROJECT_ROOT, outputDir);
   t.after(() => fs.rmSync(outputRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   const { builtFiles, copiedStyles } = buildProject({ projectRoot: PROJECT_ROOT, outputDir });
-  assert.equal(builtFiles.length, 40);
+  assert.equal(builtFiles.length, 37);
   for (const page of PAGE_NAMES) assert.ok(fs.existsSync(path.join(outputRoot, page)), `Missing compiled ${page}`);
   for (const page of [
     'admin/index.html',
@@ -51,7 +50,7 @@ test('PHP CLI assembler creates a standalone deployable tree without exposing ba
   ]) {
     assert.ok(fs.existsSync(path.join(outputRoot, page)), `Missing compiled ${page}`);
   }
-  assert.equal(copiedStyles.length, 24);
+  assert.equal(copiedStyles.length, 21);
   for (const mod of [
     'login.js', 'api.js', 'shell.js', 'dashboard.js', 'account.js',
     'enquiries.js', 'notifications.js', 'activity.js', 'users.js',

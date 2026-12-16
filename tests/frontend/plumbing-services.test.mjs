@@ -145,7 +145,7 @@ test('plumbing-services.html covers all 8 plumbing work types, water/electrical 
     assert.ok(plumbingHtml.includes(`src="${rel.img}"`), `Missing related service image: ${rel.img}`);
   }
 
-  for (const route of ['/index.html', '/services.html', '/residential.html', '/commercial.html', '/maintenance-contracts.html', '/contact.html']) {
+  for (const route of ['/index.html', '/services.html', '/contact.html']) {
     assert.ok(plumbingHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }
 });

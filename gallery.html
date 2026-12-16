@@ -479,38 +479,122 @@
 </section>
 
     <!-- Section 2: Gallery Introduction and Authenticity Notice -->
-    <section class="l-section" aria-labelledby="gallery-intro-heading">
-      <div class="l-container">
-        <div class="p-gal-intro" data-reveal>
-          <div class="p-gal-intro__copy">
-            <div class="c-section-heading u-mb-4">
-              <span class="c-section-heading__eyebrow">Visual Reference Guide</span>
-              <h2 id="gallery-intro-heading">Illustrative Visuals Across Our Nine Approved Maintenance Services</h2>
-            </div>
-            <p class="t-body">
-              This gallery provides clear visual context for the types of residential and commercial property areas covered by <strong>DGM Facility Services</strong> (Doorstep General Maintenance) in Chennai. Every section corresponds strictly to our nine approved maintenance services—helping homeowners, apartment owners, residential associations, and commercial property managers review service scopes before enquiring.
-            </p>
-            <p class="t-body">
-              While verified company project photographs are being collected and approved for publication, this gallery presents clearly labelled illustrative service visuals only. Once genuine DGM project photographs are supplied, they will be published in a separate verified section with strictly factual descriptions supported by the supplied details.
-            </p>
-          </div>
-
-          <aside class="c-authenticity-notice" role="note" aria-labelledby="authenticity-notice-heading">
-            <div class="c-authenticity-notice__head">
-              <svg class="c-icon c-authenticity-notice__icon" aria-hidden="true" focusable="false">
-                <use href="assets/icons/lucide-sprite.svg#icon-alert-circle"></use>
-              </svg>
-              <h3 id="authenticity-notice-heading" class="c-authenticity-notice__title">Authenticity Notice</h3>
-            </div>
-            <p class="c-authenticity-notice__statement">
-              Illustrative service visuals are shown for reference. They are not photographs of completed DGM projects.
-            </p>
-            <p class="c-authenticity-notice__detail">
-              No depicted residence, office, fitting, or building surface is claimed to belong to a DGM client or represent completed work. Every visual below carries an explicit illustrative notice.
-            </p>
-          </aside>
+    <section class="gallery2-section l-section" aria-labelledby="gallery-intro-heading" data-gallery2-root>
+      <div class="l-container gallery2-container">
+        <div class="gallery2-heading" data-reveal>
+          <h2 id="gallery-intro-heading" class="gallery2-title">DGM Facility Services Gallery</h2>
+          <p class="gallery2-description">
+            Browse illustrative visual references across DGM Facility Services&rsquo; nine approved residential and commercial maintenance categories in Chennai.
+          </p>
         </div>
+
+        <div class="gallery2-filter-shell" role="group" aria-label="Filter gallery by approved service category">
+          <button type="button" class="gallery2-filter is-active" data-gallery2-filter="all" aria-pressed="true">
+            <span class="gallery2-filter-name">All Projects</span>
+            <span class="gallery2-filter-count">25</span>
+          </button>
+          <button type="button" class="gallery2-filter" data-gallery2-filter="electrical-services" aria-pressed="false">
+            <span class="gallery2-filter-name">Electrical Services</span>
+            <span class="gallery2-filter-count">3</span>
+          </button>
+          <button type="button" class="gallery2-filter" data-gallery2-filter="plumbing-services" aria-pressed="false">
+            <span class="gallery2-filter-name">Plumbing Services</span>
+            <span class="gallery2-filter-count">3</span>
+          </button>
+          <button type="button" class="gallery2-filter" data-gallery2-filter="ac-services" aria-pressed="false">
+            <span class="gallery2-filter-name">AC Services</span>
+            <span class="gallery2-filter-count">3</span>
+          </button>
+          <button type="button" class="gallery2-filter" data-gallery2-filter="deep-cleaning" aria-pressed="false">
+            <span class="gallery2-filter-name">Deep Cleaning</span>
+            <span class="gallery2-filter-count">2</span>
+          </button>
+          <button type="button" class="gallery2-filter" data-gallery2-filter="pest-control-services" aria-pressed="false">
+            <span class="gallery2-filter-name">Pest Control Services</span>
+            <span class="gallery2-filter-count">2</span>
+          </button>
+          <button type="button" class="gallery2-filter" data-gallery2-filter="painting-services" aria-pressed="false">
+            <span class="gallery2-filter-name">Painting Services</span>
+            <span class="gallery2-filter-count">2</span>
+          </button>
+          <button type="button" class="gallery2-filter" data-gallery2-filter="carpentry-services" aria-pressed="false">
+            <span class="gallery2-filter-name">Carpentry Services</span>
+            <span class="gallery2-filter-count">2</span>
+          </button>
+          <button type="button" class="gallery2-filter" data-gallery2-filter="structural-repairs" aria-pressed="false">
+            <span class="gallery2-filter-name">Structural Repairs</span>
+            <span class="gallery2-filter-count">2</span>
+          </button>
+          <button type="button" class="gallery2-filter" data-gallery2-filter="waterproofing-services" aria-pressed="false">
+            <span class="gallery2-filter-name">Waterproofing Services</span>
+            <span class="gallery2-filter-count">2</span>
+          </button>
+        </div>
+
+        <div class="gallery2-grid" data-gallery2-grid aria-live="polite"></div>
       </div>
+
+      <script type="module">
+        const root = document.querySelector('[data-gallery2-root]');
+        if (root) {
+          const grid = root.querySelector('[data-gallery2-grid]');
+          const cards = Array.from(document.querySelectorAll('.c-gal-card'));
+
+          for (const card of cards) {
+            grid.appendChild(card);
+          }
+
+          document.querySelectorAll('.p-gal-nav').forEach((element) => element.remove());
+          document.querySelectorAll('[data-gallery-section]').forEach((element) => element.remove());
+          document.querySelectorAll('#gallery-property-contexts').forEach((element) => element.remove());
+
+          const filters = Array.from(root.querySelectorAll('[data-gallery2-filter]'));
+
+          const applyFilter = (slug) => {
+            let visibleCount = 0;
+
+            for (const filter of filters) {
+              const active = filter.getAttribute('data-gallery2-filter') === slug;
+              filter.classList.toggle('is-active', active);
+              filter.setAttribute('aria-pressed', String(active));
+            }
+
+            for (const card of cards) {
+              const trigger = card.querySelector('[data-lightbox-trigger]');
+              const category = trigger ? trigger.getAttribute('data-item-category') : '';
+              const visible = slug === 'all' || category === slug;
+              card.hidden = !visible;
+              if (visible) visibleCount += 1;
+            }
+
+            const allFilterCount = root.querySelector('[data-gallery2-filter="all"] .gallery2-filter-count');
+            if (allFilterCount) allFilterCount.textContent = String(cards.length);
+          };
+
+          for (const filter of filters) {
+            filter.addEventListener('click', () => {
+              applyFilter(filter.getAttribute('data-gallery2-filter'));
+            });
+          }
+
+          const counts = new Map();
+          for (const card of cards) {
+            const trigger = card.querySelector('[data-lightbox-trigger]');
+            const category = trigger ? trigger.getAttribute('data-item-category') : '';
+            if (category) counts.set(category, (counts.get(category) || 0) + 1);
+          }
+
+          for (const filter of filters) {
+            const slug = filter.getAttribute('data-gallery2-filter');
+            if (slug !== 'all') {
+              const count = filter.querySelector('.gallery2-filter-count');
+              if (count) count.textContent = String(counts.get(slug) || 0);
+            }
+          }
+
+          applyFilter('all');
+        }
+      </script>
     </section>
 
     <!-- Section 3: Accessible Gallery Category Navigation (All + Exact 9 Approved Services) -->

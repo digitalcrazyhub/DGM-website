@@ -58,7 +58,7 @@ Author genuinely useful, corporate-grade, Chennai-focused website copy and imple
 1. **Pull Page Blueprint:** Inspect the target public HTML and existing related pages before changing copy or structure.
 2. **Draft Metadata & Schema First:** Write unique `<title>`, `<meta description>`, `<link rel="canonical">`, OG/Twitter meta tags, and validated JSON-LD matching existing page conventions.
 3. **Write Structured, Actionable Copy:** Use concise 2–3 sentence paragraphs, concrete scope bullets, clear Indian English corporate terminology, and genuine FAQs—zero fluff.
-4. **Wire Internal Links:** Add accurate breadcrumb links, approved related-service links, and conversion links to `maintenance-contracts.html` and `contact.html?service=<slug>`.
+4. **Wire Internal Links:** Add accurate breadcrumb links, approved related-service links, and conversion links to `contact.html?service=<slug>`.
 5. **Run Factual & Technical SEO Audit:** Validate JSON-LD syntax, check single `<h1>` and sequential headings, verify exact 9 service names/slugs, verify `sitemap.xml` count (19) and `404.html` `noindex`, and cross-check every factual statement against live project files.
 
 ---
@@ -80,7 +80,7 @@ Author genuinely useful, corporate-grade, Chennai-focused website copy and imple
 - Reusing generic template copy across the 9 service pages with only the service name swapped (creates thin/duplicate SEO content).
 - Adding `FAQPage` JSON-LD whose answers differ from—or aren't visible in—the page's HTML accordion.
 - Including `/404.html` or `/admin/` inside `sitemap.xml`, or forgetting `ErrorDocument 404 /404.html` so Apache returns soft-404 `200 OK`.
-- Forgetting to link `index.html`, `services.html`, `residential.html`, `commercial.html`, and `maintenance-contracts.html` consistently to all 9 approved service pages.
+- Forgetting to link `index.html`, `services.html`, and `contact.html` consistently to all 9 approved service pages.
 
 ---
 

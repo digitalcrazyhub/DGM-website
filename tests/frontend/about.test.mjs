@@ -16,20 +16,19 @@ const APPROVED_NINE_SERVICES = [
   { name: 'Electrical Services', href: 'electrical-services.html' },
   { name: 'Plumbing Services', href: 'plumbing-services.html' },
   { name: 'AC Services', href: 'ac-services.html' },
-  { name: 'Deep Cleaning', href: '/deep-cleaning.html' },
+  { name: 'Deep Cleaning', href: 'deep-cleaning.html' },
   { name: 'Pest Control Services', href: 'pest-control-services.html' },
   { name: 'Painting Services', href: 'painting-services.html' },
   { name: 'Carpentry Services', href: 'carpentry-services.html' },
-  { name: 'Structural Repairs', href: '/structural-repairs.html' },
+  { name: 'Structural Repairs', href: 'structural-repairs.html' },
   { name: 'Waterproofing Services', href: 'waterproofing-services.html' },
 ];
 
 const CUSTOMER_SEGMENTS = [
-  'Homeowners',
-  'Apartment Owners',
-  'Residential Associations',
-  'Commercial Property Owners',
-  'Office &amp; Building Managers',
+  'Residential Maintenance',
+  'Commercial Facility Management',
+  'Hospital Facility Maintenance',
+  'Corporate Office Maintenance',
 ];
 
 let aboutHtml = '';
@@ -103,7 +102,7 @@ test('about.html structured data parses cleanly with verified facts only and mat
   assert.equal(breadcrumb.itemListElement[1].item, 'https://dgmfacilityservices.com/about.html');
 });
 
-test('about.html presents all 9 approved services, all 5 customer segments, verified company info, and planned routes', () => {
+test('about.html presents Homepage About DGM, all 9 approved services, 4 property sectors, and verified company info', () => {
   const aboutServiceCards = aboutHtml.match(/<li class="c-about-service-card">/g) || [];
   assert.equal(aboutServiceCards.length, 9, `Expected exactly 9 service cards on about.html, found ${aboutServiceCards.length}`);
 
@@ -124,19 +123,14 @@ test('about.html presents all 9 approved services, all 5 customer segments, veri
   assert.ok(aboutHtml.includes('DGM Facility Services'));
   assert.ok(aboutHtml.includes('Doorstep General Maintenance'));
   assert.ok(aboutHtml.includes('Quality Work. Every Time.'));
-  assert.ok(aboutHtml.includes('Partnership'));
-  assert.ok(aboutHtml.includes('Hasthinapuram'));
-  assert.ok(aboutHtml.includes('600064'));
   assert.ok(aboutHtml.includes('dgmfacilityservices@gmail.com'));
+  assert.doesNotMatch(aboutHtml, /Who We Are|Our Commitment|Structured Ongoing Property Upkeep|Explore Maintenance Contracts/);
 
   // Key internal routes
   for (const route of [
-    '/index.html',
-    '/services.html',
-    '/residential.html',
-    '/commercial.html',
-    '/maintenance-contracts.html',
-    '/contact.html',
+    'index.html',
+    'services.html',
+    'contact.html',
   ]) {
     assert.ok(aboutHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }

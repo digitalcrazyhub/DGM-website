@@ -171,7 +171,7 @@ test('deep-cleaning.html covers all 8 deep cleaning types, 5 common requirements
     assert.ok(cleaningHtml.includes(`src="${rel.img}"`), `Missing related service image: ${rel.img}`);
   }
 
-  for (const route of ['/index.html', '/services.html', '/residential.html', '/commercial.html', '/maintenance-contracts.html', '/contact.html']) {
+  for (const route of ['/index.html', '/services.html', '/contact.html']) {
     assert.ok(cleaningHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }
 });

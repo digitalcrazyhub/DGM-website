@@ -1,9 +1,8 @@
 /**
- * DGM Facility Services — Contact Enquiry Form Module (contact.html)
+ * DGM Facility Services — Shared Public Enquiry Form Module
  *
  * Architecture & Privacy Rules:
- * - Frontend-only phase: NEVER reports a fake submission success when no backend
- *   endpoint is connected (data-api-connected="false").
+ * - Homepage and Contact forms share this canonical enquiry transport.
  * - Prepared for future Core PHP 8.4 + MySQL (PDO) JSON integration:
  *   GET  /api/v1/csrf-token.php  (credentials: 'same-origin')
  *   POST /api/v1/enquiries/create.php (Content-Type: application/json, X-CSRF-Token)
@@ -56,7 +55,7 @@ const PROPERTY_TYPE_SET = new Set(PROPERTY_TYPE_OPTIONS.map((o) => o.value));
 const ENQUIRY_TYPE_SET = new Set(ENQUIRY_TYPE_OPTIONS.map((o) => o.value));
 const SERVICE_REQUIRED_SET = new Set(SERVICE_REQUIRED_OPTIONS.map((o) => o.value));
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EMAIL_LOCAL_RE = /^[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*$/;
 const PHONE_ALLOWED_CHARS_RE = /^[+\d\s().-]+$/;
 
 /**
@@ -67,13 +66,17 @@ const PHONE_ALLOWED_CHARS_RE = /^[+\d\s().-]+$/;
 export function isValidEmail(value) {
   const trimmed = String(value ?? '').trim();
   if (trimmed.length === 0 || trimmed.length > 190) return false;
-  return EMAIL_RE.test(trimmed);
+  const atIndex = trimmed.indexOf('@');
+  if (atIndex <= 0 || atIndex !== trimmed.lastIndexOf('@')) return false;
+
+  const localPart = trimmed.slice(0, atIndex);
+  const domain = trimmed.slice(atIndex + 1);
+  if (localPart.length > 64 || !EMAIL_LOCAL_RE.test(localPart)) return false;
+  return hasValidEmailDomain(domain);
 }
 
 /**
- * Validates a phone number without assuming a single international format.
- * Permits digits, optional leading '+', spaces, hyphens, dots, and parentheses,
- * requiring between 7 and 15 numeric digits.
+ * Validates an Indian mobile number with an optional +91 country code.
  * @param {string} value
  * @returns {boolean}
  */
@@ -85,8 +88,22 @@ export function isValidPhone(value) {
   if (trimmed.includes('+') && (trimmed.indexOf('+') !== 0 || trimmed.lastIndexOf('+') !== 0)) {
     return false;
   }
-  const digitCount = (trimmed.match(/\d/g) || []).length;
-  return digitCount >= 7 && digitCount <= 15;
+  let nationalNumber = trimmed.replace(/\D/g, '');
+  if (nationalNumber.length === 12 && nationalNumber.startsWith('91')) {
+    nationalNumber = nationalNumber.slice(2);
+  }
+  return /^[6-9]\d{9}$/.test(nationalNumber);
+}
+
+function hasValidEmailDomain(domain) {
+  if (!domain || domain.length > 253 || !domain.includes('.') || domain.includes('..')) return false;
+  const labels = domain.split('.');
+  return labels.every((label, index) => {
+    if (!label || label.length > 63 || !/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(label)) {
+      return false;
+    }
+    return index !== labels.length - 1 || /^(?:[A-Za-z]{2,}|xn--[A-Za-z0-9]{2,})$/i.test(label);
+  });
 }
 
 /**
@@ -124,7 +141,7 @@ export function validateEnquiryInput(input) {
   if (!phone) {
     errors.phone = 'Please enter your phone number.';
   } else if (!isValidPhone(phone)) {
-    errors.phone = 'Please enter a valid phone number containing 7 to 15 digits.';
+    errors.phone = 'Please enter a valid 10-digit Indian mobile number, optionally prefixed by +91.';
   }
 
   if (!propertyType || !PROPERTY_TYPE_SET.has(propertyType)) {
@@ -245,7 +262,7 @@ export async function dispatchEnquirySubmission({
     return {
       status: 'not_connected',
       message:
-        'The online enquiry form is not yet connected to our enquiry server, so your details were not submitted. Please send your property requirements directly to dgmfacilityservices@gmail.com.',
+        'Online enquiry submissions are currently disabled, so your details were not sent or saved. Please email dgmfacilityservices@gmail.com directly.',
     };
   }
 
@@ -270,7 +287,7 @@ export async function dispatchEnquirySubmission({
         return {
           status: 'not_connected',
           message:
-            'The online enquiry service is currently unavailable, so your details were not submitted. Please email dgmfacilityservices@gmail.com directly.',
+            'The online enquiry service is currently unavailable, so your details were not sent or saved. Please email dgmfacilityservices@gmail.com directly.',
         };
       }
 
@@ -312,7 +329,14 @@ export async function dispatchEnquirySubmission({
 
     if ((response.status === 200 || response.status === 201) && body && body.success === true) {
       const refCode =
-        typeof body.data?.reference_code === 'string' ? body.data.reference_code : undefined;
+        typeof body.data?.reference_code === 'string' ? body.data.reference_code.trim() : '';
+      if (!refCode) {
+        return {
+          status: 'error',
+          message:
+            'The enquiry service did not confirm a saved submission. Your entered details have been preserved—please try again or email dgmfacilityservices@gmail.com directly.',
+        };
+      }
       return {
         status: 'success',
         referenceCode: refCode,
@@ -369,7 +393,7 @@ export async function dispatchEnquirySubmission({
       return {
         status: 'not_connected',
         message:
-          'The online enquiry form is not yet connected to our enquiry server, so your details were not submitted. Please email dgmfacilityservices@gmail.com directly.',
+          'Online enquiry submissions are currently disabled, so your details were not sent or saved. Please email dgmfacilityservices@gmail.com directly.',
       };
     }
 
@@ -399,32 +423,10 @@ const FIELD_ORDER = [
   'consent',
 ];
 
-const FIELD_ELEMENT_IDS = {
-  full_name: 'contact-full-name',
-  email: 'contact-email',
-  phone: 'contact-phone',
-  property_type: 'contact-property-type',
-  enquiry_type: 'contact-enquiry-type',
-  service_required: 'contact-service-required',
-  location: 'contact-location',
-  message: 'contact-message',
-  consent: 'contact-consent',
-};
-
-const ERROR_ELEMENT_IDS = {
-  full_name: 'contact-full-name-error',
-  email: 'contact-email-error',
-  phone: 'contact-phone-error',
-  property_type: 'contact-property-type-error',
-  enquiry_type: 'contact-enquiry-type-error',
-  service_required: 'contact-service-required-error',
-  location: 'contact-location-error',
-  message: 'contact-message-error',
-  consent: 'contact-consent-error',
-};
+const initializedForms = new WeakSet();
 
 /**
- * Renders a safe, DOM-constructed alert inside #contact-form-status.
+ * Renders a safe, DOM-constructed alert inside the form's status region.
  *
  * @param {HTMLElement | null} container
  * @param {'error' | 'warning' | 'success' | 'clear'} variant
@@ -491,21 +493,21 @@ function renderFormStatus(container, variant, title = '', text = '', options = {
 }
 
 /**
- * Initializes Contact page enquiry option pre-selection and form validation/submission.
+ * Initializes one public enquiry form without affecting other page components.
  */
-export function initContactPage() {
-  const form = document.getElementById('dgm-enquiry-form');
-  if (!form) return;
+export function initPublicEnquiryForm(form) {
+  if (!form || form.tagName !== 'FORM' || initializedForms.has(form)) return;
+  initializedForms.add(form);
 
-  const statusContainer = document.getElementById('contact-form-status');
+  const statusContainer = form.querySelector('[data-form-status]');
   const submitBtn = form.querySelector('[data-form-submit]');
   const submitLabel = submitBtn?.querySelector('[data-submit-label]');
   const consentWrapper = form.querySelector('[data-consent-wrapper]');
 
   let isSubmitting = false;
 
-  const getFieldEl = (fieldName) => document.getElementById(FIELD_ELEMENT_IDS[fieldName]);
-  const getErrorEl = (fieldName) => document.getElementById(ERROR_ELEMENT_IDS[fieldName]);
+  const getFieldEl = (fieldName) => form.querySelector(`[name="${fieldName}"]`);
+  const getErrorEl = (fieldName) => form.querySelector(`[data-field-error="${fieldName}"]`);
 
   const readFormValues = () => ({
     full_name: getFieldEl('full_name')?.value ?? '',
@@ -517,7 +519,7 @@ export function initContactPage() {
     location: getFieldEl('location')?.value ?? '',
     message: getFieldEl('message')?.value ?? '',
     consent: Boolean(getFieldEl('consent')?.checked),
-    website_url: document.getElementById('contact-website-url')?.value ?? '',
+    website_url: getFieldEl('website_url')?.value ?? '',
   });
 
   const setFieldError = (fieldName, errorMessage) => {
@@ -555,44 +557,16 @@ export function initContactPage() {
   };
 
   // Optional allowlisted pre-selection from ?service=<slug> or ?type=<enquiry_type>
-  const querySelection = resolveQueryPreselection(window.location.search);
-  if (querySelection.serviceSlug) {
-    const svcSelect = getFieldEl('service_required');
-    if (svcSelect) svcSelect.value = querySelection.serviceSlug;
-  }
-  if (querySelection.enquiryType) {
-    const typeSelect = getFieldEl('enquiry_type');
-    if (typeSelect) typeSelect.value = querySelection.enquiryType;
-  }
-
-  // Section 3 Enquiry Option pre-selection buttons
-  const optionButtons = Array.from(document.querySelectorAll('[data-select-enquiry-type]'));
-  for (const btn of optionButtons) {
-    btn.addEventListener('click', () => {
-      const targetType = btn.getAttribute('data-select-enquiry-type') || '';
-      const targetService = btn.getAttribute('data-select-service') || '';
-
-      const typeSelect = getFieldEl('enquiry_type');
-      if (typeSelect && ENQUIRY_TYPE_SET.has(targetType)) {
-        typeSelect.value = targetType;
-        setFieldError('enquiry_type', '');
-      }
-
+  if (form.dataset.allowQueryPreselection === 'true') {
+    const querySelection = resolveQueryPreselection(window.location.search);
+    if (querySelection.serviceSlug) {
       const svcSelect = getFieldEl('service_required');
-      if (svcSelect && SERVICE_REQUIRED_SET.has(targetService)) {
-        svcSelect.value = targetService;
-        setFieldError('service_required', '');
-      }
-
-      const formSection = document.getElementById('enquiry-form');
-      if (formSection) {
-        formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-      const nameInput = getFieldEl('full_name');
-      if (nameInput) {
-        nameInput.focus({ preventScroll: true });
-      }
-    });
+      if (svcSelect) svcSelect.value = querySelection.serviceSlug;
+    }
+    if (querySelection.enquiryType) {
+      const typeSelect = getFieldEl('enquiry_type');
+      if (typeSelect) typeSelect.value = querySelection.enquiryType;
+    }
   }
 
   // Live error clearing when a visitor corrects an invalid field
@@ -602,6 +576,9 @@ export function initContactPage() {
 
     const eventName = el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input';
     el.addEventListener(eventName, () => {
+      if (statusContainer && !statusContainer.hidden) {
+        renderFormStatus(statusContainer, 'clear');
+      }
       if (el.getAttribute('aria-invalid') === 'true') {
         const current = validateEnquiryInput(readFormValues());
         setFieldError(fieldName, current.errors[fieldName] || '');
@@ -737,8 +714,8 @@ export function initContactPage() {
       renderFormStatus(
         statusContainer,
         'warning',
-        'Online form not yet connected',
-        'Your details passed validation, but this online enquiry form is not yet connected to our backend server and nothing has been sent or saved. Please email your property details directly to our Chennai office:',
+        'Online submission is unavailable',
+        'Your details passed validation, but online enquiry submissions are currently disabled. Nothing has been sent or saved. Please email your property details directly to our Chennai office:',
         { includeEmailLink: true }
       );
       statusContainer?.focus?.();
@@ -754,6 +731,10 @@ export function initContactPage() {
     );
     statusContainer?.focus?.();
   });
+}
+
+export function initContactPage() {
+  initPublicEnquiryForm(document.getElementById('dgm-enquiry-form'));
 }
 
 if (typeof document !== 'undefined') {

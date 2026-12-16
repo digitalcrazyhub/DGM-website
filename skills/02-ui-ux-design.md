@@ -117,7 +117,7 @@ For DGM, the useful visual ideas are composition and rhythm:
 
 All 20 public HTML screens were audited:
 
-- Public root pages: `404.html`, `about.html`, `ac-services.html`, `carpentry-services.html`, `commercial.html`, `contact.html`, `deep-cleaning.html`, `electrical-services.html`, `gallery.html`, `index.html`, `maintenance-contracts.html`, `painting-services.html`, `pest-control-services.html`, `plumbing-services.html`, `privacy-policy.html`, `residential.html`, `services.html`, `structural-repairs.html`, `terms.html`, and `waterproofing-services.html`.
+- Public root pages: `404.html`, `about.html`, `ac-services.html`, `carpentry-services.html`, `contact.html`, `deep-cleaning.html`, `electrical-services.html`, `gallery.html`, `index.html`, `painting-services.html`, `pest-control-services.html`, `plumbing-services.html`, `privacy-policy.html`, `services.html`, `structural-repairs.html`, `terms.html`, and `waterproofing-services.html`.
 - Nine approved service-detail pages were checked as a family, with their unique page copy and shared service presentation patterns.
 
 #### Inspected application screens

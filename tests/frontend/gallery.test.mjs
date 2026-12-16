@@ -105,7 +105,7 @@ test('compiled public/gallery.html satisfies SEO, canonical, single H1, active n
     assert.equal(webPage.mainEntity.itemListElement[i].name, APPROVED_NINE_SERVICES[i].name);
     assert.equal(
       webPage.mainEntity.itemListElement[i].url,
-      `https://dgmfacilityservices.com${APPROVED_NINE_SERVICES[i].href}`
+      `https://dgmfacilityservices.com/${APPROVED_NINE_SERVICES[i].href.replace(/^\//, '')}`
     );
   }
 
@@ -137,7 +137,7 @@ test('public/gallery.html includes all 12 required sections, exact 9 service cat
   );
 
   // Section 3 exact filter buttons: All + 9 approved service categories (10 total)
-  const filterMatches = [...mainHtml.matchAll(/data-gallery-filter="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];
+  const filterMatches = [...mainHtml.matchAll(/class="c-gal-filter-btn[^"]*"[^>]*data-gallery-filter="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g)];
   assert.equal(filterMatches.length, 10, 'Expected exactly 10 filter buttons (All + 9 approved services)');
   assert.equal(filterMatches[0][1], 'all');
   for (let i = 0; i < APPROVED_NINE_SERVICES.length; i++) {
@@ -152,20 +152,20 @@ test('public/gallery.html includes all 12 required sections, exact 9 service cat
       `Missing gallery section/subsection id for ${svc.name}`
     );
     assert.ok(
-      mainHtml.includes(`href="${svc.href}"`),
+      mainHtml.includes(`href="${svc.href.replace(/^\//, '')}"`),
       `Missing direct service link ${svc.href} inside main gallery`
     );
   }
 
   // Section 10: Residential & Commercial property environment links
   assert.ok(mainHtml.includes('id="gallery-property-contexts"'));
-  assert.ok(mainHtml.includes('href="/residential.html"'));
-  assert.ok(mainHtml.includes('href="/commercial.html"'));
+  assert.ok(mainHtml.includes('href="residential.html"'));
+  assert.ok(mainHtml.includes('href="commercial.html"'));
 
   // Section 11: Conversion CTA band linking /contact.html and /services.html
   assert.ok(mainHtml.includes('id="cta-band-heading"'));
-  assert.ok(mainHtml.includes('href="/contact.html"'));
-  assert.ok(mainHtml.includes('href="/services.html"'));
+  assert.ok(mainHtml.includes('href="contact.html"'));
+  assert.ok(mainHtml.includes('href="services.html"'));
 
   // Accessible lightbox modal markup
   assert.ok(html.includes('id="gallery-lightbox"'));

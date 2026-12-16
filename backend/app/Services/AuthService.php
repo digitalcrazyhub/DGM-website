@@ -103,6 +103,7 @@ final class AuthService
             'role' => $updatedAdmin->role,
             'authenticated_at' => $now,
             'last_activity_at' => $now,
+            'credential_fingerprint' => $this->credentialFingerprint($updatedAdmin),
         ]);
 
         $this->logger?->security('Admin login succeeded', [
@@ -166,11 +167,21 @@ final class AuthService
             return null;
         }
 
+        $credentialFingerprint = $authState['credential_fingerprint'] ?? null;
+        if (
+            !is_string($credentialFingerprint)
+            || !hash_equals($this->credentialFingerprint($admin), $credentialFingerprint)
+        ) {
+            $this->sessionManager->destroy($isHttps);
+            return null;
+        }
+
         $this->sessionManager->set(self::SESSION_AUTH_KEY, [
             'admin_id' => $admin->id,
             'role' => $admin->role,
             'authenticated_at' => $authenticatedAt,
             'last_activity_at' => $now,
+            'credential_fingerprint' => $credentialFingerprint,
         ]);
 
         return $admin;
@@ -215,6 +226,16 @@ final class AuthService
             'reason' => $reason,
             'ip' => $clientIp,
         ]);
+    }
+
+    private function credentialFingerprint(AdminUser $admin): string
+    {
+        return hash('sha256', implode("\0", [
+            (string) $admin->id,
+            $admin->email,
+            $admin->role,
+            $admin->passwordHash(),
+        ]));
     }
 
     private static function maskEmail(string $email): string

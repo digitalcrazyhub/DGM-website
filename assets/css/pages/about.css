@@ -5,91 +5,108 @@
    ========================================================================== */
 
 /* ==========================================================================
-   Section 2: Asymmetric Editorial Profile & Corporate Fact Ledger
+   Homepage About DGM Media Split
    ========================================================================== */
-.p-who-grid {
+.c-media-split {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--space-8);
-  align-items: start;
+  align-items: center;
 }
 
 @media (min-width: 1024px) {
-  .p-who-grid {
-    grid-template-columns: 1.3fr 0.7fr;
+  .c-media-split {
+    grid-template-columns: 1.04fr 0.96fr;
     gap: var(--space-12);
   }
 }
 
-.p-who-copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
+.c-media-split__frame {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--color-border-200);
+  box-shadow: var(--shadow-sm);
+  background-color: var(--color-surface-100);
 }
 
-.c-facts-card {
-  background-color: var(--color-surface-50);
-  border: 1px solid var(--color-border-200);
-  border-top: 2px solid var(--color-navy-900);
-  border-radius: var(--radius-md);
-  padding: var(--space-6);
+.c-media-split__img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+}
+
+.c-media-split__content {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
 }
 
-.c-facts-card__title {
-  font-size: var(--text-h4);
-  color: var(--color-navy-900);
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-border-200);
-}
-
-.c-facts-list {
+.c-checklist {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
 }
 
-.c-facts-list__row {
+.c-checklist__item {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-bottom: var(--space-3);
-  border-bottom: 1px solid var(--color-border-200);
-}
-
-.c-facts-list__row:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-
-.c-facts-list__term {
-  font-family: var(--font-heading);
-  font-size: var(--text-xs);
-  font-weight: var(--font-weight-bold);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-eyebrow);
-  color: var(--color-text-muted);
-}
-
-.c-facts-list__value {
+  align-items: flex-start;
+  gap: var(--space-3);
   font-size: var(--text-sm);
   line-height: 1.55;
-  color: var(--color-navy-900);
-  font-weight: var(--font-weight-semibold);
-  overflow-wrap: anywhere;
+  color: var(--color-text-primary);
 }
 
-.c-facts-list__value a {
+.c-checklist__icon {
   color: var(--color-blue-600);
-  font-weight: var(--font-weight-bold);
-  text-decoration: none;
+  margin-top: 2px;
 }
 
-.c-facts-list__value a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+/* ==========================================================================
+   Homepage Who We Serve Sector Cards
+   ========================================================================== */
+.p-sectors__visuals {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .p-sectors__visuals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.c-sector-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-white);
+  border: 1px solid var(--color-border-200);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: border-color var(--dur-base) var(--ease-standard), box-shadow var(--dur-base) var(--ease-standard);
+}
+
+.c-sector-card:hover {
+  border-color: var(--color-navy-900);
+  box-shadow: var(--shadow-sm);
+}
+
+.c-sector-card__img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+
+.c-sector-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  flex: 1;
 }
 
 /* ==========================================================================
@@ -386,133 +403,6 @@
   color: var(--color-navy-900);
   border-bottom: 2px solid var(--color-gold-400);
   padding-bottom: var(--space-1);
-}
-
-/* ==========================================================================
-   Section 8: Commitment Manifesto Band
-   ========================================================================== */
-.p-commitment-band {
-  background-color: var(--color-midnight-navy);
-  color: var(--color-text-on-navy);
-  border-block: 2px solid var(--color-gold-400);
-}
-
-.p-commitment-box {
-  max-width: var(--container-md);
-  margin-inline: auto;
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-5);
-}
-
-.p-commitment-box__eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-heading);
-  font-size: var(--text-h6);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
-  color: var(--color-gold-400);
-}
-
-.p-commitment-box__tagline {
-  font-family: var(--font-heading);
-  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
-  line-height: 1.16;
-  font-weight: var(--font-weight-extrabold);
-  letter-spacing: var(--tracking-tight);
-  color: var(--color-white);
-}
-
-.p-commitment-box__divider {
-  width: 56px;
-  height: 2px;
-  background-color: var(--color-gold-400);
-}
-
-.p-commitment-box__text {
-  font-size: var(--text-lead);
-  line-height: var(--leading-lead);
-  color: var(--color-text-on-navy-muted);
-  max-width: 62ch;
-}
-
-/* ==========================================================================
-   Section 9: Maintenance Contracts Relevance Panel
-   ========================================================================== */
-.c-contracts-panel {
-  background-color: var(--color-surface-50);
-  border: 1px solid var(--color-border-200);
-  border-left: 3px solid var(--color-navy-900);
-  border-radius: var(--radius-md);
-  padding: var(--space-6);
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-6);
-  align-items: center;
-}
-
-@media (min-width: 1024px) {
-  .c-contracts-panel {
-    grid-template-columns: 1.35fr 0.65fr;
-    padding: var(--space-10);
-    gap: var(--space-10);
-  }
-}
-
-.c-contracts-panel__copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.c-contracts-panel__points {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-3);
-}
-
-@media (min-width: 640px) {
-  .c-contracts-panel__points {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.c-contracts-panel__point {
-  background-color: var(--color-white);
-  border: 1px solid var(--color-border-200);
-  border-top: 2px solid var(--color-gold-400);
-  border-radius: var(--radius-sm);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.c-contracts-panel__point-title {
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-navy-900);
-}
-
-.c-contracts-panel__action {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  background-color: var(--color-white);
-  border: 1px solid var(--color-border-200);
-  border-radius: var(--radius-md);
-  padding: var(--space-6);
-}
-
-.c-contracts-panel__action .c-btn {
-  max-width: 100%;
-  white-space: normal;
-  text-align: center;
 }
 
 @media (prefers-reduced-motion: reduce) {

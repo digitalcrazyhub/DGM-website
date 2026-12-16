@@ -9,9 +9,6 @@ const PUBLIC_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 const TWO_LEVEL_INNER_PAGES = [
   { file: 'about.html', h1: 'About Us', crumb: 'About Us' },
   { file: 'services.html', h1: 'Property Maintenance &amp; Facility Services in Chennai', crumb: 'Services' },
-  { file: 'residential.html', h1: 'Residential Property Maintenance in Chennai', crumb: 'Residential' },
-  { file: 'commercial.html', h1: 'Commercial Property Maintenance in Chennai', crumb: 'Commercial' },
-  { file: 'maintenance-contracts.html', h1: 'Property Maintenance Contracts in Chennai', crumb: 'Maintenance Contracts' },
   { file: 'gallery.html', h1: 'DGM Facility Services Gallery', crumb: 'Gallery' },
   { file: 'contact.html', h1: 'Contact Us', crumb: 'Contact' },
   { file: 'privacy-policy.html', h1: 'Privacy Policy', crumb: 'Privacy Policy' },

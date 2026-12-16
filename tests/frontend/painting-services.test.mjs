@@ -178,7 +178,7 @@ test('painting-services.html covers all 8 painting work types, 5 common requirem
     assert.ok(paintingHtml.includes(`src="${rel.img}"`), `Missing related service image: ${rel.img}`);
   }
 
-  for (const route of ['/index.html', '/services.html', '/residential.html', '/commercial.html', '/maintenance-contracts.html', '/contact.html']) {
+  for (const route of ['/index.html', '/services.html', '/contact.html']) {
     assert.ok(paintingHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }
 });

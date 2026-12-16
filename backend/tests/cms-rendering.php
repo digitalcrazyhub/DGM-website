@@ -307,13 +307,12 @@ $unsafeOnlyHtml = $publisher->renderSnapshotPage(
 $assert(!str_contains($unsafeOnlyHtml, 'id="cms-design-tokens"'), 'Unsafe-only tokens do not attach dynamic override stylesheet.');
 $assert(!preg_match('/<style\b/i', $unsafeOnlyHtml), 'Unsafe tokens never produce inline style blocks.');
 
-// Verify all 20 existing public pages resolve dynamically to their exact page CSS without hardcoding
+// Verify all 17 existing public pages resolve dynamically to their exact page CSS without hardcoding
 $expectedCssBySlug = [
     'index' => '/assets/css/pages/home.css',
     'about' => '/assets/css/pages/about.css',
     'services' => '/assets/css/pages/services.css',
     'contact' => '/assets/css/pages/contact.css',
-    'maintenance-contracts' => '/assets/css/pages/maintenance-contracts.css',
     'gallery' => '/assets/css/pages/gallery.css',
     'electrical-services' => '/assets/css/pages/electrical-services.css',
     'plumbing-services' => '/assets/css/pages/plumbing-services.css',
@@ -324,8 +323,6 @@ $expectedCssBySlug = [
     'carpentry-services' => '/assets/css/pages/carpentry-services.css',
     'structural-repairs' => '/assets/css/pages/structural-repairs.css',
     'waterproofing-services' => '/assets/css/pages/waterproofing-services.css',
-    'residential' => '/assets/css/pages/residential.css',
-    'commercial' => '/assets/css/pages/commercial.css',
     'privacy-policy' => '/assets/css/pages/privacy-policy.css',
     'terms' => '/assets/css/pages/terms.css',
     '404' => '/assets/css/pages/404.css',

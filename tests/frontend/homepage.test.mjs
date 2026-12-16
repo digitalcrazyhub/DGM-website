@@ -111,9 +111,6 @@ test('homepage displays all 9 approved services with distinct visuals, exact nam
   for (const plannedRoute of [
     '/about.html',
     '/services.html',
-    '/residential.html',
-    '/commercial.html',
-    '/maintenance-contracts.html',
     '/gallery.html',
     '/contact.html',
     '/privacy-policy.html',
@@ -121,7 +118,6 @@ test('homepage displays all 9 approved services with distinct visuals, exact nam
   ]) {
     assert.ok(indexHtml.includes(`href="${plannedRoute}"`), `Missing planned internal link: ${plannedRoute}`);
   }
-  assert.doesNotMatch(indexHtml, /href="\/contracts\.html"/, 'Outdated /contracts.html slug must be replaced with /maintenance-contracts.html');
 });
 
 test('all referenced local CSS, JS, and image assets exist on disk with non-zero bytes and proper LCP/lazy loading', () => {
@@ -180,5 +176,6 @@ test('homepage strictly enforces factual boundaries, zero PHP, zero inline style
   assert.doesNotMatch(indexHtml, /Managed by Certified Professionals/i, 'Embargoed certification claim prohibited');
   assert.doesNotMatch(indexHtml, /\b\d+\+\s*(years|clients|projects|technicians)\b/i, 'Fabricated counts/years prohibited');
   assert.ok(indexHtml.includes('Not a completed client project photograph'), 'Gallery preview must honestly disclose illustrative scope visuals');
-  assert.ok(indexHtml.includes('Frontend-Only Interface'), 'Homepage enquiry preview must honestly state frontend-only status');
+  assert.ok(indexHtml.includes('Online Submission Status'), 'Homepage enquiry must disclose the disabled online submission gate');
+  assert.ok(indexHtml.includes('Nothing entered here is sent or saved'), 'Homepage must not imply disabled enquiries are persisted');
 });

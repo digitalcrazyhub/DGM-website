@@ -168,7 +168,7 @@ test('ac-services.html covers all 8 AC work types, 5 common requirements + elect
     assert.ok(acHtml.includes(`src="${rel.img}"`), `Missing related service image: ${rel.img}`);
   }
 
-  for (const route of ['/index.html', '/services.html', '/residential.html', '/commercial.html', '/maintenance-contracts.html', '/contact.html']) {
+  for (const route of ['/index.html', '/services.html', '/contact.html']) {
     assert.ok(acHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }
 });

@@ -90,7 +90,6 @@ test('CMS seed script seed_cms.php enforces CLI execution, settings, design toke
   assert.match(seedSrc, /'about'/);
   assert.match(seedSrc, /'services'/);
   assert.match(seedSrc, /'contact'/);
-  assert.match(seedSrc, /'maintenance-contracts'/);
   assert.match(seedSrc, /ON DUPLICATE KEY UPDATE/);
 });
 

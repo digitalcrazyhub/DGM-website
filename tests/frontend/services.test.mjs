@@ -14,15 +14,15 @@ const INDEX_PATH = path.join(PUBLIC_DIR, 'index.html');
 const ABOUT_PATH = path.join(PUBLIC_DIR, 'about.html');
 
 const APPROVED_NINE_SERVICES = [
-  { name: 'Electrical Services', href: 'electrical-services.html', img: 'assets/images/services/dgm-service-electrical-800w.svg' },
-  { name: 'Plumbing Services', href: 'plumbing-services.html', img: 'assets/images/services/dgm-service-plumbing-800w.svg' },
-  { name: 'AC Services', href: 'ac-services.html', img: 'assets/images/services/dgm-service-ac-800w.svg' },
-  { name: 'Deep Cleaning', href: '/deep-cleaning.html', img: 'assets/images/services/dgm-service-deep-cleaning-800w.svg' },
-  { name: 'Pest Control Services', href: 'pest-control-services.html', img: 'assets/images/services/dgm-service-pest-control-800w.svg' },
-  { name: 'Painting Services', href: 'painting-services.html', img: 'assets/images/services/dgm-service-painting-800w.svg' },
-  { name: 'Carpentry Services', href: 'carpentry-services.html', img: 'assets/images/services/dgm-service-carpentry-800w.svg' },
-  { name: 'Structural Repairs', href: '/structural-repairs.html', img: 'assets/images/services/dgm-service-structural-repairs-800w.svg' },
-  { name: 'Waterproofing Services', href: 'waterproofing-services.html', img: 'assets/images/services/dgm-service-waterproofing-800w.svg' },
+  { name: 'Electrical Services', href: 'electrical-services.html', img: 'assets/images/services/dgm-electrical-hero-distribution-board-1024w.webp' },
+  { name: 'Plumbing Services', href: 'plumbing-services.html', img: 'assets/images/services/dgm-plumbing-hero-fittings-1024w.webp' },
+  { name: 'AC Services', href: 'ac-services.html', img: 'assets/images/services/dgm-ac-hero-unit-1024w.webp' },
+  { name: 'Deep Cleaning', href: 'deep-cleaning.html', img: 'assets/images/services/dgm-deep-cleaning-hero-kitchen-1024w.webp' },
+  { name: 'Pest Control Services', href: 'pest-control-services.html', img: 'assets/images/services/dgm-pest-control-hero-inspection-1024w.webp' },
+  { name: 'Painting Services', href: 'painting-services.html', img: 'assets/images/services/dgm-painting-hero-interior-1024w.webp' },
+  { name: 'Carpentry Services', href: 'carpentry-services.html', img: 'assets/images/services/dgm-carpentry-hero-door-hinge-1024w.webp' },
+  { name: 'Structural Repairs', href: 'structural-repairs.html', img: 'assets/images/services/dgm-structural-hero-wall-inspection-1024w.webp' },
+  { name: 'Waterproofing Services', href: 'waterproofing-services.html', img: 'assets/images/services/dgm-waterproofing-hero-terrace-1024w.webp' },
 ];
 
 let servicesHtml = '';
@@ -82,7 +82,10 @@ test('services.html structured data includes valid ItemList (9 exact services), 
   assert.equal(itemList.itemListElement.length, 9);
   for (let i = 0; i < APPROVED_NINE_SERVICES.length; i += 1) {
     assert.equal(itemList.itemListElement[i].name, APPROVED_NINE_SERVICES[i].name);
-    assert.equal(itemList.itemListElement[i].url, `https://dgmfacilityservices.com${APPROVED_NINE_SERVICES[i].href}`);
+    assert.equal(
+      itemList.itemListElement[i].url,
+      `https://dgmfacilityservices.com/${APPROVED_NINE_SERVICES[i].href.replace(/^\//, '')}`
+    );
   }
 
   const breadcrumb = ldBlocks.find((b) => b['@type'] === 'BreadcrumbList');
@@ -101,7 +104,7 @@ test('services.html structured data includes valid ItemList (9 exact services), 
 });
 
 test('services.html displays all 9 approved services with distinct visuals, unique descriptions, and planned internal routes', () => {
-  const catalogCards = servicesHtml.match(/<li class="c-catalog-card">/g) || [];
+  const catalogCards = servicesHtml.match(/<li class="c-catalog-card"(?:\s[^>]*)?>/g) || [];
   assert.equal(catalogCards.length, 9, `Expected exactly 9 catalogue service cards, found ${catalogCards.length}`);
 
   // Confirm all 9 service descriptions are genuinely distinct
@@ -120,14 +123,22 @@ test('services.html displays all 9 approved services with distinct visuals, uniq
     const hrefMatches = servicesHtml.match(new RegExp(`href="${svc.href.replace('.', '\\.')}"`, 'g')) || [];
     assert.ok(hrefMatches.length >= 4, `Expected ${svc.href} in desktop nav, mobile nav, catalogue card, and footer`);
     assert.ok(servicesHtml.includes(`src="${svc.img}"`), `Missing distinct service visual: ${svc.img}`);
+    const detailHtml = fs.readFileSync(path.join(PUBLIC_DIR, svc.href), 'utf8');
+    const detailHero = svc.img.replace('-1024w.webp', '-1600w.webp');
+    assert.ok(detailHtml.includes(`src="assets/images/services/${path.basename(detailHero)}"`), `Catalogue image does not match ${svc.href}'s hero image`);
     assert.equal(seenImages.has(svc.img), false, `Duplicate service visual: ${svc.img}`);
     seenImages.add(svc.img);
   }
 
-  for (const route of ['/index.html', '/about.html', '/residential.html', '/commercial.html', '/maintenance-contracts.html', '/contact.html']) {
+  for (const route of ['index.html', 'about.html', 'contact.html']) {
     assert.ok(servicesHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }
   assert.doesNotMatch(servicesHtml, /href="\/contracts\.html"/, 'Outdated /contracts.html slug must not appear');
+  assert.doesNotMatch(
+    servicesHtml,
+    /Complete Property Care|Residential Maintenance|Commercial Maintenance|From Requirement Understanding|Maintenance Contracts Spotlight|Explore Maintenance Contracts/,
+    'Removed Services overview sections must not remain'
+  );
 });
 
 test('all referenced local CSS, JS, and image assets on services.html exist on disk with proper LCP/lazy loading', () => {
@@ -159,7 +170,7 @@ test('all referenced local CSS, JS, and image assets on services.html exist on d
     }
   }
 
-  assert.ok(assetRefs.size >= 25, `Expected >= 25 local asset references on services.html, got ${assetRefs.size}`);
+  assert.ok(assetRefs.size >= 16, `Expected >= 16 local asset references on services.html, got ${assetRefs.size}`);
   for (const ref of assetRefs) {
     const diskPath = path.join(PUBLIC_DIR, decodeURIComponent(ref.replace(/^\//, '')));
     assert.ok(fs.existsSync(diskPath), `Referenced asset missing on disk: ${ref}`);
@@ -188,5 +199,4 @@ test('services.html strictly enforces factual boundaries, zero PHP, zero inline 
   assert.doesNotMatch(servicesHtml, /Managed by Certified Professionals/i, 'Embargoed certification phrase prohibited');
   assert.doesNotMatch(servicesHtml, /\b\d+\+\s*(years|clients|projects|technicians|employees)\b/i, 'Fabricated counts/years prohibited');
   assert.doesNotMatch(servicesHtml, /(₹|Rs\.?)\s*\d+/i, 'Unconfirmed pricing prohibited');
-  assert.ok(servicesHtml.includes('Not a completed client project photograph'), 'Illustrative sector images must be honestly disclosed');
 });

@@ -176,7 +176,7 @@ test('pest-control-services.html covers all 8 pest enquiry categories, 5 concern
     assert.ok(pestHtml.includes(`src="${rel.img}"`), `Missing related service image: ${rel.img}`);
   }
 
-  for (const route of ['/index.html', '/services.html', '/residential.html', '/commercial.html', '/maintenance-contracts.html', '/contact.html']) {
+  for (const route of ['/index.html', '/services.html', '/contact.html']) {
     assert.ok(pestHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }
 });
