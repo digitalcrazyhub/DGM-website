@@ -1,0 +1,9 @@
+# Defense-in-depth: keep private backend root inaccessible over HTTP.
+# Production deployment MUST also place backend/ outside public_html/.
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

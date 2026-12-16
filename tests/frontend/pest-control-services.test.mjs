@@ -1,0 +1,262 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { buildProject } from '../helpers/build-project.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const PROJECT_ROOT = path.resolve(__dirname, '../..');
+const PUBLIC_DIR = path.join(PROJECT_ROOT, 'dist');
+const PEST_CONTROL_PATH = path.join(PUBLIC_DIR, 'pest-control-services.html');
+const PRIOR_PAGE_PATHS = [
+  path.join(PUBLIC_DIR, 'index.html'),
+  path.join(PUBLIC_DIR, 'about.html'),
+  path.join(PUBLIC_DIR, 'services.html'),
+  path.join(PUBLIC_DIR, 'electrical-services.html'),
+  path.join(PUBLIC_DIR, 'plumbing-services.html'),
+  path.join(PUBLIC_DIR, 'ac-services.html'),
+  path.join(PUBLIC_DIR, 'deep-cleaning.html'),
+];
+
+const RELATED_SERVICES = [
+  { name: 'Deep Cleaning', href: '/deep-cleaning.html', img: 'assets/images/services/dgm-service-deep-cleaning-800w.svg' },
+  { name: 'Plumbing Services', href: 'plumbing-services.html', img: 'assets/images/services/dgm-service-plumbing-800w.svg' },
+  { name: 'Structural Repairs', href: '/structural-repairs.html', img: 'assets/images/services/dgm-service-structural-repairs-800w.svg' },
+  { name: 'Waterproofing Services', href: 'waterproofing-services.html', img: 'assets/images/services/dgm-service-waterproofing-800w.svg' },
+];
+
+let pestHtml = '';
+let priorPagesHtml = [];
+
+test.before(() => {
+  buildProject({ projectRoot: PROJECT_ROOT, includeFixtures: true });
+  pestHtml = fs.readFileSync(PEST_CONTROL_PATH, 'utf8');
+  priorPagesHtml = PRIOR_PAGE_PATHS.map((p) => fs.readFileSync(p, 'utf8'));
+});
+
+test('pest-control-services.html has exact unique SEO metadata distinct from all prior pages, canonical URL, 3-level breadcrumb, and single H1', () => {
+  const getTitle = (html) => html.match(/<title>([^<]+)<\/title>/)?.[1];
+  const getDesc = (html) => html.match(/<meta name="description" content="([^"]+)">/)?.[1];
+
+  const pageTitle = getTitle(pestHtml);
+  assert.equal(pageTitle, 'Pest Control Services in Chennai | DGM Facility Services');
+  for (const priorHtml of priorPagesHtml) {
+    assert.notEqual(pageTitle, getTitle(priorHtml));
+  }
+
+  const pageDesc = getDesc(pestHtml);
+  assert.ok(pageDesc, 'Missing meta description on pest-control-services.html');
+  assert.ok(pageDesc.length >= 120 && pageDesc.length <= 165, `Meta description length out of range: ${pageDesc.length}`);
+  for (const priorHtml of priorPagesHtml) {
+    assert.notEqual(pageDesc, getDesc(priorHtml));
+  }
+
+  assert.match(pestHtml, /<meta name="robots" content="index, follow">/);
+  assert.match(pestHtml, /<link rel="canonical" href="https:\/\/dgmfacilityservices\.com\/pest-control-services\.html">/);
+  assert.match(pestHtml, /<meta property="og:url" content="https:\/\/dgmfacilityservices\.com\/pest-control-services\.html">/);
+  assert.match(pestHtml, /<meta property="og:locale" content="en_IN">/);
+  assert.match(pestHtml, /<meta name="twitter:card" content="summary_large_image">/);
+
+  // Single H1, active Services nav + active Pest Control Services dropdown link, 3-level breadcrumb
+  const h1Matches = pestHtml.match(/<h1\b/g) || [];
+  assert.equal(h1Matches.length, 1, `Expected exactly 1 <h1>, found ${h1Matches.length}`);
+  assert.match(pestHtml, /c-nav-desktop__trigger is-active/);
+  assert.match(pestHtml, /data-nav="pest-control-services" aria-current="page"/);
+  assert.match(pestHtml, /aria-label="Breadcrumb"/);
+  assert.match(pestHtml, /<a class="c-breadcrumb__link" href="index\.html">Home<\/a>/);
+  assert.match(pestHtml, /<a class="c-breadcrumb__link" href="services\.html">Services<\/a>/);
+  assert.match(pestHtml, /<span class="c-breadcrumb__current" aria-current="page">Pest Control Services<\/span>/);
+});
+
+test('pest-control-services.html structured data includes valid Service, 3-level BreadcrumbList, and synced FAQPage JSON-LD', () => {
+  const ldBlocks = Array.from(
+    pestHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)
+  ).map((m) => JSON.parse(m[1]));
+
+  assert.equal(ldBlocks.length, 3, 'Expected Service + BreadcrumbList + FAQPage JSON-LD blocks');
+
+  const serviceSchema = ldBlocks.find((b) => b['@type'] === 'Service');
+  assert.ok(serviceSchema, 'Missing Service JSON-LD');
+  assert.equal(serviceSchema.serviceType, 'Pest Control Services');
+  assert.equal(serviceSchema.url, 'https://dgmfacilityservices.com/pest-control-services.html');
+  assert.equal(serviceSchema.areaServed?.name, 'Chennai');
+  assert.equal(serviceSchema.provider?.name, 'DGM Facility Services');
+
+  const breadcrumb = ldBlocks.find((b) => b['@type'] === 'BreadcrumbList');
+  assert.ok(breadcrumb, 'Missing BreadcrumbList JSON-LD');
+  assert.equal(breadcrumb.itemListElement.length, 3);
+  assert.equal(breadcrumb.itemListElement[0].name, 'Home');
+  assert.equal(breadcrumb.itemListElement[1].name, 'Services');
+  assert.equal(breadcrumb.itemListElement[1].item, 'https://dgmfacilityservices.com/services.html');
+  assert.equal(breadcrumb.itemListElement[2].name, 'Pest Control Services');
+  assert.equal(breadcrumb.itemListElement[2].item, 'https://dgmfacilityservices.com/pest-control-services.html');
+
+  const faq = ldBlocks.find((b) => b['@type'] === 'FAQPage');
+  assert.ok(faq, 'Missing FAQPage JSON-LD');
+  assert.equal(faq.mainEntity.length, 5);
+  for (const item of faq.mainEntity) {
+    assert.ok(pestHtml.includes(item.name), `FAQ JSON-LD question missing from HTML: ${item.name}`);
+    assert.ok(pestHtml.includes(item.acceptedAnswer.text), `FAQ JSON-LD answer missing from HTML: ${item.acceptedAnswer.text}`);
+  }
+});
+
+test('pest-control-services.html covers all 8 pest enquiry categories, 5 concerns + 5-point safety advisory, 4-stage approach, and exact related service links', () => {
+  const scopeCards = pestHtml.match(/<li class="c-scope-card">/g) || [];
+  assert.equal(scopeCards.length, 8, `Expected 8 pest control enquiry cards, found ${scopeCards.length}`);
+
+  for (const topic of [
+    'Cockroach Control',
+    'Ant Control',
+    'Mosquito Control',
+    'Termite Inspection and Treatment Enquiry',
+    'Rodent Control',
+    'General Crawling Insect Concerns',
+    'Residential Pest Control Requirements',
+    'Commercial Property Pest Control Requirements',
+  ]) {
+    assert.ok(pestHtml.includes(topic), `Missing pest control category: ${topic}`);
+  }
+
+  // Upfront scope confirmation note
+  assert.match(pestHtml, /Scope Confirmation Note/i);
+  assert.match(pestHtml, /discussed and confirmed/i);
+
+  // Residential, commercial, 5 common pest concerns, and 5-point safety advisory
+  for (const segment of [
+    'Independent Houses',
+    'Apartments',
+    'Residential Associations',
+    'Offices',
+    'Commercial Properties',
+    'Building Managers',
+  ]) {
+    assert.ok(pestHtml.includes(segment), `Missing customer segment: ${segment}`);
+  }
+
+  const situationCards = pestHtml.match(/<li class="c-situation-card\b/g) || [];
+  assert.equal(situationCards.length, 5, `Expected 5 common pest concern cards, found ${situationCards.length}`);
+  for (const sit of [
+    'Cockroach Activity in Kitchens and Utility Areas',
+    'Ant Activity Around Food Storage and Entry Points',
+    'Mosquito Breeding Concerns Around Stagnant Water',
+    'Rodent Activity in Storage and Service Areas',
+    'Termite-Related Concerns Around Wooden Fixtures',
+  ]) {
+    assert.ok(pestHtml.includes(sit), `Missing common pest concern: ${sit}`);
+  }
+
+  assert.match(pestHtml, /Safety Advisory: Important Pest Control Precautions/i);
+  assert.match(pestHtml, /children and pets/i);
+  assert.match(pestHtml, /safe re-entry guidance/i);
+  assert.match(pestHtml, /product-label and technician instructions/i);
+  assert.match(pestHtml, /Do not handle pesticides or mix pest-control chemicals independently/i);
+  assert.match(pestHtml, /before agreeing to treatment/i);
+  assert.match(pestHtml, /role="note"/);
+
+  // 4-step realistic DGM Service Approach
+  const steps = pestHtml.match(/<li class="c-process-step">/g) || [];
+  assert.equal(steps.length, 4, `Expected 4 DGM Service Approach steps, found ${steps.length}`);
+  for (const stage of [
+    'Share the Requirement',
+    'Discuss the Pest Concern and Property',
+    'Confirm the Suitable Scope',
+    'Coordinate the Agreed Service',
+  ]) {
+    assert.ok(pestHtml.includes(stage), `Missing DGM Service Approach stage: ${stage}`);
+  }
+
+  // 4 related service cards with exact Prompt 12 approved URLs
+  const relatedCards = pestHtml.match(/<li class="c-related-card">/g) || [];
+  assert.equal(relatedCards.length, 4, `Expected 4 related service cards, found ${relatedCards.length}`);
+  for (const rel of RELATED_SERVICES) {
+    assert.ok(pestHtml.includes(rel.name), `Missing related service: ${rel.name}`);
+    assert.ok(pestHtml.includes(`href="${rel.href}"`), `Missing related service href: ${rel.href}`);
+    assert.ok(pestHtml.includes(`src="${rel.img}"`), `Missing related service image: ${rel.img}`);
+  }
+
+  for (const route of ['/index.html', '/services.html', '/residential.html', '/commercial.html', '/maintenance-contracts.html', '/contact.html']) {
+    assert.ok(pestHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
+  }
+});
+
+test('all referenced local CSS, JS, and distinct pest control image assets exist on disk with proper LCP and lazy loading', () => {
+  const stylesheets = [
+    'assets/css/root.css',
+    'assets/css/global.css',
+    'assets/css/components.css',
+    'assets/css/pages/pest-control-services.css',
+  ];
+  let prevIdx = -1;
+  for (const href of stylesheets) {
+    const idx = pestHtml.indexOf(`href="${href}"`);
+    assert.ok(idx > prevIdx, `Stylesheet out of order or missing: ${href}`);
+    prevIdx = idx;
+  }
+
+  // Must use fresh pest control visuals, never reusing prior page hero images
+  assert.ok(pestHtml.includes('dgm-pest-control-hero-inspection'));
+  assert.ok(pestHtml.includes('dgm-pest-control-residential-chennai'));
+  assert.ok(pestHtml.includes('dgm-pest-control-commercial-office'));
+  assert.doesNotMatch(pestHtml, /dgm-hero-facility-team/);
+  assert.doesNotMatch(pestHtml, /dgm-about-hero-property/);
+  assert.doesNotMatch(pestHtml, /dgm-services-hero-chennai/);
+  assert.doesNotMatch(pestHtml, /dgm-electrical-hero-distribution-board/);
+  assert.doesNotMatch(pestHtml, /dgm-plumbing-hero-fittings/);
+  assert.doesNotMatch(pestHtml, /dgm-ac-hero-unit/);
+  assert.doesNotMatch(pestHtml, /dgm-deep-cleaning-hero-kitchen/);
+
+  const assetRefs = new Set();
+  for (const match of pestHtml.matchAll(/(?:src|href)="((?:assets|css|js)\/[^"#?]+)"/g)) {
+    assetRefs.add(match[1]);
+  }
+  for (const match of pestHtml.matchAll(/srcset="([^"]+)"/g)) {
+    for (const part of match[1].split(',')) {
+      const url = part.trim().split(/\s+/)[0];
+      if (url.startsWith('assets/')) assetRefs.add(url);
+    }
+  }
+
+  assert.ok(assetRefs.size >= 17, `Expected >= 17 local asset references, got ${assetRefs.size}`);
+  for (const ref of assetRefs) {
+    const diskPath = path.join(PUBLIC_DIR, decodeURIComponent(ref.replace(/^\//, '')));
+    assert.ok(fs.existsSync(diskPath), `Referenced asset missing on disk: ${ref}`);
+    assert.ok(fs.statSync(diskPath).size > 0, `Referenced asset is empty: ${ref}`);
+  }
+
+  assert.match(pestHtml, /class="c-inner-banner__bg[^"]*"[\s\S]*?loading="eager"[\s\S]*?fetchpriority="high"/);
+
+  for (const imgTag of pestHtml.match(/<img\b[^>]*>/g) || []) {
+    assert.match(imgTag, /\bwidth="\d+"/, `Missing width on img: ${imgTag}`);
+    assert.match(imgTag, /\bheight="\d+"/, `Missing height on img: ${imgTag}`);
+    assert.match(imgTag, /\balt="[^"]+"/, `Missing descriptive alt on img: ${imgTag}`);
+  }
+});
+
+test('pest-control-services.html strictly enforces factual boundaries, zero unconfirmed pest/chemical/licence claims, zero PHP, and zero inline styles', () => {
+  assert.ok(pestHtml.includes('DGM Facility Services'));
+  assert.ok(pestHtml.includes('Doorstep General Maintenance'));
+  assert.ok(pestHtml.includes('Quality Work. Every Time.'));
+  assert.ok(pestHtml.includes('dgmfacilityservices@gmail.com'));
+  assert.doesNotMatch(pestHtml, /<\?php/i, 'Zero PHP allowed in HTML');
+  assert.doesNotMatch(pestHtml, /\sstyle="/i, 'Zero inline styles allowed');
+  assert.doesNotMatch(pestHtml, /\son(click|load|submit|change|mouseover)=/i, 'Zero inline JS handlers allowed');
+  assert.doesNotMatch(pestHtml, /href="tel:/i, 'Unconfirmed tel: link prohibited');
+  assert.doesNotMatch(pestHtml, /wa\.me/i, 'Unconfirmed WhatsApp link prohibited');
+  assert.doesNotMatch(pestHtml, /Managed by Certified Professionals/i, 'Embargoed certification phrase prohibited');
+  assert.doesNotMatch(
+    pestHtml,
+    /\b(100%\s*elimination|permanent protection|guaranteed results|guaranteed elimination|chemical[- ]free|completely safe for children|kid[- ]safe|pet[- ]safe|odourless gel|odorless gel|herbal spray|organic pest|government[- ]approved|licensed pest|certified pest|food[- ]industry|hospital[- ]grade|pharmaceutical|industrial pest|Bayer|Syngenta|Mortein)\b/i,
+    'Unverified pest elimination, chemical-free, pesticide brand, licence, or specialist-sector claims prohibited'
+  );
+  assert.doesNotMatch(
+    pestHtml,
+    /\b(24x7|24\/7|same[- ]day guarantee|30[- ]minute|1[- ]hour response|2[- ]hour re-entry|4[- ]hour re-entry)\b/i,
+    'Unconfirmed SLA or universal re-entry duration prohibited'
+  );
+  assert.doesNotMatch(pestHtml, /\b(ISO \d+|warranty)\b/i, 'Unverified certifications/warranties prohibited');
+  assert.doesNotMatch(pestHtml, /\b\d+\+\s*(years|clients|projects|technicians|employees)\b/i, 'Fabricated counts/years prohibited');
+  assert.doesNotMatch(pestHtml, /(₹|Rs\.?)\s*\d+/i, 'Unconfirmed pricing prohibited');
+  assert.ok(pestHtml.includes('Not a completed client project photograph'), 'Service visuals must disclose illustrative status');
+});

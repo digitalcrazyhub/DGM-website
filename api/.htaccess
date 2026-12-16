@@ -1,0 +1,4 @@
+# API controllers return their own JSON 404 responses; do not replace them with
+# the website's visual HTML error document inherited from the public root.
+ErrorDocument 404 default
+Options -Indexes

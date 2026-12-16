@@ -1,0 +1,193 @@
+/* ==========================================================================
+   DGM Facility Services — Global CSS Design Tokens (Single Source of Truth)
+   Source file: assets/css/root.css
+   Synced to:   dist/ (by scripts/build.php)
+   Design system: Crisp Architectural Engineering Corporate
+   ========================================================================== */
+
+:root {
+  /* ---- Brand & Corporate Palette ---- */
+  --color-navy-950: #08182E;
+  --color-midnight-navy: #0A1E3B;
+  --color-navy-900: #102D55;
+  --color-navy-800: #183D6E;
+  --color-blue-600: #2563EB;
+  --color-blue-700: #1D4ED8;
+  --color-blue-50: #EFF6FF;
+  --color-gold-400: #F2C34B;
+  --color-gold-500: #D9A72A;
+  --color-gold-50: #FEFCE8;
+  --color-white: #FFFFFF;
+
+  /* Hero Carousel Text & Action Tokens */
+  --color-hero-title: #0B1F7D;
+  --color-hero-subtitle: #1E293B;
+  --color-hero-action: #1E4AA8;
+
+  /* ---- Architectural Neutral & Surface Scale ---- */
+  --color-surface-0: #FFFFFF;
+  --color-surface-50: #F7F8FA;
+  --color-surface-100: #EEF2F6;
+  --color-border-200: #DCE3EC;
+  --color-border-300: #C3CEDC;
+
+  /* ---- Text Colours (WCAG 2.1 AA+ Verified) ---- */
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-muted: #5B6B7F;
+  --color-text-on-navy: #FFFFFF;
+  --color-text-on-navy-muted: #CBD5E1;
+  --color-text-on-banner: #E2E8F0;
+
+  /* ---- Semantic State Colours ---- */
+  --color-success-600: #15803D;
+  --color-success-bg: #F0FDF4;
+  --color-success-border: #BBF7D0;
+  --color-warning-700: #B45309;
+  --color-warning-bg: #FFFBEB;
+  --color-warning-border: #FDE68A;
+  --color-error-600: #DC2626;
+  --color-error-700: #B91C1C;
+  --color-error-bg: #FEF2F2;
+  --color-error-border: #FECACA;
+
+  /* ---- Focus Ring Tokens ---- */
+  --focus-ring-light: 2px solid var(--color-blue-600);
+  --focus-ring-dark: 2px solid var(--color-gold-400);
+  --focus-ring-offset: 3px;
+  --focus-halo-blue: 0 0 0 3px rgba(37, 99, 235, 0.16);
+  --focus-halo-error: 0 0 0 3px rgba(220, 38, 38, 0.16);
+
+  /* ---- Typography (Nunito: 400, 500, 600, 700, 800, 900) ---- */
+  --font-family-base: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: var(--font-family-base);
+  --font-body: var(--font-family-base);
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+
+  /* Typographic Hierarchy */
+  --text-h1: clamp(2rem, 1.55rem + 1.95vw, 2.95rem);
+  --text-h2: clamp(1.5625rem, 1.25rem + 1.25vw, 2.25rem);
+  --text-h3: clamp(1.25rem, 1.12rem + 0.52vw, 1.5rem);
+  --text-h4: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
+  --text-h5: 1rem;
+  --text-h6: 0.75rem;
+
+  /* Body Text Scale */
+  --text-lead: clamp(1.0625rem, 1rem + 0.22vw, 1.2rem);
+  --text-body: 1rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.75rem;
+
+  /* Line Heights */
+  --leading-h1: 1.14;
+  --leading-h2: 1.2;
+  --leading-h3: 1.3;
+  --leading-h4: 1.35;
+  --leading-body: 1.65;
+  --leading-lead: 1.6;
+  --leading-sm: 1.55;
+
+  /* Optical Tracking */
+  --tracking-tight: -0.025em;
+  --tracking-heading: -0.02em;
+  --tracking-eyebrow: 0.1em;
+
+  /* Reading Measures */
+  --measure-lead: 60ch;
+  --measure-body: 66ch;
+
+  /* ---- Spacing Scale (4px / 8px Architectural Rhythm) ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-14: 3.5rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* ---- Container Widths, Breakpoints & Shell Geometry ---- */
+  --bp-sm: 640px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+
+  --container-xl: 1240px;
+  --container-lg: 1024px;
+  --container-md: 760px;
+  --container-gutter: 1rem;
+  --grid-gap: 1.5rem;
+  --header-height: 64px;
+  --topbar-height: 36px;
+
+  /* ---- Button Dimensions ---- */
+  --btn-height-md: 44px;
+  --btn-height-lg: 48px;
+  --btn-padding-md: 0.625rem 1.25rem;
+  --btn-padding-lg: 0.75rem 1.625rem;
+
+  /* ---- Architectural Border Radius Scale (Crisp & Restrained) ---- */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-full: 9999px;
+
+  /* ---- Shadows (Restrained Architectural Elevation) ---- */
+  --shadow-none: none;
+  --shadow-sm: 0 1px 2px rgba(10, 30, 59, 0.05);
+  --shadow-md: 0 4px 12px rgba(10, 30, 59, 0.06);
+  --shadow-lg: 0 12px 28px rgba(10, 30, 59, 0.11);
+
+  /* ---- Z-Index Layers ---- */
+  --z-base: 1;
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-floating: 300;
+  --z-backdrop: 400;
+  --z-drawer: 500;
+  --z-modal: 600;
+  --z-skip: 1000;
+
+  /* ---- Transitions ---- */
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 340ms;
+  --ease-standard: cubic-bezier(0.2, 0.0, 0.0, 1.0);
+  --ease-out: cubic-bezier(0.0, 0.0, 0.2, 1.0);
+  --ease-in: cubic-bezier(0.4, 0.0, 1.0, 1.0);
+
+  /* ---- CMS Design-Token Compatibility Aliases ---- */
+  --primary-color: var(--color-navy-900);
+  --secondary-color: var(--color-blue-600);
+  --accent-color: var(--color-gold-400);
+  --bg-light: var(--color-surface-50);
+  --text-color: var(--color-text-primary);
+  --heading-color: var(--color-navy-900);
+  --border-radius-base: var(--radius-md);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --container-gutter: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --container-gutter: 2rem;
+    --header-height: 74px;
+  }
+}

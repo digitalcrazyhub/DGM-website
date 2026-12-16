@@ -1,0 +1,51 @@
+/* ==========================================================================
+   DGM Facility Services — Waterproofing Services Stylesheet
+   File: assets/css/pages/waterproofing-services.css
+   Depends strictly on: root.css -> global.css -> components.css
+   Tailors moisture-barrier inspection layout & multi-point safety list styling.
+   ========================================================================== */
+
+.p-service-intro .c-service-summary {
+  border-top: 2px solid var(--color-blue-700);
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-sm);
+}
+
+.c-scope-card {
+  border-top: 2px solid var(--color-blue-700);
+}
+
+@media (min-width: 768px) {
+  .c-situation-card--wide-tablet {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .c-situations-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .c-situation-card {
+    grid-column: span 2;
+  }
+
+  .c-situation-card:nth-child(4),
+  .c-situation-card:nth-child(5) {
+    grid-column: span 3;
+  }
+}
+
+.c-situation-card {
+  border-left-color: var(--color-blue-700);
+}
+
+.c-process-step:nth-child(odd) {
+  background-color: var(--color-surface-50);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-related-card:hover .c-related-card__img {
+    transform: none;
+  }
+}

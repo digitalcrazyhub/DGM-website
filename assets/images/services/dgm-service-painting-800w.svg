@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Interior and exterior wall painting and surface finishing architectural illustration">
+  <defs>
+    <linearGradient id="bg-pt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#102D55"/>
+      <stop offset="100%" stop-color="#1E447C"/>
+    </linearGradient>
+    <pattern id="grid-pt" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg-pt)"/>
+  <rect width="800" height="500" fill="url(#grid-pt)"/>
+  <!-- Fresh Painted Wall Swatch Bands -->
+  <rect x="136" y="70" width="168" height="360" rx="8" fill="#1D4ED8" fill-opacity="0.45"/>
+  <rect x="316" y="70" width="168" height="360" rx="8" fill="#F8FAFC"/>
+  <rect x="496" y="70" width="168" height="360" rx="8" fill="#F2C34B" fill-opacity="0.9"/>
+  <!-- Paint Roller Frame Applying Fresh Coat -->
+  <rect x="296" y="136" width="208" height="52" rx="12" fill="#102D55" stroke="#93C5FD" stroke-width="3"/>
+  <path d="M504 162 H534 V232 H400 V296" fill="none" stroke="#CBD5E1" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Ergonomic Roller Handle -->
+  <rect x="382" y="294" width="36" height="114" rx="12" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.5"/>
+  <line x1="392" y1="322" x2="408" y2="322" stroke="#F2C34B" stroke-width="3" stroke-linecap="round"/>
+  <line x1="392" y1="340" x2="408" y2="340" stroke="#F2C34B" stroke-width="3" stroke-linecap="round"/>
+  <!-- Surface Finish Swatch Strip -->
+  <rect x="156" y="370" width="128" height="14" rx="4" fill="#93C5FD"/>
+  <rect x="156" y="394" width="84" height="10" rx="3" fill="#FFFFFF" fill-opacity="0.5"/>
+</svg>

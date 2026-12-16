@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Precision carpentry, wooden door alignment, and hardware joinery illustration">
+  <defs>
+    <linearGradient id="bg-cp" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0E294D"/>
+      <stop offset="100%" stop-color="#1E467D"/>
+    </linearGradient>
+    <pattern id="grid-cp" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg-cp)"/>
+  <rect width="800" height="500" fill="url(#grid-cp)"/>
+  <!-- Architectural Door Frame & Panel Elevation -->
+  <rect x="236" y="64" width="248" height="372" rx="6" fill="#102D55" stroke="#93C5FD" stroke-width="2.5"/>
+  <rect x="256" y="84" width="208" height="332" rx="4" fill="#1C3F73" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="1.5"/>
+  <!-- Recessed Timber Door Panels -->
+  <rect x="284" y="112" width="152" height="114" rx="4" fill="none" stroke="#CBD5E1" stroke-opacity="0.65" stroke-width="2"/>
+  <rect x="284" y="254" width="152" height="130" rx="4" fill="none" stroke="#CBD5E1" stroke-opacity="0.65" stroke-width="2"/>
+  <!-- Hinges (Left Edge) -->
+  <rect x="248" y="128" width="18" height="44" rx="3" fill="#F2C34B"/>
+  <rect x="248" y="316" width="18" height="44" rx="3" fill="#F2C34B"/>
+  <!-- Brushed-Steel Lever Handle & Mortise Plate -->
+  <rect x="424" y="220" width="24" height="58" rx="6" fill="#F8FAFC"/>
+  <rect x="394" y="236" width="46" height="12" rx="6" fill="#F2C34B"/>
+  <circle cx="436" cy="264" r="4" fill="#102D55"/>
+  <!-- Carpenter Framing Square Alignment Tool -->
+  <path d="M524 146 H648 V182 H560 V366 H524 Z" fill="#2563EB" stroke="#FFFFFF" stroke-width="2.5" stroke-linejoin="round"/>
+  <g stroke="#F2C34B" stroke-width="2">
+    <line x1="560" y1="146" x2="560" y2="162"/>
+    <line x1="588" y1="146" x2="588" y2="162"/>
+    <line x1="616" y1="146" x2="616" y2="162"/>
+    <line x1="524" y1="224" x2="540" y2="224"/>
+    <line x1="524" y1="264" x2="540" y2="264"/>
+    <line x1="524" y1="304" x2="540" y2="304"/>
+    <line x1="524" y1="344" x2="540" y2="344"/>
+  </g>
+</svg>

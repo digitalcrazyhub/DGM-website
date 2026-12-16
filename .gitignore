@@ -1,0 +1,35 @@
+# Generated web outputs
+/dist/
+/public/
+
+# Private backend configuration
+backend/.env
+backend/.env.*
+!backend/.env.example
+# Private PHP dependencies
+backend/vendor/
+
+# Backend runtime storage
+backend/storage/logs/*.log
+backend/storage/logs/*.txt
+backend/storage/cache/*
+!backend/storage/cache/.gitkeep
+backend/storage/uploads/*
+!backend/storage/uploads/.gitkeep
+backend/storage/cms-preview/*
+!backend/storage/cms-preview/.gitkeep
+
+# Local preview and test artifacts
+tests/frontend/tmp/
+tests/integration/tmp/
+backend/tests/tmp/
+
+# Rollback archives and backup dumps (never commit binary archives)
+*.zip
+*.7z
+*.tar.gz
+*.bak
+/*.sql
+
+.DS_Store
+Thumbs.db

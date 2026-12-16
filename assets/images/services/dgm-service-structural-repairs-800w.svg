@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Structural concrete restoration, masonry repair, and building reinforcement illustration">
+  <defs>
+    <linearGradient id="bg-sr" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0C2344"/>
+      <stop offset="100%" stop-color="#193F74"/>
+    </linearGradient>
+    <pattern id="grid-sr" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg-sr)"/>
+  <rect width="800" height="500" fill="url(#grid-sr)"/>
+  <!-- Masonry & Concrete Structural Elevation -->
+  <g fill="#163869" stroke="#93C5FD" stroke-opacity="0.5" stroke-width="2">
+    <rect x="148" y="106" width="156" height="66" rx="4"/>
+    <rect x="316" y="106" width="168" height="66" rx="4"/>
+    <rect x="496" y="106" width="156" height="66" rx="4"/>
+    <rect x="148" y="184" width="96" height="66" rx="4"/>
+    <rect x="256" y="184" width="288" height="66" rx="4" fill="#1D4ED8" fill-opacity="0.45" stroke="#F2C34B" stroke-width="2.5"/>
+    <rect x="556" y="184" width="96" height="66" rx="4"/>
+    <rect x="148" y="262" width="156" height="66" rx="4"/>
+    <rect x="316" y="262" width="168" height="66" rx="4"/>
+    <rect x="496" y="262" width="156" height="66" rx="4"/>
+    <rect x="148" y="340" width="504" height="52" rx="4" fill="#102D55" stroke="#FFFFFF" stroke-opacity="0.4"/>
+  </g>
+  <!-- Reinforced Steel Rebar Lines Inside Restoration Beam -->
+  <line x1="276" y1="208" x2="524" y2="208" stroke="#F2C34B" stroke-width="4" stroke-dasharray="14 6"/>
+  <line x1="276" y1="228" x2="524" y2="228" stroke="#F2C34B" stroke-width="4" stroke-dasharray="14 6"/>
+  <!-- Plumb & Engineering Alignment Markers -->
+  <line x1="112" y1="90" x2="112" y2="410" stroke="#60A5FA" stroke-width="2" stroke-dasharray="6 6"/>
+  <circle cx="112" cy="106" r="6" fill="#F2C34B"/>
+  <circle cx="112" cy="392" r="6" fill="#F2C34B"/>
+  <line x1="688" y1="90" x2="688" y2="410" stroke="#60A5FA" stroke-width="2" stroke-dasharray="6 6"/>
+  <circle cx="688" cy="106" r="6" fill="#F2C34B"/>
+  <circle cx="688" cy="392" r="6" fill="#F2C34B"/>
+</svg>

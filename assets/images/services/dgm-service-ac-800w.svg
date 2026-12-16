@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Split air conditioner servicing, coil cleaning, and cooling airflow illustration">
+  <defs>
+    <linearGradient id="bg-ac" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#102D55"/>
+      <stop offset="100%" stop-color="#1D4E89"/>
+    </linearGradient>
+    <pattern id="grid-ac" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg-ac)"/>
+  <rect width="800" height="500" fill="url(#grid-ac)"/>
+  <!-- Wall-Mounted Split AC Unit -->
+  <rect x="148" y="96" width="504" height="148" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <rect x="172" y="192" width="456" height="32" rx="6" fill="#102D55"/>
+  <line x1="188" y1="208" x2="612" y2="208" stroke="#60A5FA" stroke-width="3" stroke-linecap="round"/>
+  <!-- Top Intake Grille Lines -->
+  <g stroke="#CBD5E1" stroke-width="3" stroke-linecap="round">
+    <line x1="184" y1="126" x2="490" y2="126"/>
+    <line x1="184" y1="142" x2="490" y2="142"/>
+    <line x1="184" y1="158" x2="490" y2="158"/>
+  </g>
+  <!-- Digital Temperature Display -->
+  <rect x="530" y="122" width="90" height="44" rx="8" fill="#102D55"/>
+  <circle cx="552" cy="144" r="5" fill="#F2C34B"/>
+  <rect x="568" y="138" width="36" height="12" rx="3" fill="#60A5FA"/>
+  <!-- Cool Directional Airflow Arcs -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M240 264 C236 320 202 356 170 392" stroke="#93C5FD" stroke-width="5"/>
+    <path d="M340 268 C338 332 320 374 302 412" stroke="#60A5FA" stroke-width="5"/>
+    <path d="M460 268 C462 332 480 374 498 412" stroke="#60A5FA" stroke-width="5"/>
+    <path d="M560 264 C564 320 598 356 630 392" stroke="#93C5FD" stroke-width="5"/>
+    <path d="M400 272 V420" stroke="#F2C34B" stroke-width="5" stroke-dasharray="10 10"/>
+  </g>
+  <!-- Efficiency Check Pill -->
+  <rect x="304" y="348" width="192" height="54" rx="27" fill="#102D55" stroke="#F2C34B" stroke-width="2"/>
+  <path d="M352 375 L368 390 L398 360" fill="none" stroke="#F2C34B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="414" y="368" width="52" height="14" rx="4" fill="#93C5FD"/>
+</svg>

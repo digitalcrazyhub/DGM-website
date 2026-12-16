@@ -1,0 +1,348 @@
+<!-- @page activePage="services" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- @include components/head-base.html pageTitle="Design System & Foundation Verification — DGM Facility Services" metaDescription="Temporary Prompt 04 foundation verification fixture for DGM Facility Services design tokens, typography, global components, and navigation." canonicalUrl="https://dgmfacilityservices.com/_foundation-preview.html" robotsMeta="noindex, nofollow" -->
+  <link rel="stylesheet" href="/css/fixture-preview.css">
+</head>
+<body>
+  <div class="fx-banner" role="note" aria-label="Temporary verification fixture notice">
+    <div class="l-container fx-banner__inner">
+      <span><span class="fx-banner__tag">Prompt 04 Fixture</span> Temporary foundation &amp; design-system verification page (excluded from the 20 final website pages; marked <code>noindex</code>).</span>
+      <span>Provisional brand palette &amp; lockup pending final client artwork (CP-05).</span>
+    </div>
+  </div>
+
+<!-- @include partials/header.html -->
+<!-- @include partials/breadcrumb.html currentLabel="Foundation Verification Fixture" -->
+
+  <main id="main-content">
+    <!-- Above-the-Fold Design System Header (Immediate Paint — Never Uses data-reveal) -->
+    <section class="l-section">
+      <div class="l-container">
+        <div class="c-section-heading">
+          <span class="c-section-heading__eyebrow">Prompt 04 — Global Foundation</span>
+          <h1>Premium Corporate Design System &amp; Component Foundation</h1>
+          <p class="t-lead">
+            Verification surface for DGM Facility Services (Doorstep General Maintenance) centralized tokens,
+            fluid typography, accessible navigation, balanced 3 &times; 3 service grid primitives, and form foundations.
+          </p>
+        </div>
+
+        <div class="l-cluster">
+          <a class="c-btn c-btn--primary c-btn--lg" href="#component-buttons">
+            <span>Inspect Components</span>
+            <svg class="c-icon c-icon--sm c-icon--arrow" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/lucide-sprite.svg#icon-arrow-right"></use>
+            </svg>
+          </a>
+          <a class="c-btn c-btn--secondary c-btn--lg" href="#component-grid">
+            <span>Inspect 3 &times; 3 Service Grid</span>
+          </a>
+          <a class="c-btn c-btn--ghost" href="#component-forms">Jump to Form Foundations</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Brand & Neutral Palette Swatches -->
+    <section class="l-section l-section--tinted" aria-labelledby="palette-heading">
+      <div class="l-container">
+        <div class="c-section-heading">
+          <span class="c-section-heading__eyebrow">Design Tokens</span>
+          <h2 id="palette-heading">Provisional Corporate Colour Palette</h2>
+          <p class="t-body">
+            Centralized in <code>assets/css/root.css</code> (compiled to <code>dist/assets/css/root.css</code>) so final client brand colours (CP-05) can be updated in one location.
+          </p>
+        </div>
+
+        <div class="fx-swatch-grid">
+          <div class="fx-swatch">
+            <div class="fx-swatch__chip fx-swatch__chip--navy"></div>
+            <div class="fx-swatch__meta">
+              <div class="fx-swatch__name">Deep Navy (Primary)</div>
+              <div class="fx-swatch__hex">--color-navy-900 · #102D55</div>
+            </div>
+          </div>
+          <div class="fx-swatch">
+            <div class="fx-swatch__chip fx-swatch__chip--navy-deep"></div>
+            <div class="fx-swatch__meta">
+              <div class="fx-swatch__name">Midnight Navy (Footer)</div>
+              <div class="fx-swatch__hex">--color-navy-950 · #0A1E3B</div>
+            </div>
+          </div>
+          <div class="fx-swatch">
+            <div class="fx-swatch__chip fx-swatch__chip--blue"></div>
+            <div class="fx-swatch__meta">
+              <div class="fx-swatch__name">Royal Blue (Action)</div>
+              <div class="fx-swatch__hex">--color-blue-600 · #2563EB</div>
+            </div>
+          </div>
+          <div class="fx-swatch">
+            <div class="fx-swatch__chip fx-swatch__chip--gold"></div>
+            <div class="fx-swatch__meta">
+              <div class="fx-swatch__name">Corporate Gold (Accent)</div>
+              <div class="fx-swatch__hex">--color-gold-400 · #F2C34B</div>
+            </div>
+          </div>
+          <div class="fx-swatch">
+            <div class="fx-swatch__chip fx-swatch__chip--surface"></div>
+            <div class="fx-swatch__meta">
+              <div class="fx-swatch__name">Tinted Surface</div>
+              <div class="fx-swatch__hex">--color-surface-50 · #F8FAFC</div>
+            </div>
+          </div>
+          <div class="fx-swatch">
+            <div class="fx-swatch__chip fx-swatch__chip--white"></div>
+            <div class="fx-swatch__meta">
+              <div class="fx-swatch__name">Clean White</div>
+              <div class="fx-swatch__hex">--color-white · #FFFFFF</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Typography & Buttons -->
+    <section id="component-buttons" class="l-section" aria-labelledby="typo-heading">
+      <div class="l-container">
+        <div class="l-grid-2">
+          <div class="c-card l-stack-sm">
+            <span class="c-section-heading__eyebrow">Typography Scale</span>
+            <h2 id="typo-heading">Section Heading (H2)</h2>
+            <h3>Sub-Section Heading (H3)</h3>
+            <h4>Card &amp; Feature Heading (H4)</h4>
+            <h5>Structured Label Heading (H5)</h5>
+            <h6>Eyebrow &amp; Metadata Heading (H6)</h6>
+            <p class="t-lead">Lead copy uses a clear corporate reading measure for rapid scannability across residential and commercial decision-makers.</p>
+            <p class="t-body">Body copy renders at 16px with 1.65 line height and high WCAG AA contrast on clean white surfaces. Inline links use <a class="c-link" href="/services.html">clean corporate underlines</a>.</p>
+            <p class="t-sm">Supporting body text (.t-sm) for compact metadata and card summaries.</p>
+            <p class="t-xs">Caption &amp; micro-label text (.t-xs) for breadcrumbs and field hints.</p>
+          </div>
+
+          <div class="l-stack-md">
+            <div class="c-card l-stack-sm">
+              <span class="c-section-heading__eyebrow">Button System — Light Surface</span>
+              <div class="l-cluster">
+                <button type="button" class="c-btn c-btn--primary">Primary Action</button>
+                <button type="button" class="c-btn c-btn--secondary">Secondary Outline</button>
+                <button type="button" class="c-btn c-btn--ghost">Text Link Action</button>
+                <button type="button" class="c-btn c-btn--primary" disabled>Disabled State</button>
+              </div>
+            </div>
+
+            <div class="fx-dark-panel l-stack-sm" data-surface="dark">
+              <span class="c-section-heading__eyebrow">Button System — Deep Navy Surface</span>
+              <div class="l-cluster">
+                <button type="button" class="c-btn c-btn--accent c-btn--lg">Gold Accent CTA</button>
+                <button type="button" class="c-btn c-btn--secondary-dark c-btn--lg">Dark Surface Outline</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Balanced 3 x 3 Grid Verification for the 9 Approved Services -->
+    <section id="component-grid" class="l-section l-section--tinted" aria-labelledby="grid-heading">
+      <div class="l-container">
+        <div class="c-section-heading c-section-heading--center">
+          <span class="c-section-heading__eyebrow">Layout Primitive — 3 &times; 3 Balanced Grid</span>
+          <h2 id="grid-heading">9 Approved Service Category Slots</h2>
+          <p class="t-lead">
+            Structural verification of <code>.l-service-grid</code> scaling from 1 column (mobile) to 2 columns (640px) and 3 &times; 3 (1024px+).
+          </p>
+        </div>
+
+        <div class="l-service-grid" data-reveal>
+          <article class="c-card c-card--interactive fx-service-tile">
+            <div class="l-stack-sm">
+              <div class="fx-service-tile__icon">
+                <svg class="c-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-zap"></use></svg>
+              </div>
+              <h3>Electrical Services</h3>
+              <p class="t-sm">Foundation tile verifying card geometry and root-relative service link.</p>
+            </div>
+            <a class="c-link" href="/electrical-services.html">Service Route <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-arrow-right"></use></svg></a>
+          </article>
+
+          <article class="c-card c-card--interactive fx-service-tile">
+            <div class="l-stack-sm">
+              <div class="fx-service-tile__icon">
+                <svg class="c-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-droplets"></use></svg>
+              </div>
+              <h3>Plumbing Services</h3>
+              <p class="t-sm">Foundation tile verifying card geometry and root-relative service link.</p>
+            </div>
+            <a class="c-link" href="/plumbing-services.html">Service Route <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-arrow-right"></use></svg></a>
+          </article>
+
+          <article class="c-card c-card--interactive fx-service-tile">
+            <div class="l-stack-sm">
+              <div class="fx-service-tile__icon">
+                <svg class="c-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-wind"></use></svg>
+              </div>
+              <h3>AC Services</h3>
+              <p class="t-sm">Foundation tile verifying card geometry and root-relative service link.</p>
+            </div>
+            <a class="c-link" href="/ac-services.html">Service Route <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-arrow-right"></use></svg></a>
+          </article>
+
+          <article class="c-card c-card--interactive fx-service-tile">
+            <div class="l-stack-sm">
+              <div class="fx-service-tile__icon">
+                <svg class="c-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-sparkles"></use></svg>
+              </div>
+              <h3>Deep Cleaning</h3>
+              <p class="t-sm">Foundation tile verifying card geometry and root-relative service link.</p>
+            </div>
+            <a class="c-link" href="/deep-cleaning.html">Service Route <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-arrow-right"></use></svg></a>
+          </article>
+
+          <article class="c-card c-card--interactive fx-service-tile">
+            <div class="l-stack-sm">
+              <div class="fx-service-tile__icon">
+                <svg class="c-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-bug"></use></svg>
+              </div>
+              <h3>Pest Control Services</h3>
+              <p class="t-sm">Foundation tile verifying card geometry and root-relative service link.</p>
+            </div>
+            <a class="c-link" href="/pest-control-services.html">Service Route <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-arrow-right"></use></svg></a>
+          </article>
+
+          <article class="c-card c-card--interactive fx-service-tile">
+            <div class="l-stack-sm">
+              <div class="fx-service-tile__icon">
+                <svg class="c-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-paintbrush"></use></svg>
+              </div>
+              <h3>Painting Services</h3>
+              <p class="t-sm">Foundation tile verifying card geometry and root-relative service link.</p>
+            </div>
+            <a class="c-link" href="/painting-services.html">Service Route <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-arrow-right"></use></svg></a>
+          </article>
+
+          <article class="c-card c-card--interactive fx-service-tile">
+            <div class="l-stack-sm">
+              <div class="fx-service-tile__icon">
+                <svg class="c-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-hammer"></use></svg>
+              </div>
+              <h3>Carpentry Services</h3>
+              <p class="t-sm">Foundation tile verifying card geometry and root-relative service link.</p>
+            </div>
+            <a class="c-link" href="/carpentry-services.html">Service Route <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-arrow-right"></use></svg></a>
+          </article>
+
+          <article class="c-card c-card--interactive fx-service-tile">
+            <div class="l-stack-sm">
+              <div class="fx-service-tile__icon">
+                <svg class="c-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-hard-hat"></use></svg>
+              </div>
+              <h3>Structural Repairs</h3>
+              <p class="t-sm">Foundation tile verifying card geometry and root-relative service link.</p>
+            </div>
+            <a class="c-link" href="/structural-repairs.html">Service Route <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-arrow-right"></use></svg></a>
+          </article>
+
+          <article class="c-card c-card--interactive fx-service-tile">
+            <div class="l-stack-sm">
+              <div class="fx-service-tile__icon">
+                <svg class="c-icon" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-umbrella"></use></svg>
+              </div>
+              <h3>Waterproofing Services</h3>
+              <p class="t-sm">Foundation tile verifying card geometry and root-relative service link.</p>
+            </div>
+            <a class="c-link" href="/waterproofing-services.html">Service Route <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false"><use href="/assets/icons/lucide-sprite.svg#icon-arrow-right"></use></svg></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Form Control & Alert Foundations -->
+    <section id="component-forms" class="l-section" aria-labelledby="forms-heading">
+      <div class="l-container l-container--lg">
+        <div class="c-section-heading">
+          <span class="c-section-heading__eyebrow">Form Foundations</span>
+          <h2 id="forms-heading">Accessible Input Controls &amp; Status Feedback</h2>
+          <p class="t-body">
+            Static UI verification of 48px form controls, 16px mobile-safe font sizing, validation states, and alert surfaces. No backend submission occurs on this fixture.
+          </p>
+        </div>
+
+        <div class="c-card l-stack-md" data-reveal>
+          <div class="c-alert c-alert--success" role="status">
+            <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/lucide-sprite.svg#icon-check-circle-2"></use>
+            </svg>
+            <div><strong>Success Feedback Surface:</strong> Clear emerald confirmation banner with accessible contrast.</div>
+          </div>
+
+          <div class="c-alert c-alert--error" role="alert">
+            <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false">
+              <use href="/assets/icons/lucide-sprite.svg#icon-alert-circle"></use>
+            </svg>
+            <div><strong>Error Feedback Surface:</strong> Clear crimson alert state for form validation or API failures.</div>
+          </div>
+
+          <form action="#" method="post" novalidate class="l-stack-md">
+            <div class="l-grid-2">
+              <div class="c-field">
+                <label class="c-label" for="fx-name">Full Name <span class="c-label__req" aria-hidden="true">*</span></label>
+                <input class="c-input" id="fx-name" name="name" type="text" placeholder="Enter your full name" autocomplete="name">
+                <span class="c-field__hint">Standard 48px text input with focus halo.</span>
+              </div>
+
+              <div class="c-field">
+                <label class="c-label" for="fx-email">Email Address <span class="c-label__req" aria-hidden="true">*</span></label>
+                <input class="c-input" id="fx-email" name="email" type="email" value="invalid-email" aria-invalid="true" aria-describedby="fx-email-error">
+                <span class="c-field__error" id="fx-email-error">
+                  <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false">
+                    <use href="/assets/icons/lucide-sprite.svg#icon-alert-circle"></use>
+                  </svg>
+                  <span>Please enter a valid email address.</span>
+                </span>
+              </div>
+            </div>
+
+            <div class="l-grid-2">
+              <div class="c-field">
+                <label class="c-label" for="fx-service">Service Category</label>
+                <select class="c-select" id="fx-service" name="service">
+                  <option value="">Select a facility service</option>
+                  <option value="electrical-services">Electrical Services</option>
+                  <option value="plumbing-services">Plumbing Services</option>
+                  <option value="ac-services">AC Services</option>
+                  <option value="deep-cleaning">Deep Cleaning</option>
+                  <option value="pest-control-services">Pest Control Services</option>
+                  <option value="painting-services">Painting Services</option>
+                  <option value="carpentry-services">Carpentry Services</option>
+                  <option value="structural-repairs">Structural Repairs</option>
+                  <option value="waterproofing-services">Waterproofing Services</option>
+                </select>
+              </div>
+
+              <div class="c-field">
+                <label class="c-label" for="fx-property">Property Type</label>
+                <select class="c-select" id="fx-property" name="property_type">
+                  <option value="residential">Residential Property</option>
+                  <option value="commercial">Commercial / Office Facility</option>
+                  <option value="contract">Annual Maintenance Contract</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="c-field">
+              <label class="c-label" for="fx-notes">Requirement Summary</label>
+              <textarea class="c-textarea" id="fx-notes" name="notes" placeholder="Describe your maintenance scope or inspection request..."></textarea>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+<!-- @include partials/global-cta.html ctaHeading="Need Structured Facility Maintenance in Chennai?" ctaText="Connect with DGM Facility Services for residential upkeep, commercial maintenance, or recurring annual service contracts." primaryLabel="Request a Quote" primaryHref="/contact.html" secondaryLabel="Explore All 9 Services" secondaryHref="/services.html" -->
+  </main>
+
+<!-- @include partials/footer.html -->
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

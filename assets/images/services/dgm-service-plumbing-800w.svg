@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Plumbing pipeline, valve control, and leak-free sanitary engineering illustration">
+  <defs>
+    <linearGradient id="bg-pl" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0E2A4F"/>
+      <stop offset="100%" stop-color="#1E4B85"/>
+    </linearGradient>
+    <pattern id="grid-pl" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg-pl)"/>
+  <rect width="800" height="500" fill="url(#grid-pl)"/>
+  <!-- Main Horizontal & Vertical Pipe Network -->
+  <path d="M120 280 H320 Q360 280 360 240 V180 Q360 140 400 140 H660" fill="none" stroke="#93C5FD" stroke-width="26" stroke-linecap="round"/>
+  <path d="M120 280 H320 Q360 280 360 240 V180 Q360 140 400 140 H660" fill="none" stroke="#1E40AF" stroke-width="16" stroke-linecap="round"/>
+  <path d="M400 140 V350 Q400 385 435 385 H660" fill="none" stroke="#60A5FA" stroke-width="22" stroke-linecap="round"/>
+  <path d="M400 140 V350 Q400 385 435 385 H660" fill="none" stroke="#0F294E" stroke-width="12" stroke-linecap="round"/>
+  <!-- Pipe Flanges -->
+  <g fill="#DBEAFE" stroke="#102D55" stroke-width="2">
+    <rect x="210" y="258" width="16" height="44" rx="4"/>
+    <rect x="486" y="118" width="16" height="44" rx="4"/>
+    <rect x="378" y="238" width="44" height="16" rx="4"/>
+    <rect x="520" y="365" width="16" height="40" rx="4"/>
+  </g>
+  <!-- Precision Shutoff Valve -->
+  <circle cx="290" cy="280" r="24" fill="#102D55" stroke="#F2C34B" stroke-width="4"/>
+  <line x1="290" y1="256" x2="290" y2="210" stroke="#F2C34B" stroke-width="6" stroke-linecap="round"/>
+  <rect x="252" y="198" width="76" height="14" rx="7" fill="#F2C34B"/>
+  <!-- Pressure Gauge -->
+  <circle cx="576" cy="140" r="44" fill="#102D55" stroke="#93C5FD" stroke-width="3"/>
+  <circle cx="576" cy="140" r="34" fill="#FFFFFF" fill-opacity="0.95"/>
+  <path d="M554 152 A26 26 0 1 1 598 152" fill="none" stroke="#CBD5E1" stroke-width="5" stroke-linecap="round"/>
+  <path d="M554 152 A26 26 0 0 1 584 116" fill="none" stroke="#2563EB" stroke-width="5" stroke-linecap="round"/>
+  <line x1="576" y1="140" x2="594" y2="124" stroke="#102D55" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="576" cy="140" r="4.5" fill="#F2C34B"/>
+  <!-- Water Droplet Emblem -->
+  <circle cx="194" cy="146" r="40" fill="#2563EB" fill-opacity="0.9" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="2"/>
+  <path d="M194 121 C194 121 174 146 174 156 A20 20 0 0 0 214 156 C214 146 194 121 194 121 Z" fill="#FFFFFF"/>
+</svg>

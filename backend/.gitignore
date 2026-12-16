@@ -1,0 +1,38 @@
+# Environment secrets (keep .env.example tracked)
+.env
+.env.*
+!.env.example
+
+# Runtime logs
+storage/logs/*.log
+storage/logs/*.txt
+!storage/logs/.gitkeep
+!storage/logs/.htaccess
+
+# Temporary, cache, backup, and local override files
+*.tmp
+*.temp
+*.bak
+*.backup
+*.swp
+*.swo
+*.cache
+storage/cache/*
+!storage/cache/.gitkeep
+storage/tmp/
+storage/uploads/*
+!storage/uploads/.gitkeep
+storage/cms-preview/*
+!storage/cms-preview/.gitkeep
+tests/tmp/
+.phpunit.result.cache
+
+# Private Composer dependencies (install via `composer install --no-dev`)
+vendor/
+composer.phar
+
+# OS / IDE metadata
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

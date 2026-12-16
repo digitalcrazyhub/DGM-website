@@ -1,0 +1,45 @@
+<!doctype html>
+<!-- Generated from auth/login.html by scripts/build.php. Edit sources in the project root and components/. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Sign In | DGM Facility Services</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="icon" href="../favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="../assets/css/root.css">
+  <link rel="stylesheet" href="../assets/css/global.css">
+  <link rel="stylesheet" href="../assets/css/admin.css">
+  <script type="module" src="../assets/js/admin/login.js"></script>
+</head>
+<body class="admin-shell">
+  <main class="admin-main admin-main--narrow">
+    <a class="admin-back" href="../index.html">← Return to DGM Facility Services</a>
+    <section class="admin-panel">
+      <div class="admin-login-brand">
+        <img src="../assets/images/brand/DGM%20Logo.png" alt="DGM Facility Services Logo" width="44" height="44">
+        <div>
+          <p class="admin-eyebrow">Administrator Access</p>
+          <h1>Sign in to CMS</h1>
+        </div>
+      </div>
+      <p class="admin-muted">Sign in with your DGM administrator account credentials. Sessions require CSRF verification and automatically expire after inactivity.</p>
+      <form id="admin-login-form" class="admin-form">
+        <div class="admin-field">
+          <label for="admin-email">Email address</label>
+          <input id="admin-email" name="email" type="email" autocomplete="username" required maxlength="190" placeholder="admin@dgmfacilityservices.com">
+        </div>
+        <div class="admin-field">
+          <label for="admin-password">Password</label>
+          <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+        </div>
+        <button class="admin-button admin-btn--primary" type="submit">Sign in</button>
+        <p id="login-message" class="admin-message" role="alert" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

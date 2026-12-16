@@ -1,0 +1,51 @@
+/* ==========================================================================
+   DGM Facility Services — Carpentry Services Stylesheet
+   File: assets/css/pages/carpentry-services.css
+   Depends strictly on: root.css -> global.css -> components.css
+   Tailors joinery, hardware & fixture repair layout with crafted accents.
+   ========================================================================== */
+
+.p-service-intro .c-service-summary {
+  border-left: 3px solid var(--color-navy-900);
+  border-top: 2px solid var(--color-gold-400);
+}
+
+.c-scope-card {
+  border-left: 3px solid var(--color-navy-900);
+  border-top: 1px solid var(--color-border-200);
+}
+
+.c-scope-card:hover {
+  border-left-color: var(--color-gold-500);
+}
+
+@media (min-width: 768px) {
+  .c-situation-card--wide-tablet {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1024px) {
+  .c-situations-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .c-situation-card {
+    grid-column: span 2;
+  }
+
+  .c-situation-card:nth-child(4),
+  .c-situation-card:nth-child(5) {
+    grid-column: span 3;
+  }
+}
+
+.c-situation-card {
+  border-left-color: var(--color-gold-500);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-related-card:hover .c-related-card__img {
+    transform: none;
+  }
+}

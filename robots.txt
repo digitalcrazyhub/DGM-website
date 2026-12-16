@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /admin/
+Disallow: /account/
+Disallow: /auth/
+Disallow: /backend/
+Disallow: /storage/
+Disallow: /database/
+
+Sitemap: https://dgmfacilityservices.com/sitemap.xml

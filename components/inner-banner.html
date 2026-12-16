@@ -1,0 +1,38 @@
+<section
+  class="c-inner-banner c-inner-banner--height-default c-inner-banner--align-left c-inner-banner--overlay-medium"
+  aria-labelledby="{{bannerHeadingId}}"
+  data-surface="dark"
+  data-inner-banner
+>
+  <img
+    class="c-inner-banner__bg c-inner-banner__bg--pos-{{bgPos}}"
+    src="{{bgImage}}"
+    alt="{{bgAlt}}"
+    width="1600"
+    height="900"
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+  >
+  <div class="c-inner-banner__overlay" aria-hidden="true"></div>
+  <div class="l-container c-inner-banner__inner">
+    <nav class="c-breadcrumb c-breadcrumb--dark" aria-label="Breadcrumb">
+      <ol class="c-breadcrumb__list">
+        <li class="c-breadcrumb__item">
+          <a class="c-breadcrumb__link" href="index.html">Home</a>
+          <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false">
+            <use href="assets/icons/lucide-sprite.svg#icon-chevron-right"></use>
+          </svg>
+        </li>
+        <li class="c-breadcrumb__item">
+          <span class="c-breadcrumb__current" aria-current="page">{{breadcrumbLabel}}</span>
+        </li>
+      </ol>
+    </nav>
+    <div class="c-inner-banner__rule" aria-hidden="true"></div>
+    <h1 id="{{bannerHeadingId}}" class="c-inner-banner__title">{{bannerTitle}}</h1>
+<!-- @if bannerDesc -->
+    <p class="c-inner-banner__desc">{{bannerDesc}}</p>
+<!-- @endif -->
+  </div>
+</section>

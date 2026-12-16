@@ -1,0 +1,14 @@
+{
+  "name": "dgm/facility-services-backend",
+  "description": "Private Core PHP 8.4 backend dependencies for DGM Facility Services.",
+  "type": "project",
+  "require": {
+    "php": "^8.4",
+    "phpmailer/phpmailer": "^7.5"
+  },
+  "config": {
+    "sort-packages": true,
+    "vendor-dir": "vendor",
+    "optimize-autoloader": true
+  }
+}

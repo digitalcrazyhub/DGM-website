@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="Electrical distribution panel and circuit maintenance architectural illustration">
+  <defs>
+    <linearGradient id="bg-el" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F294E"/>
+      <stop offset="100%" stop-color="#1A427A"/>
+    </linearGradient>
+    <pattern id="grid-el" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="500" fill="url(#bg-el)"/>
+  <rect width="800" height="500" fill="url(#grid-el)"/>
+  <!-- Outer Distribution Board Cabinet -->
+  <rect x="200" y="70" width="400" height="360" rx="14" fill="#102D55" stroke="#60A5FA" stroke-opacity="0.45" stroke-width="2"/>
+  <rect x="224" y="94" width="352" height="312" rx="8" fill="#0B1F3D" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.5"/>
+  <!-- Top Busbar Rail -->
+  <line x1="256" y1="138" x2="544" y2="138" stroke="#F2C34B" stroke-width="4" stroke-linecap="round"/>
+  <line x1="256" y1="152" x2="544" y2="152" stroke="#60A5FA" stroke-width="3" stroke-linecap="round"/>
+  <!-- MCB Breaker Row -->
+  <g fill="#1E3A66" stroke="#93C5FD" stroke-width="1.5">
+    <rect x="260" y="180" width="44" height="96" rx="4"/>
+    <rect x="316" y="180" width="44" height="96" rx="4"/>
+    <rect x="372" y="180" width="44" height="96" rx="4"/>
+    <rect x="428" y="180" width="44" height="96" rx="4"/>
+    <rect x="492" y="180" width="48" height="96" rx="4" stroke="#F2C34B"/>
+  </g>
+  <!-- Breaker Toggle Switches -->
+  <rect x="271" y="218" width="22" height="14" rx="2" fill="#2563EB"/>
+  <rect x="327" y="218" width="22" height="14" rx="2" fill="#2563EB"/>
+  <rect x="383" y="218" width="22" height="14" rx="2" fill="#2563EB"/>
+  <rect x="439" y="218" width="22" height="14" rx="2" fill="#2563EB"/>
+  <rect x="504" y="214" width="24" height="20" rx="2" fill="#F2C34B"/>
+  <!-- Vertical Conduit Lines -->
+  <g stroke="#60A5FA" stroke-width="2" stroke-opacity="0.7" fill="none">
+    <path d="M282 152 V180 M338 152 V180 M394 152 V180 M450 152 V180 M516 138 V180"/>
+    <path d="M282 276 V344 H516 V276" stroke-opacity="0.45"/>
+    <path d="M338 276 V324 M394 276 V324 M450 276 V324"/>
+  </g>
+  <!-- Voltage Diagnostic Badge -->
+  <circle cx="628" cy="148" r="46" fill="#2563EB" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="2"/>
+  <path d="M632 124 L612 152 H627 L623 174 L644 146 H629 Z" fill="#F2C34B"/>
+  <!-- Grounding Symbol -->
+  <g stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round">
+    <line x1="398" y1="344" x2="398" y2="366"/>
+    <line x1="378" y1="366" x2="418" y2="366"/>
+    <line x1="386" y1="376" x2="410" y2="376"/>
+    <line x1="393" y1="386" x2="403" y2="386"/>
+  </g>
+</svg>

@@ -1,0 +1,43 @@
+# ==============================================================================
+# DGM Facility Services — Public API Entry Point Rules (backend/public/api/)
+# Only API PHP entry points are exposed here; app/, bootstrap/, database/,
+# storage/, and .env stay strictly outside the web document root.
+# ==============================================================================
+
+Options -Indexes
+
+<FilesMatch "^\.">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<FilesMatch "\.(?:env|sql|log|bak|ini|sh|md|json|yml|yaml|lock)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set X-Robots-Tag "noindex, nofollow"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Route clean API URLs cleanly to index.php while letting explicit compatibility
+  # PHP entry points (such as v1/csrf-token.php) pass directly through.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ index.php [L,QSA]
+</IfModule>
