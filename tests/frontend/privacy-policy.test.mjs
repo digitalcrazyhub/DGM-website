@@ -53,7 +53,6 @@ test('privacy-policy.html has exact SEO metadata, single H1, 2-level breadcrumb,
   // Top nav items should remain inactive
   const headerNavSlice = html.match(/<nav class="c-nav-desktop"[\s\S]*?<\/nav>/)?.[0] || '';
   assert.doesNotMatch(headerNavSlice, /aria-current="page"/);
-  assert.doesNotMatch(headerNavSlice, /c-nav-desktop__trigger is-active/);
 
   // JSON-LD: WebPage + BreadcrumbList, zero unconfirmed schema claims
   const schemas = extractJsonLdBlocks(html);
@@ -95,7 +94,7 @@ test('privacy-policy.html contains all required sections, visible Last Updated d
   for (const id of requiredIds) {
     assert.match(html, new RegExp(`<section[^>]*id="${id}"`), `Missing section #${id}`);
   }
-  assert.match(html, /<footer class="c-footer"/, 'Missing global Section 12 footer');
+  assert.match(html, /<footer id="footer-container" class="site-footer"><\/footer>/, 'Missing global Section 12 footer placeholder');
 
   // Accessible Table of Contents links to sections 01-10
   assert.match(html, /aria-label="Privacy Policy Contents"/);

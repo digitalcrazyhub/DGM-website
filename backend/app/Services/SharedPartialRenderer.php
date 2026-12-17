@@ -338,6 +338,11 @@ final class SharedPartialRenderer
             throw new RuntimeException("Failed to read shared partial '{$relPath}'.");
         }
 
+        if (in_array($normalized, ['header.html', 'footer.html'], true)
+            && preg_match('/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i', $content, $matches) === 1) {
+            return $matches[1];
+        }
+
         return $content;
     }
 

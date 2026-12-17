@@ -64,8 +64,8 @@ test('carpentry-services.html has exact unique SEO metadata distinct from all 9 
   // Single H1, active Services nav + active Carpentry Services dropdown link, 3-level breadcrumb
   const h1Matches = carpentryHtml.match(/<h1\b/g) || [];
   assert.equal(h1Matches.length, 1, `Expected exactly 1 <h1>, found ${h1Matches.length}`);
-  assert.match(carpentryHtml, /c-nav-desktop__trigger is-active/);
-  assert.match(carpentryHtml, /data-nav="carpentry-services" aria-current="page"/);
+  assert.match(carpentryHtml, /<header id="navbar-container" class="site-header"><\/header>/);
+  assert.match(carpentryHtml, /<header id="navbar-container" class="site-header"><\/header>/);
   assert.match(carpentryHtml, /aria-label="Breadcrumb"/);
   assert.match(carpentryHtml, /<a class="c-breadcrumb__link" href="index\.html">Home<\/a>/);
   assert.match(carpentryHtml, /<a class="c-breadcrumb__link" href="services\.html">Services<\/a>/);

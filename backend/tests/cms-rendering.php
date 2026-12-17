@@ -377,9 +377,13 @@ $assert($badPatchRes->statusCode() === 422, 'Invalid design token PATCH returns 
 // DEF-009 Verification: Approved 4-column footer + max 2 dynamic columns + ordering + empty fallback
 $sharedPartials = new \App\Services\SharedPartialRenderer();
 $assert(\App\Services\SharedPartialRenderer::MAX_FOOTER_DYNAMIC_COLUMNS === 2, 'SharedPartialRenderer defines 2 dynamic footer column slots.');
+$emptyHeaderHtml = $sharedPartials->renderHeader('about');
+$contains($emptyHeaderHtml, '<header class="c-header"', 'Shared header renders from its document body.');
+$assert(!str_contains($emptyHeaderHtml, '<!doctype html>') && !str_contains($emptyHeaderHtml, '<body'), 'Shared header wrapper is excluded from CMS page output.');
 $emptyFooterHtml = $sharedPartials->renderFooter([], []);
 $contains($emptyFooterHtml, '<!-- Column 2: Quick Links -->', 'Empty footer preserves fallback Company column.');
 $contains($emptyFooterHtml, '<!-- Column 3: Final Approved 9 Services -->', 'Empty footer preserves fallback Our 9 Services column.');
+$assert(!str_contains($emptyFooterHtml, '<!doctype html>') && !str_contains($emptyFooterHtml, '<body'), 'Shared footer wrapper is excluded from CMS page output.');
 
 $twoColFooterHtml = $publisher->renderSnapshotPage(
     ['slug' => 'about', 'title' => 'About', 'seo_title' => 'About'],

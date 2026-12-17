@@ -11,6 +11,8 @@ const PROJECT_ROOT = path.resolve(__dirname, '../..');
 const PUBLIC_DIR = path.join(PROJECT_ROOT, 'dist');
 const ABOUT_PATH = path.join(PUBLIC_DIR, 'about.html');
 const INDEX_PATH = path.join(PUBLIC_DIR, 'index.html');
+const HEADER_COMPONENT_PATH = path.join(PUBLIC_DIR, 'components', 'header.html');
+const FOOTER_COMPONENT_PATH = path.join(PUBLIC_DIR, 'components', 'footer.html');
 
 const APPROVED_NINE_SERVICES = [
   { name: 'Electrical Services', href: 'electrical-services.html' },
@@ -33,11 +35,14 @@ const CUSTOMER_SEGMENTS = [
 
 let aboutHtml = '';
 let indexHtml = '';
+let sharedMarkup = '';
 
 test.before(() => {
   buildProject({ projectRoot: PROJECT_ROOT, includeFixtures: true });
   aboutHtml = fs.readFileSync(ABOUT_PATH, 'utf8');
   indexHtml = fs.readFileSync(INDEX_PATH, 'utf8');
+  sharedMarkup = fs.readFileSync(HEADER_COMPONENT_PATH, 'utf8') +
+    fs.readFileSync(FOOTER_COMPONENT_PATH, 'utf8');
 });
 
 test('about.html has unique SEO metadata distinct from homepage, exact canonical URL, breadcrumb, and single H1', () => {
@@ -69,7 +74,7 @@ test('about.html has unique SEO metadata distinct from homepage, exact canonical
   // Single H1 and proper active nav + breadcrumb
   const h1Matches = aboutHtml.match(/<h1\b/g) || [];
   assert.equal(h1Matches.length, 1, `Expected exactly 1 <h1>, found ${h1Matches.length}`);
-  assert.match(aboutHtml, /data-nav="about" aria-current="page"/);
+  assert.match(aboutHtml, /<header id="navbar-container" class="site-header"><\/header>/);
   assert.match(aboutHtml, /aria-label="Breadcrumb"/);
   assert.match(aboutHtml, /<span class="c-breadcrumb__current" aria-current="page">About Us<\/span>/);
 });
@@ -108,7 +113,7 @@ test('about.html presents Homepage About DGM, all 9 approved services, 4 propert
 
   for (const svc of APPROVED_NINE_SERVICES) {
     assert.ok(aboutHtml.includes(svc.name), `Missing approved service name: ${svc.name}`);
-    const hrefCount = (aboutHtml.match(new RegExp(`href="${svc.href.replace('.', '\\.')}"`, 'g')) || []).length;
+    const hrefCount = (`${aboutHtml}${sharedMarkup}`.match(new RegExp(`href="${svc.href.replace('.', '\\.')}"`, 'g')) || []).length;
     assert.ok(
       hrefCount >= 4,
       `Expected ${svc.href} in desktop nav, mobile nav, About Services section, and footer (found ${hrefCount})`
@@ -125,6 +130,7 @@ test('about.html presents Homepage About DGM, all 9 approved services, 4 propert
   assert.ok(aboutHtml.includes('Quality Work. Every Time.'));
   assert.ok(aboutHtml.includes('dgmfacilityservices@gmail.com'));
   assert.doesNotMatch(aboutHtml, /Who We Are|Our Commitment|Structured Ongoing Property Upkeep|Explore Maintenance Contracts/);
+  assert.doesNotMatch(aboutHtml, /Our Business Approach|approach-heading|dgm-about-approach-inspection|c-approach-pillars/);
 
   // Key internal routes
   for (const route of [

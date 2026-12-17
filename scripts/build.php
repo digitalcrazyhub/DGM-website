@@ -64,6 +64,7 @@ final class DgmStaticSiteBuilder
         }
 
         $copiedStyles = $this->copyAssets($outputPath);
+        $this->copyPublicComponents($outputPath);
         $this->copyDirectoryIfPresent('api', $outputPath . DIRECTORY_SEPARATOR . 'api');
         foreach (['.htaccess', 'robots.txt', 'sitemap.xml', 'favicon.ico'] as $name) {
             $source = $this->projectRoot . DIRECTORY_SEPARATOR . $name;
@@ -150,7 +151,7 @@ final class DgmStaticSiteBuilder
             '/<!--\s*@include\s+([^\s>]+)(?:\s+([\s\S]*?))?\s*-->/i',
             function (array $matches) use ($activePage, $sourceLabel, $depth): string {
                 $relative = trim((string) $matches[1]);
-                $safeRelative = preg_replace('#^components/#', '', $relative);
+                $safeRelative = preg_replace('#^/?components/#', '', $relative);
                 if ($safeRelative === null || $safeRelative === '' || str_contains($safeRelative, '..') || str_contains($safeRelative, '\\')) {
                     throw new RuntimeException("Disallowed component path '{$relative}' in {$sourceLabel}.");
                 }
@@ -230,6 +231,26 @@ final class DgmStaticSiteBuilder
         $source = $this->projectRoot . DIRECTORY_SEPARATOR . $relative;
         if (is_dir($source)) {
             $this->copyDirectory($source, $target);
+        }
+    }
+
+    private function copyPublicComponents(string $outputPath): void
+    {
+        $sourceDirectory = $this->componentsRoot;
+        $targetDirectory = $outputPath . DIRECTORY_SEPARATOR . 'components';
+        if (!is_dir($targetDirectory) && !mkdir($targetDirectory, 0755, true) && !is_dir($targetDirectory)) {
+            throw new RuntimeException("Could not create public component directory: {$targetDirectory}");
+        }
+
+        foreach (['header.html', 'footer.html', 'floating-actions.html'] as $name) {
+            $source = $sourceDirectory . DIRECTORY_SEPARATOR . $name;
+            $target = $targetDirectory . DIRECTORY_SEPARATOR . $name;
+            if (!is_file($source)) {
+                throw new RuntimeException("Required public component is missing: {$source}");
+            }
+            if (!copy($source, $target)) {
+                throw new RuntimeException("Could not publish shared component from {$source} to {$target}.");
+            }
         }
     }
 

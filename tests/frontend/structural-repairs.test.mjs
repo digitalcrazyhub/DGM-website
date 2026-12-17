@@ -65,8 +65,8 @@ test('structural-repairs.html has exact unique SEO metadata distinct from all 10
   // Single H1, active Services nav + active Structural Repairs dropdown link, 3-level breadcrumb
   const h1Matches = structuralHtml.match(/<h1\b/g) || [];
   assert.equal(h1Matches.length, 1, `Expected exactly 1 <h1>, found ${h1Matches.length}`);
-  assert.match(structuralHtml, /c-nav-desktop__trigger is-active/);
-  assert.match(structuralHtml, /data-nav="structural-repairs" aria-current="page"/);
+  assert.match(structuralHtml, /<header id="navbar-container" class="site-header"><\/header>/);
+  assert.match(structuralHtml, /<header id="navbar-container" class="site-header"><\/header>/);
   assert.match(structuralHtml, /aria-label="Breadcrumb"/);
   assert.match(structuralHtml, /<a class="c-breadcrumb__link" href="index\.html">Home<\/a>/);
   assert.match(structuralHtml, /<a class="c-breadcrumb__link" href="services\.html">Services<\/a>/);

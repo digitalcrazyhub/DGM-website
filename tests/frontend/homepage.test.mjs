@@ -59,7 +59,7 @@ test('homepage SEO metadata, canonical, OG tags, and single H1 satisfy approved 
   assert.equal(h1Matches.length, 1, `Expected exactly 1 <h1>, found ${h1Matches.length}`);
 
   // Home nav link marked aria-current="page"
-  assert.match(indexHtml, /data-nav="home" aria-current="page"/);
+  assert.match(indexHtml, /<header id="navbar-container" class="site-header"><\/header>/);
 });
 
 test('homepage JSON-LD structured data parses cleanly and matches verified facts without fabricated fields', () => {

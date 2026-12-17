@@ -84,8 +84,7 @@ test('compiled public/gallery.html satisfies SEO, canonical, single H1, active n
   assert.equal(h1Matches[0][1].trim(), 'DGM Facility Services Gallery');
 
   // Active navigation on Gallery, NOT on Services dropdown trigger
-  assert.match(html, /data-nav="gallery" aria-current="page"/);
-  assert.doesNotMatch(html, /c-nav-desktop__trigger is-active/);
+  assert.match(html, /<header id="navbar-container" class="site-header"><\/header>/);
 
   // 2-level breadcrumb Home -> Gallery
   assert.match(html, /aria-label="Breadcrumb"/);

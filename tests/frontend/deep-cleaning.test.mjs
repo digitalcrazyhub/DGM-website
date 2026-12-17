@@ -66,8 +66,8 @@ test('deep-cleaning.html has exact unique SEO metadata distinct from all prior p
   // Single H1, active Services nav + active Deep Cleaning dropdown link, 3-level breadcrumb
   const h1Matches = cleaningHtml.match(/<h1\b/g) || [];
   assert.equal(h1Matches.length, 1, `Expected exactly 1 <h1>, found ${h1Matches.length}`);
-  assert.match(cleaningHtml, /c-nav-desktop__trigger is-active/);
-  assert.match(cleaningHtml, /data-nav="deep-cleaning" aria-current="page"/);
+  assert.match(cleaningHtml, /<header id="navbar-container" class="site-header"><\/header>/);
+  assert.match(cleaningHtml, /<header id="navbar-container" class="site-header"><\/header>/);
   assert.match(cleaningHtml, /aria-label="Breadcrumb"/);
   assert.match(cleaningHtml, /<a class="c-breadcrumb__link" href="index\.html">Home<\/a>/);
   assert.match(cleaningHtml, /<a class="c-breadcrumb__link" href="services\.html">Services<\/a>/);

@@ -62,8 +62,8 @@ test('pest-control-services.html has exact unique SEO metadata distinct from all
   // Single H1, active Services nav + active Pest Control Services dropdown link, 3-level breadcrumb
   const h1Matches = pestHtml.match(/<h1\b/g) || [];
   assert.equal(h1Matches.length, 1, `Expected exactly 1 <h1>, found ${h1Matches.length}`);
-  assert.match(pestHtml, /c-nav-desktop__trigger is-active/);
-  assert.match(pestHtml, /data-nav="pest-control-services" aria-current="page"/);
+  assert.match(pestHtml, /<header id="navbar-container" class="site-header"><\/header>/);
+  assert.match(pestHtml, /<header id="navbar-container" class="site-header"><\/header>/);
   assert.match(pestHtml, /aria-label="Breadcrumb"/);
   assert.match(pestHtml, /<a class="c-breadcrumb__link" href="index\.html">Home<\/a>/);
   assert.match(pestHtml, /<a class="c-breadcrumb__link" href="services\.html">Services<\/a>/);

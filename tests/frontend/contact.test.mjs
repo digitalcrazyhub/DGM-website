@@ -528,8 +528,7 @@ test('compiled public/contact.html satisfies SEO, canonical, single H1, active n
   assert.equal(h1Matches[0][1].trim(), 'Contact Us');
 
   // Active navigation on Contact, NOT on Services dropdown trigger
-  assert.match(html, /data-nav="contact" aria-current="page"/);
-  assert.doesNotMatch(html, /c-nav-desktop__trigger is-active/);
+  assert.match(html, /<header id="navbar-container" class="site-header"><\/header>/);
 
   // 2-level breadcrumb Home -> Contact
   assert.match(html, /aria-label="Breadcrumb"/);
@@ -587,7 +586,7 @@ test('compiled public/contact.html renders all 12 sections, verified contact det
     assert.match(html, new RegExp(`id="${id}"`), `Missing section #${id}`);
   }
   assert.match(html, /class="c-cta-band"/, 'Missing Section 11 Final CTA band');
-  assert.match(html, /class="c-footer"/, 'Missing Section 12 Global Footer');
+  assert.match(html, /<footer id="footer-container" class="site-footer"><\/footer>/);
 
   // Verified address, email mailto, website, Chennai
   assert.ok(

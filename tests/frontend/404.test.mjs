@@ -49,12 +49,11 @@ test('404.html exists with exact title, noindex nofollow robots meta, viewport, 
   assert.equal(h1Matches.length, 1, '404.html must have exactly one <h1>');
   assert.match(h1Matches[0], />\s*Oops! Page Not Found\s*</);
 
-  // Single skip link and inactive top desktop navigation
-  const skipMatches = html.match(/class="skip-link"/g) || [];
-  assert.equal(skipMatches.length, 1, 'Expected single .skip-link');
-  const headerNavSlice = html.match(/<nav class="c-nav-desktop"[\s\S]*?<\/nav>/)?.[0] || '';
+  // Skip link and navigation markup are loaded from the shared header component.
+  const headerComponent = fs.readFileSync(path.join(PUBLIC_DIR, 'components', 'header.html'), 'utf8');
+  assert.equal((headerComponent.match(/class="skip-link"/g) || []).length, 1, 'Expected single shared .skip-link');
+  const headerNavSlice = headerComponent.match(/<nav class="c-nav-desktop"[\s\S]*?<\/nav>/)?.[0] || '';
   assert.doesNotMatch(headerNavSlice, /aria-current="page"/);
-  assert.doesNotMatch(headerNavSlice, /c-nav-desktop__trigger is-active/);
 });
 
 test('404.html displays required content, primary recovery actions, helpful links, shared header/footer, and valid local links', () => {
@@ -76,10 +75,10 @@ test('404.html displays required content, primary recovery actions, helpful link
   assert.match(html, /href="commercial\.html"[\s\S]*?Commercial Services/);
   assert.match(html, /href="maintenance-contracts\.html"[\s\S]*?Maintenance Contracts/);
 
-  // Shared Header, Mobile Nav, Footer (inactive floating actions partial intentionally removed)
-  assert.match(html, /<header class="c-header"/);
-  assert.match(html, /id="mobile-nav-drawer"/);
-  assert.match(html, /<footer class="c-footer"/);
+  // Shared component placeholders; navigation markup is loaded at runtime.
+  assert.match(html, /<header id="navbar-container" class="site-header"><\/header>/);
+  assert.match(html, /<footer id="footer-container" class="site-footer"><\/footer>/);
+  assert.match(fs.readFileSync(path.join(PUBLIC_DIR, 'components', 'header.html'), 'utf8'), /id="mobile-nav-drawer"/);
   assert.doesNotMatch(html, /class="c-float-actions"/);
 
   // Zero search forms or fake booking controls

@@ -63,10 +63,7 @@ export function initGallery() {
 
   const lightbox = document.getElementById('gallery-lightbox');
   const lbImg = document.getElementById('lightbox-image');
-  const lbCategory = document.getElementById('lightbox-category');
   const lbTitle = document.getElementById('lightbox-title');
-  const lbCaption = document.getElementById('lightbox-caption');
-  const lbNotice = document.getElementById('lightbox-notice');
   const lbCounter = document.getElementById('lightbox-counter');
   const lbClose = lightbox ? lightbox.querySelector('[data-lightbox-close]') : null;
   const lbPrev = lightbox ? lightbox.querySelector('[data-lightbox-prev]') : null;
@@ -169,18 +166,10 @@ export function initGallery() {
     const fullSrc = trigger.getAttribute('data-full-src') || '';
     const alt = trigger.getAttribute('data-alt') || '';
     const title = trigger.getAttribute('data-title') || '';
-    const caption = trigger.getAttribute('data-caption') || '';
-    const categoryLabel = trigger.getAttribute('data-category-label') || '';
-    const notice =
-      trigger.getAttribute('data-notice') ||
-      'Illustrative service visual — not an actual DGM project.';
 
     lbImg.src = fullSrc;
     lbImg.alt = alt;
-    if (lbCategory) lbCategory.textContent = categoryLabel;
     if (lbTitle) lbTitle.textContent = title;
-    if (lbCaption) lbCaption.textContent = caption;
-    if (lbNotice) lbNotice.textContent = notice;
     if (lbCounter) lbCounter.textContent = `${index + 1} / ${activeTriggerList.length}`;
   };
 

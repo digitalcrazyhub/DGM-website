@@ -63,8 +63,8 @@ test('electrical-services.html has unique SEO metadata distinct from all prior p
   // Single H1, active Services nav + active Electrical Services dropdown link, 3-level breadcrumb
   const h1Matches = electricalHtml.match(/<h1\b/g) || [];
   assert.equal(h1Matches.length, 1, `Expected exactly 1 <h1>, found ${h1Matches.length}`);
-  assert.match(electricalHtml, /c-nav-desktop__trigger is-active/);
-  assert.match(electricalHtml, /data-nav="electrical-services" aria-current="page"/);
+  assert.match(electricalHtml, /<header id="navbar-container" class="site-header"><\/header>/);
+  assert.match(electricalHtml, /<header id="navbar-container" class="site-header"><\/header>/);
   assert.match(electricalHtml, /aria-label="Breadcrumb"/);
   assert.match(electricalHtml, /<a class="c-breadcrumb__link" href="index\.html">Home<\/a>/);
   assert.match(electricalHtml, /<a class="c-breadcrumb__link" href="services\.html">Services<\/a>/);

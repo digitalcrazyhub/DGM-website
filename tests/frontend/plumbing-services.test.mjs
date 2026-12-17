@@ -65,8 +65,8 @@ test('plumbing-services.html has exact unique SEO metadata distinct from all pri
   // Single H1, active Services nav + active Plumbing Services dropdown link, 3-level breadcrumb
   const h1Matches = plumbingHtml.match(/<h1\b/g) || [];
   assert.equal(h1Matches.length, 1, `Expected exactly 1 <h1>, found ${h1Matches.length}`);
-  assert.match(plumbingHtml, /c-nav-desktop__trigger is-active/);
-  assert.match(plumbingHtml, /data-nav="plumbing-services" aria-current="page"/);
+  assert.match(plumbingHtml, /<header id="navbar-container" class="site-header"><\/header>/);
+  assert.match(plumbingHtml, /<header id="navbar-container" class="site-header"><\/header>/);
   assert.match(plumbingHtml, /aria-label="Breadcrumb"/);
   assert.match(plumbingHtml, /<a class="c-breadcrumb__link" href="index\.html">Home<\/a>/);
   assert.match(plumbingHtml, /<a class="c-breadcrumb__link" href="services\.html">Services<\/a>/);

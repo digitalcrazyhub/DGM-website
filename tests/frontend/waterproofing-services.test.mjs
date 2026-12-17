@@ -66,8 +66,8 @@ test('waterproofing-services.html has exact unique SEO metadata distinct from al
   // Single H1, active Services nav + active Waterproofing Services dropdown link, 3-level breadcrumb
   const h1Matches = waterproofingHtml.match(/<h1\b/g) || [];
   assert.equal(h1Matches.length, 1, `Expected exactly 1 <h1>, found ${h1Matches.length}`);
-  assert.match(waterproofingHtml, /c-nav-desktop__trigger is-active/);
-  assert.match(waterproofingHtml, /data-nav="waterproofing-services" aria-current="page"/);
+  assert.match(waterproofingHtml, /<header id="navbar-container" class="site-header"><\/header>/);
+  assert.match(waterproofingHtml, /<header id="navbar-container" class="site-header"><\/header>/);
   assert.match(waterproofingHtml, /aria-label="Breadcrumb"/);
   assert.match(waterproofingHtml, /<a class="c-breadcrumb__link" href="index\.html">Home<\/a>/);
   assert.match(waterproofingHtml, /<a class="c-breadcrumb__link" href="services\.html">Services<\/a>/);

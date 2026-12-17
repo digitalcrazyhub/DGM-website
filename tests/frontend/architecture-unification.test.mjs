@@ -20,13 +20,16 @@ const NINE_SERVICE_URLS = [
 test('PHP static build and PHP CMS preview share the authoritative HTML partials', () => {
   buildProject({ projectRoot: PROJECT_ROOT, outputDir: 'dist' });
   const about = fs.readFileSync(path.join(DIST_DIR, 'about.html'), 'utf8');
-  const header = about.match(/<a class="skip-link"[\s\S]*?<\/aside>/)?.[0];
-  assert.ok(header, 'Expected the complete shared header and mobile drawer in the built page.');
+  const header = fs.readFileSync(path.join(DIST_DIR, 'components', 'header.html'), 'utf8');
+  const footer = fs.readFileSync(path.join(DIST_DIR, 'components', 'footer.html'), 'utf8');
   for (const href of NINE_SERVICE_URLS) assert.ok(header.includes(href), `Missing service link ${href}`);
-  assert.match(about, /<footer class="c-footer"/);
+  assert.match(about, /<header id="navbar-container" class="site-header"><\/header>/);
+  assert.match(about, /<footer id="footer-container" class="site-footer"><\/footer>/);
+  assert.match(footer, /<footer class="c-footer"/);
+  assert.match(fs.readFileSync(path.join(DIST_DIR, 'assets', 'js', 'main.js'), 'utf8'), /loadGlobalComponents/);
   assert.match(about, /data-inner-banner/);
   assert.match(about, /class="c-cta-band"/);
-  assert.match(about, /aria-current="page"/);
+  assert.match(header, /data-mobile-nav/);
 
   const cmsOutput = execFileSync('php', [path.join(BACKEND_DIR, 'tests', 'cms-rendering.php')], {
     cwd: PROJECT_ROOT,

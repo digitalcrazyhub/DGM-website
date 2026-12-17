@@ -65,7 +65,6 @@ test('terms.html has exact SEO metadata, single H1, 2-level breadcrumb, inactive
   // Top nav items remain inactive
   const headerNavSlice = html.match(/<nav class="c-nav-desktop"[\s\S]*?<\/nav>/)?.[0] || '';
   assert.doesNotMatch(headerNavSlice, /aria-current="page"/);
-  assert.doesNotMatch(headerNavSlice, /c-nav-desktop__trigger is-active/);
 
   // JSON-LD: WebPage + BreadcrumbList, zero unconfirmed schema claims
   const schemas = extractJsonLdBlocks(html);
@@ -108,7 +107,7 @@ test('terms.html contains all 12 required sections, Last Updated date, TOC navig
   for (const id of requiredIds) {
     assert.match(html, new RegExp(`<section[^>]*id="${id}"`), `Missing section #${id}`);
   }
-  assert.match(html, /<footer class="c-footer"/, 'Missing global footer');
+  assert.match(html, /<footer id="footer-container" class="site-footer"><\/footer>/, 'Missing global footer placeholder');
 
   // Accessible Table of Contents links
   assert.match(html, /aria-label="Terms and Conditions Contents"/);

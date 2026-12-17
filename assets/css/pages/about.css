@@ -110,7 +110,7 @@
 }
 
 /* ==========================================================================
-   Sections 3 & 5: Editorial Media Splits & Dual Pillars
+   Section 4: Technician Team Media Split
    ========================================================================== */
 .c-about-split {
   display: grid;
@@ -160,36 +160,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-}
-
-.c-approach-pillars {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-4);
-  margin-top: var(--space-2);
-}
-
-@media (min-width: 640px) {
-  .c-approach-pillars {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-.c-approach-pillar {
-  background-color: var(--color-white);
-  border: 1px solid var(--color-border-200);
-  border-left: 3px solid var(--color-navy-900);
-  border-radius: var(--radius-sm);
-  padding: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.c-approach-pillar__title {
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-navy-900);
 }
 
 .c-about-checklist {

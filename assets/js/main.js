@@ -10,6 +10,7 @@
 import { initNavigation } from './modules/navigation.js';
 import { initMotion } from './modules/motion.js';
 import { initAccordions } from './modules/accordion.js';
+import { loadGlobalComponents } from './modules/components.js';
 
 document.documentElement.classList.add('js-enhanced');
 
@@ -102,8 +103,13 @@ async function initPublicServiceCatalogue() {
   }
 }
 
-const boot = () => {
-  initNavigation();
+const boot = async () => {
+  try {
+    const components = await loadGlobalComponents();
+    if (components.header) initNavigation();
+  } catch (error) {
+    console.error('Shared site components could not be initialized.', error);
+  }
   initMotion();
   initAccordions();
   initAnchorFocus();

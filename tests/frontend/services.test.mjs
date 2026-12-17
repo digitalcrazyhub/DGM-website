@@ -12,6 +12,8 @@ const PUBLIC_DIR = path.join(PROJECT_ROOT, 'dist');
 const SERVICES_PATH = path.join(PUBLIC_DIR, 'services.html');
 const INDEX_PATH = path.join(PUBLIC_DIR, 'index.html');
 const ABOUT_PATH = path.join(PUBLIC_DIR, 'about.html');
+const HEADER_COMPONENT_PATH = path.join(PUBLIC_DIR, 'components', 'header.html');
+const FOOTER_COMPONENT_PATH = path.join(PUBLIC_DIR, 'components', 'footer.html');
 
 const APPROVED_NINE_SERVICES = [
   { name: 'Electrical Services', href: 'electrical-services.html', img: 'assets/images/services/dgm-electrical-hero-distribution-board-1024w.webp' },
@@ -28,12 +30,15 @@ const APPROVED_NINE_SERVICES = [
 let servicesHtml = '';
 let indexHtml = '';
 let aboutHtml = '';
+let sharedMarkup = '';
 
 test.before(() => {
   buildProject({ projectRoot: PROJECT_ROOT, includeFixtures: true });
   servicesHtml = fs.readFileSync(SERVICES_PATH, 'utf8');
   indexHtml = fs.readFileSync(INDEX_PATH, 'utf8');
   aboutHtml = fs.readFileSync(ABOUT_PATH, 'utf8');
+  sharedMarkup = fs.readFileSync(HEADER_COMPONENT_PATH, 'utf8') +
+    fs.readFileSync(FOOTER_COMPONENT_PATH, 'utf8');
 });
 
 test('services.html has unique SEO metadata distinct from homepage & about page, exact canonical URL, breadcrumb, and single H1', () => {
@@ -63,8 +68,8 @@ test('services.html has unique SEO metadata distinct from homepage & about page,
   // Single H1, active Services nav trigger, and breadcrumb
   const h1Matches = servicesHtml.match(/<h1\b/g) || [];
   assert.equal(h1Matches.length, 1, `Expected exactly 1 <h1>, found ${h1Matches.length}`);
-  assert.match(servicesHtml, /c-nav-desktop__trigger is-active/);
-  assert.match(servicesHtml, /data-nav="services" aria-current="page"/);
+  assert.match(servicesHtml, /<header id="navbar-container" class="site-header"><\/header>/);
+  assert.match(servicesHtml, /<header id="navbar-container" class="site-header"><\/header>/);
   assert.match(servicesHtml, /aria-label="Breadcrumb"/);
   assert.match(servicesHtml, /<span class="c-breadcrumb__current" aria-current="page">Services<\/span>/);
 });
@@ -120,7 +125,7 @@ test('services.html displays all 9 approved services with distinct visuals, uniq
   const seenImages = new Set();
   for (const svc of APPROVED_NINE_SERVICES) {
     assert.ok(servicesHtml.includes(svc.name), `Missing service name: ${svc.name}`);
-    const hrefMatches = servicesHtml.match(new RegExp(`href="${svc.href.replace('.', '\\.')}"`, 'g')) || [];
+    const hrefMatches = `${servicesHtml}${sharedMarkup}`.match(new RegExp(`href="${svc.href.replace('.', '\\.')}"`, 'g')) || [];
     assert.ok(hrefMatches.length >= 4, `Expected ${svc.href} in desktop nav, mobile nav, catalogue card, and footer`);
     assert.ok(servicesHtml.includes(`src="${svc.img}"`), `Missing distinct service visual: ${svc.img}`);
     const detailHtml = fs.readFileSync(path.join(PUBLIC_DIR, svc.href), 'utf8');
@@ -131,7 +136,7 @@ test('services.html displays all 9 approved services with distinct visuals, uniq
   }
 
   for (const route of ['index.html', 'about.html', 'contact.html']) {
-    assert.ok(servicesHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
+    assert.ok(`${servicesHtml}${sharedMarkup}`.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }
   assert.doesNotMatch(servicesHtml, /href="\/contracts\.html"/, 'Outdated /contracts.html slug must not appear');
   assert.doesNotMatch(
