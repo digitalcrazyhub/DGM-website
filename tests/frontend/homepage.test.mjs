@@ -174,7 +174,7 @@ test('all referenced local CSS, JS, and image assets exist on disk with non-zero
   }
 });
 
-test('homepage strictly enforces factual boundaries, zero PHP, zero inline styles, and zero fake form submissions', () => {
+test('homepage enforces factual boundaries and excludes the removed enquiry CTA', () => {
   assert.doesNotMatch(indexHtml, /<\?php/i, 'Zero PHP allowed in HTML');
   assert.doesNotMatch(indexHtml, /\sstyle="/i, 'Zero inline styles allowed');
   assert.doesNotMatch(indexHtml, /\son(click|load|submit|change|mouseover)=/i, 'Zero inline JS handlers allowed');
@@ -183,6 +183,5 @@ test('homepage strictly enforces factual boundaries, zero PHP, zero inline style
   assert.doesNotMatch(indexHtml, /Managed by Certified Professionals/i, 'Embargoed certification claim prohibited');
   assert.doesNotMatch(indexHtml, /\b\d+\+\s*(years|clients|projects|technicians)\b/i, 'Fabricated counts/years prohibited');
   assert.ok(indexHtml.includes('Illustrative service visuals are shown for reference. They are not photographs of completed DGM projects.'), 'Homepage service visuals must be identified as illustrative');
-  assert.ok(indexHtml.includes('Online Submission Status'), 'Homepage enquiry must disclose the disabled online submission gate');
-  assert.ok(indexHtml.includes('Nothing entered here is sent or saved'), 'Homepage must not imply disabled enquiries are persisted');
+  assert.doesNotMatch(indexHtml, /id="homepage-enquiry"|id="home-enquiry-form"/, 'Removed homepage enquiry CTA must not return');
 });

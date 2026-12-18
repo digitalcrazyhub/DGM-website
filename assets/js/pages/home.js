@@ -4,7 +4,6 @@
  */
 
 import { initCarousel } from '../modules/carousel.js';
-import { initPublicEnquiryForm } from './contact.js';
 
 // Each slide keeps independent X/Y focal points for the three responsive ranges.
 const HERO_IMAGE_POSITIONS = {
@@ -33,7 +32,6 @@ const applyHeroImagePositions = () => {
 const bootHome = () => {
   applyHeroImagePositions();
   initCarousel();
-  initPublicEnquiryForm(document.getElementById('home-enquiry-form'));
 };
 
 if (document.readyState === 'loading') {

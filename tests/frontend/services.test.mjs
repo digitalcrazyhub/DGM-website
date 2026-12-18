@@ -74,12 +74,13 @@ test('services.html has unique SEO metadata distinct from homepage & about page,
   assert.match(servicesHtml, /<span class="c-breadcrumb__current" aria-current="page">Services<\/span>/);
 });
 
-test('services.html structured data includes valid ItemList (9 exact services), BreadcrumbList, and synced FAQPage JSON-LD', () => {
+test('services.html structured data includes the 9-service ItemList and BreadcrumbList without FAQPage JSON-LD', () => {
   const ldBlocks = Array.from(
     servicesHtml.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)
   ).map((m) => JSON.parse(m[1]));
 
-  assert.equal(ldBlocks.length, 3, 'Expected ItemList + BreadcrumbList + FAQPage JSON-LD blocks');
+  assert.equal(ldBlocks.length, 2, 'Expected ItemList + BreadcrumbList JSON-LD blocks');
+  assert.doesNotMatch(servicesHtml, /FAQPage|services-faq-heading|services-faq-panel-/);
 
   const itemList = ldBlocks.find((b) => b['@type'] === 'ItemList');
   assert.ok(itemList, 'Missing ItemList JSON-LD');
@@ -99,13 +100,6 @@ test('services.html structured data includes valid ItemList (9 exact services), 
   assert.equal(breadcrumb.itemListElement[1].name, 'Services');
   assert.equal(breadcrumb.itemListElement[1].item, 'https://dgmfacilityservices.com/services.html');
 
-  const faq = ldBlocks.find((b) => b['@type'] === 'FAQPage');
-  assert.ok(faq, 'Missing FAQPage JSON-LD');
-  assert.equal(faq.mainEntity.length, 5);
-  for (const item of faq.mainEntity) {
-    assert.ok(servicesHtml.includes(item.name), `FAQ JSON-LD question missing from HTML: ${item.name}`);
-    assert.ok(servicesHtml.includes(item.acceptedAnswer.text), `FAQ JSON-LD answer missing from HTML: ${item.acceptedAnswer.text}`);
-  }
 });
 
 test('services.html displays all 9 approved services with distinct visuals, no card descriptions or scope lists, and planned internal routes', () => {

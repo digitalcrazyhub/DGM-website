@@ -10,6 +10,7 @@
 import { initNavigation } from './modules/navigation.js';
 import { initMotion } from './modules/motion.js';
 import { initAccordions } from './modules/accordion.js';
+import { initFloatingActions } from './modules/floating-actions.js';
 import { loadGlobalComponents } from './modules/components.js';
 
 document.documentElement.classList.add('js-enhanced');
@@ -107,6 +108,7 @@ const boot = async () => {
   try {
     const components = await loadGlobalComponents();
     if (components.header) initNavigation();
+    if (components.floatingActions) initFloatingActions();
   } catch (error) {
     console.error('Shared site components could not be initialized.', error);
   }

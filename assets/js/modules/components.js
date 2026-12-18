@@ -129,6 +129,7 @@ function mountFloatingActions(markup) {
     throw new Error('Shared floating-actions component is missing its container.');
   }
 
+  resolveComponentLinks(fragment);
   container.replaceChildren(...Array.from(component.childNodes, (node) => document.importNode(node, true)));
   container.dataset.componentLoaded = 'true';
 }

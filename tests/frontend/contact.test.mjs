@@ -463,9 +463,10 @@ test('public form submission lock blocks a rapid duplicate submit', async () => 
   }
 });
 
-test('homepage and Contact forms share the complete, canonical enquiry contract', () => {
+test('homepage enquiry CTA is removed and Contact retains the canonical enquiry contract', () => {
   const homeHtml = fs.readFileSync(HOME_HTML_PATH, 'utf8');
   const contactHtml = readCompiledContactHtml();
+  assert.doesNotMatch(homeHtml, /id="homepage-enquiry"|id="home-enquiry-form"/);
   const requiredNames = [
     'full_name',
     'email',
@@ -478,41 +479,37 @@ test('homepage and Contact forms share the complete, canonical enquiry contract'
     'consent',
   ];
 
-  for (const [page, html, formId] of [
-    ['home', homeHtml, 'home-enquiry-form'],
-    ['contact', contactHtml, 'dgm-enquiry-form'],
-  ]) {
-    const formMatch = html.match(new RegExp(`<form\\b(?=[^>]*id="${formId}")[^>]*>[\\s\\S]*?<\\/form>`, 'i'));
-    assert.ok(formMatch, `Missing ${page} enquiry form`);
-    const formHtml = formMatch[0];
-    assert.match(formHtml, /method="post"/i);
-    assert.match(formHtml, /action="api\/v1\/enquiries\/create\.php"/);
-    assert.match(formHtml, /data-api-endpoint="api\/v1\/enquiries\/create\.php"/);
-    assert.match(formHtml, /data-csrf-endpoint="api\/v1\/csrf-token\.php"/);
-    const pageUrl = page === 'home' ? 'http://localhost/dgm/' : 'http://localhost/dgm/contact.html';
-    assert.equal(
-      new URL('api/v1/enquiries/create.php', pageUrl).pathname,
-      '/dgm/api/v1/enquiries/create.php',
-      `${page} form API URL must remain under the Apache project path`
-    );
-    assert.equal(
-      new URL('api/v1/csrf-token.php', pageUrl).pathname,
-      '/dgm/api/v1/csrf-token.php',
-      `${page} form CSRF URL must remain under the Apache project path`
-    );
-    assert.match(formHtml, /data-api-connected="false"/);
-    assert.doesNotMatch(formHtml, /<button[^>]*\bdisabled\b/i);
+  const formMatch = contactHtml.match(
+    /<form\b(?=[^>]*id="dgm-enquiry-form")[^>]*>[\s\S]*?<\/form>/i
+  );
+  assert.ok(formMatch, 'Missing Contact enquiry form');
+  const formHtml = formMatch[0];
+  assert.match(formHtml, /method="post"/i);
+  assert.match(formHtml, /action="api\/v1\/enquiries\/create\.php"/);
+  assert.match(formHtml, /data-api-endpoint="api\/v1\/enquiries\/create\.php"/);
+  assert.match(formHtml, /data-csrf-endpoint="api\/v1\/csrf-token\.php"/);
+  assert.equal(
+    new URL('api/v1/enquiries/create.php', 'http://localhost/dgm/contact.html').pathname,
+    '/dgm/api/v1/enquiries/create.php',
+    'Contact form API URL must remain under the Apache project path'
+  );
+  assert.equal(
+    new URL('api/v1/csrf-token.php', 'http://localhost/dgm/contact.html').pathname,
+    '/dgm/api/v1/csrf-token.php',
+    'Contact form CSRF URL must remain under the Apache project path'
+  );
+  assert.match(formHtml, /data-api-connected="false"/);
+  assert.doesNotMatch(formHtml, /<button[^>]*\bdisabled\b/i);
 
-    for (const name of requiredNames) {
-      assert.match(formHtml, new RegExp(`name="${name}"`), `${page} form is missing ${name}`);
-    }
-
-    const serviceOptions = [...formHtml.matchAll(/<option value="([^"]+)">/g)]
-      .map((match) => match[1])
-      .filter((value) => value === 'general-enquiry' || SERVICE_REQUIRED_OPTIONS.some((option) => option.value === value));
-    assert.equal(serviceOptions.length, 10, `${page} form must offer the same 9 services and General Enquiry`);
-    assert.doesNotMatch(formHtml, /value="(?:amc|maintenance-contract|ams)"/i);
+  for (const name of requiredNames) {
+    assert.match(formHtml, new RegExp(`name="${name}"`), `Contact form is missing ${name}`);
   }
+
+  const serviceOptions = [...formHtml.matchAll(/<option value="([^"]+)">/g)]
+    .map((match) => match[1])
+    .filter((value) => value === 'general-enquiry' || SERVICE_REQUIRED_OPTIONS.some((option) => option.value === value));
+  assert.equal(serviceOptions.length, 10, 'Contact form must offer the same 9 services and General Enquiry');
+  assert.doesNotMatch(formHtml, /value="(?:amc|maintenance-contract|ams)"/i);
 });
 
 test('compiled public/contact.html satisfies SEO, canonical, single H1, active nav, and verified JSON-LD', () => {
@@ -545,9 +542,10 @@ test('compiled public/contact.html satisfies SEO, canonical, single H1, active n
   assert.match(html, /aria-label="Breadcrumb"/);
   assert.match(html, /aria-current="page">Contact<\/span>/);
 
-  // JSON-LD: ContactPage + BreadcrumbList + FAQPage synced 1:1
+  // JSON-LD: ContactPage + BreadcrumbList
   const schemas = extractJsonLdBlocks(html);
-  assert.equal(schemas.length, 3, 'Expected 3 JSON-LD blocks (ContactPage, BreadcrumbList, FAQPage)');
+  assert.equal(schemas.length, 2, 'Expected ContactPage and BreadcrumbList JSON-LD blocks');
+  assert.doesNotMatch(html, /FAQPage|contact-faq-heading|contact-faq-panel-/);
 
   const contactPage = schemas.find((s) => s['@type'] === 'ContactPage');
   assert.ok(contactPage, 'Missing ContactPage JSON-LD');
@@ -566,16 +564,6 @@ test('compiled public/contact.html satisfies SEO, canonical, single H1, active n
   assert.equal(breadcrumb.itemListElement.length, 2);
   assert.equal(breadcrumb.itemListElement[1].name, 'Contact');
 
-  const faqSchema = schemas.find((s) => s['@type'] === 'FAQPage');
-  assert.ok(faqSchema, 'Missing FAQPage JSON-LD');
-  assert.equal(faqSchema.mainEntity.length, 5, 'Expected exactly 5 FAQs in FAQPage schema');
-
-  // Verify 1:1 sync between FAQPage JSON-LD and visible FAQ section
-  for (const item of faqSchema.mainEntity) {
-    assert.ok(html.includes(item.name), `Missing visible FAQ question: ${item.name}`);
-    assert.ok(html.includes(item.acceptedAnswer.text), `Missing visible FAQ answer for: ${item.name}`);
-  }
-
   // Zero fabricated review/rating/offer schema
   const rawSchemaStr = JSON.stringify(schemas);
   assert.doesNotMatch(
@@ -584,19 +572,18 @@ test('compiled public/contact.html satisfies SEO, canonical, single H1, active n
   );
 });
 
-test('compiled public/contact.html renders all 12 sections, verified contact details, exact 9 services, accessible form, and map placeholder', () => {
+test('compiled public/contact.html retains contact details, exact 9 services, accessible form, and map placeholder', () => {
   const html = readCompiledContactHtml();
 
   // All required section IDs & landmarks
   const requiredSectionIds = [
     'contact-details',
     'enquiry-form',
-    'contact-faq',
   ];
   for (const id of requiredSectionIds) {
     assert.match(html, new RegExp(`id="${id}"`), `Missing section #${id}`);
   }
-  assert.match(html, /class="c-cta-band"/, 'Missing Section 11 Final CTA band');
+  assert.match(html, /class="c-cta-band"/, 'Missing final CTA band');
   assert.match(html, /<footer id="footer-container" class="site-footer"><\/footer>/);
 
   // Verified address, email mailto, website, Chennai
