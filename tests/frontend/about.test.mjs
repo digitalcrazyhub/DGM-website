@@ -57,7 +57,7 @@ test('about.html has unique SEO metadata distinct from homepage, exact canonical
   assert.match(aboutTitle[1], /DGM Facility Services/);
   assert.match(aboutTitle[1], /Chennai/);
 
-  const aboutDesc = aboutHtml.match(/<meta name="description" content="([^"]+)">/);
+  const aboutDesc = aboutHtml.match(/<meta name="description"\s+content="([^"]+)">/);
   const indexDesc = indexHtml.match(/<meta name="description" content="([^"]+)">/);
   assert.ok(aboutDesc, 'Missing meta description on about.html');
   assert.ok(
@@ -107,16 +107,14 @@ test('about.html structured data parses cleanly with verified facts only and mat
   assert.equal(breadcrumb.itemListElement[1].item, 'https://dgmfacilityservices.com/about.html');
 });
 
-test('about.html presents Homepage About DGM, all 9 approved services, 4 property sectors, and verified company info', () => {
-  const aboutServiceCards = aboutHtml.match(/<li class="c-about-service-card">/g) || [];
-  assert.equal(aboutServiceCards.length, 9, `Expected exactly 9 service cards on about.html, found ${aboutServiceCards.length}`);
+test('about.html presents Homepage About DGM, 4 property sectors, and verified company info without a services directory', () => {
+  assert.doesNotMatch(aboutHtml, /about-services-heading|c-about-service-card|p-about-services__cta/);
 
   for (const svc of APPROVED_NINE_SERVICES) {
-    assert.ok(aboutHtml.includes(svc.name), `Missing approved service name: ${svc.name}`);
     const hrefCount = (`${aboutHtml}${sharedMarkup}`.match(new RegExp(`href="${svc.href.replace('.', '\\.')}"`, 'g')) || []).length;
     assert.ok(
-      hrefCount >= 4,
-      `Expected ${svc.href} in desktop nav, mobile nav, About Services section, and footer (found ${hrefCount})`
+      hrefCount >= 3,
+      `Expected ${svc.href} in shared desktop/mobile navigation and footer (found ${hrefCount})`
     );
   }
 
@@ -138,7 +136,7 @@ test('about.html presents Homepage About DGM, all 9 approved services, 4 propert
     'services.html',
     'contact.html',
   ]) {
-    assert.ok(aboutHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
+    assert.ok(`${aboutHtml}${sharedMarkup}`.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }
   assert.doesNotMatch(aboutHtml, /href="\/contracts\.html"/, 'Outdated /contracts.html slug must not appear');
 });
@@ -199,5 +197,5 @@ test('about.html strictly enforces factual boundaries, zero PHP, zero inline sty
   assert.doesNotMatch(aboutHtml, /\b(No\.?\s*1|India'?s leading|most trusted)\b/i, 'Generic hype claims prohibited');
   assert.doesNotMatch(aboutHtml, /\b\d+\+\s*(years|clients|projects|technicians|employees)\b/i, 'Fabricated counts/years prohibited');
   assert.doesNotMatch(aboutHtml, /\b(founded in|established in|since 19\d\d|since 20\d\d)\b/i, 'Invented founding year prohibited');
-  assert.ok(aboutHtml.includes('Not a photograph of actual DGM employees'), 'Team visual must honestly disclose illustrative representation');
+  assert.match(aboutHtml, /Not a photograph of actual DGM\s+employees/, 'Team visual must honestly disclose illustrative representation');
 });

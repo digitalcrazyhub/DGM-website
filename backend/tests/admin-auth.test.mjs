@@ -183,6 +183,8 @@ test('CLI administrator bootstrap (seed_admin.php) blocks web access, avoids har
   assert.match(seed, /hasAnySuperAdmin\(/);
   assert.match(seed, /findByEmail\(/);
   assert.match(seed, /promptHiddenLine\(/);
+  assert.match(seed, /'powershell\.exe',\s*'-NoProfile',\s*'-Command'/);
+  assert.doesNotMatch(seed, /'powershell\.exe',\s*'-NoProfile',\s*'-NonInteractive'/);
   assert.match(seed, /validateStrength\(/);
   assert.match(seed, /role:\s*'super_admin'/);
   assert.doesNotMatch(seed, /admin@|password123|Welcome123|default.*password/i);

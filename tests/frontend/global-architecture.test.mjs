@@ -49,7 +49,8 @@ test('homepage carousel code stays page-specific and all public pages use the ce
 
   buildProject({ projectRoot: PROJECT_ROOT, outputDir: 'dist' });
   const pageNames = fs.readdirSync(DIST_DIR).filter((name) => name.endsWith('.html')).sort();
-  assert.equal(pageNames.length, 20);
+  const sourcePages = fs.readdirSync(PROJECT_ROOT).filter((name) => name.endsWith('.html')).sort();
+  assert.deepEqual(pageNames, sourcePages);
   for (const page of pageNames) {
     const html = fs.readFileSync(path.join(DIST_DIR, page), 'utf8');
     assert.match(html, /href="assets\/css\/root\.css"/);
@@ -70,4 +71,16 @@ test('shared components and existing brand assets remain centralized', () => {
     assert.ok(fs.existsSync(path.join(ASSETS_DIR, 'images', 'hero', `herobanner${index}.png`)));
   }
   assert.ok(fs.existsSync(path.join(ASSETS_DIR, 'icons')));
+});
+
+test('Apache allows public component fragments while blocking private application source', () => {
+  const apacheConfig = fs.readFileSync(path.join(PROJECT_ROOT, '.htaccess'), 'utf8');
+  const protectedDirectoryRule = apacheConfig.match(
+    /^\s*RewriteRule\s+\^\(\?:([^)]+)\)\(\?:\/\|\$\)\s+-\s+\[F,L,NC\]\s*$/m,
+  );
+
+  assert.ok(protectedDirectoryRule, 'Expected a private-directory protection rule.');
+  const protectedDirectories = protectedDirectoryRule[1].split('|');
+  assert.ok(protectedDirectories.includes('backend'));
+  assert.ok(!protectedDirectories.includes('components'));
 });

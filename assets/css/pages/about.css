@@ -183,99 +183,6 @@
 }
 
 /* ==========================================================================
-   Section 4: All 9 Services Summary Directory (Text-Led Architectural Grid)
-   ========================================================================== */
-.c-about-service-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  background-color: var(--color-white);
-  border: 1px solid var(--color-border-200);
-  border-top: 2px solid var(--color-navy-900);
-  border-radius: var(--radius-md);
-  padding: var(--space-5);
-  transition:
-    border-color var(--dur-base) var(--ease-standard),
-    box-shadow var(--dur-base) var(--ease-standard);
-}
-
-.c-about-service-card:hover {
-  border-color: var(--color-blue-600);
-  box-shadow: var(--shadow-md);
-}
-
-.c-about-service-card__head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
-.c-about-service-card__icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  color: var(--color-blue-600);
-  flex-shrink: 0;
-}
-
-.c-about-service-card__title {
-  font-size: var(--text-h4);
-  line-height: 1.3;
-  color: var(--color-navy-900);
-}
-
-.c-about-service-card__desc {
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  color: var(--color-text-secondary);
-  flex: 1;
-}
-
-.c-about-service-card__footer {
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border-200);
-}
-
-.c-about-service-card__link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-family: var(--font-heading);
-  font-size: var(--text-sm);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-blue-600);
-  text-decoration: none;
-}
-
-.c-about-service-card__link::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-}
-
-.c-about-service-card__link .c-icon {
-  transition: transform var(--dur-fast) var(--ease-standard);
-}
-
-.c-about-service-card:hover .c-about-service-card__link,
-.c-about-service-card__link:focus-visible {
-  color: var(--color-navy-900);
-}
-
-.c-about-service-card:hover .c-about-service-card__link .c-icon {
-  transform: translateX(3px);
-}
-
-.p-about-services__cta {
-  display: flex;
-  justify-content: center;
-  margin-top: var(--space-10);
-}
-
-/* ==========================================================================
    Section 6: Who We Serve Ledger + Sector Routing Blocks
    ========================================================================== */
 .p-serve-segments {
@@ -467,7 +374,7 @@
 
 .c-purpose-card__values li {
   position: relative;
-  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-7);
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-8);
   font-size: var(--text-sm);
   line-height: 1.5;
   color: var(--color-text-primary);
@@ -496,11 +403,4 @@
     transform: none;
   }
 
-  .c-about-service-card__link .c-icon {
-    transition: none;
-  }
-
-  .c-about-service-card:hover .c-about-service-card__link .c-icon {
-    transform: none !important;
-  }
 }

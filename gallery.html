@@ -197,7 +197,8 @@
         <div class="gallery2-heading" data-reveal>
           <h2 id="gallery-intro-heading" class="gallery2-title">DGM Facility Services Gallery</h2>
           <p class="gallery2-description">
-            Browse illustrative visual references across DGM Facility Services&rsquo; nine approved residential and commercial maintenance categories in Chennai.
+            Illustrative service visuals are shown for reference. They are not photographs of completed DGM projects.
+            Browse DGM Facility Services&rsquo; nine approved residential and commercial maintenance categories in Chennai.
           </p>
         </div>
 
@@ -247,67 +248,6 @@
         <div class="gallery2-grid" data-gallery2-grid aria-live="polite"></div>
       </div>
 
-      <script type="module">
-        const root = document.querySelector('[data-gallery2-root]');
-        if (root) {
-          const grid = root.querySelector('[data-gallery2-grid]');
-          const cards = Array.from(document.querySelectorAll('.c-gal-card'));
-
-          for (const card of cards) {
-            grid.appendChild(card);
-          }
-
-          document.querySelectorAll('.p-gal-nav').forEach((element) => element.remove());
-          document.querySelectorAll('[data-gallery-section]').forEach((element) => element.remove());
-          document.querySelectorAll('#gallery-property-contexts').forEach((element) => element.remove());
-
-          const filters = Array.from(root.querySelectorAll('[data-gallery2-filter]'));
-
-          const applyFilter = (slug) => {
-            let visibleCount = 0;
-
-            for (const filter of filters) {
-              const active = filter.getAttribute('data-gallery2-filter') === slug;
-              filter.classList.toggle('is-active', active);
-              filter.setAttribute('aria-pressed', String(active));
-            }
-
-            for (const card of cards) {
-              const trigger = card.querySelector('[data-lightbox-trigger]');
-              const category = trigger ? trigger.getAttribute('data-item-category') : '';
-              const visible = slug === 'all' || category === slug;
-              card.hidden = !visible;
-              if (visible) visibleCount += 1;
-            }
-
-            const allFilterCount = root.querySelector('[data-gallery2-filter="all"] .gallery2-filter-count');
-            if (allFilterCount) allFilterCount.textContent = String(cards.length);
-          };
-
-          for (const filter of filters) {
-            filter.addEventListener('click', () => {
-              applyFilter(filter.getAttribute('data-gallery2-filter'));
-            });
-          }
-
-          const counts = new Map();
-          for (const card of cards) {
-            const trigger = card.querySelector('[data-lightbox-trigger]');
-            const category = trigger ? trigger.getAttribute('data-item-category') : '';
-            if (category) counts.set(category, (counts.get(category) || 0) + 1);
-          }
-
-          for (const filter of filters) {
-            const slug = filter.getAttribute('data-gallery2-filter');
-            if (slug !== 'all') {
-              const count = filter.querySelector('.gallery2-filter-count');
-              if (count) count.textContent = String(counts.get(slug) || 0);
-            }
-          }
-
-          applyFilter('all');
-        }
-      </script>
     </section>
 
     <!-- Section 3: Accessible Gallery Category Navigation (All + Exact 9 Approved Services) -->
@@ -1389,7 +1329,7 @@
                   Independent homes, apartments, villas, and residential association common areas across Chennai.
                 </p>
               </div>
-              <a class="p-gal-section__link" href="residential.html">
+              <a class="p-gal-section__link" href="services.html">
                 <span>Explore Residential Maintenance</span>
                 <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false">
                   <use href="assets/icons/lucide-sprite.svg#icon-arrow-right"></use>
@@ -1473,7 +1413,7 @@
                   Offices, business premises, and commercial building common areas across Chennai.
                 </p>
               </div>
-              <a class="p-gal-section__link" href="commercial.html">
+              <a class="p-gal-section__link" href="services.html">
                 <span>Explore Commercial Maintenance</span>
                 <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false">
                   <use href="assets/icons/lucide-sprite.svg#icon-arrow-right"></use>
@@ -1591,9 +1531,7 @@
           type="button"
           class="c-lightbox__close"
           data-lightbox-close
-          aria-label="Close image viewer"
-        >
-          <span>Close</span>
+          aria-label="Close image viewer">
           <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false">
             <use href="assets/icons/lucide-sprite.svg#icon-x"></use>
           </svg>

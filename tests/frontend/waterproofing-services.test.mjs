@@ -25,10 +25,10 @@ const PRIOR_PAGE_PATHS = [
 ];
 
 const RELATED_SERVICES = [
-  { name: 'Plumbing Services', href: 'plumbing-services.html', img: 'assets/images/services/dgm-service-plumbing-800w.svg' },
-  { name: 'Painting Services', href: 'painting-services.html', img: 'assets/images/services/dgm-service-painting-800w.svg' },
-  { name: 'Structural Repairs', href: '/structural-repairs.html', img: 'assets/images/services/dgm-service-structural-repairs-800w.svg' },
-  { name: 'Deep Cleaning', href: '/deep-cleaning.html', img: 'assets/images/services/dgm-service-deep-cleaning-800w.svg' },
+  { name: 'Plumbing Services', href: 'plumbing-services.html', img: 'assets/images/services/dgm-plumbing-service.png' },
+  { name: 'Painting Services', href: 'painting-services.html', img: 'assets/images/services/dgm-painting-service.png' },
+  { name: 'Structural Repairs', href: 'structural-repairs.html', img: 'assets/images/services/dgm-structural-repair-service.png' },
+  { name: 'Deep Cleaning', href: 'deep-cleaning.html', img: 'assets/images/services/dgm-deep-cleaning-service.png' },
 ];
 
 let waterproofingHtml = '';
@@ -182,7 +182,7 @@ test('waterproofing-services.html covers all 8 enquiry categories, 5 visible sig
     assert.ok(waterproofingHtml.includes(`src="${rel.img}"`), `Missing related service image: ${rel.img}`);
   }
 
-  for (const route of ['/index.html', '/services.html', '/contact.html']) {
+  for (const route of ['index.html', 'services.html', 'contact.html']) {
     assert.ok(waterproofingHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }
 });

@@ -22,10 +22,10 @@ const PRIOR_PAGE_PATHS = [
 ];
 
 const RELATED_SERVICES = [
-  { name: 'Waterproofing Services', href: 'waterproofing-services.html', img: 'assets/images/services/dgm-service-waterproofing-800w.svg' },
-  { name: 'Structural Repairs', href: '/structural-repairs.html', img: 'assets/images/services/dgm-service-structural-repairs-800w.svg' },
-  { name: 'Carpentry Services', href: 'carpentry-services.html', img: 'assets/images/services/dgm-service-carpentry-800w.svg' },
-  { name: 'Deep Cleaning', href: '/deep-cleaning.html', img: 'assets/images/services/dgm-service-deep-cleaning-800w.svg' },
+  { name: 'Waterproofing Services', href: 'waterproofing-services.html', img: 'assets/images/services/dgm-water-proofing-service.png' },
+  { name: 'Structural Repairs', href: 'structural-repairs.html', img: 'assets/images/services/dgm-structural-repair-service.png' },
+  { name: 'Carpentry Services', href: 'carpentry-services.html', img: 'assets/images/services/dgm-carpentry-service.png' },
+  { name: 'Deep Cleaning', href: 'deep-cleaning.html', img: 'assets/images/services/dgm-deep-cleaning-service.png' },
 ];
 
 let paintingHtml = '';
@@ -178,7 +178,7 @@ test('painting-services.html covers all 8 painting work types, 5 common requirem
     assert.ok(paintingHtml.includes(`src="${rel.img}"`), `Missing related service image: ${rel.img}`);
   }
 
-  for (const route of ['/index.html', '/services.html', '/contact.html']) {
+  for (const route of ['index.html', 'services.html', 'contact.html']) {
     assert.ok(paintingHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }
 });

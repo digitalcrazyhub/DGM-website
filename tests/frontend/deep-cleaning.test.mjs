@@ -18,10 +18,10 @@ const PLUMBING_PATH = path.join(PUBLIC_DIR, 'plumbing-services.html');
 const AC_PATH = path.join(PUBLIC_DIR, 'ac-services.html');
 
 const RELATED_SERVICES = [
-  { name: 'Plumbing Services', href: 'plumbing-services.html', img: 'assets/images/services/dgm-service-plumbing-800w.svg' },
-  { name: 'Pest Control Services', href: 'pest-control-services.html', img: 'assets/images/services/dgm-service-pest-control-800w.svg' },
-  { name: 'Painting Services', href: 'painting-services.html', img: 'assets/images/services/dgm-service-painting-800w.svg' },
-  { name: 'Electrical Services', href: 'electrical-services.html', img: 'assets/images/services/dgm-service-electrical-800w.svg' },
+  { name: 'Plumbing Services', href: 'plumbing-services.html', img: 'assets/images/services/dgm-plumbing-service.png' },
+  { name: 'Pest Control Services', href: 'pest-control-services.html', img: 'assets/images/services/dgm-pest-control-service.png' },
+  { name: 'Painting Services', href: 'painting-services.html', img: 'assets/images/services/dgm-painting-service.png' },
+  { name: 'Electrical Services', href: 'electrical-services.html', img: 'assets/images/services/dgm-electrical-service.png' },
 ];
 
 let cleaningHtml = '';
@@ -171,7 +171,7 @@ test('deep-cleaning.html covers all 8 deep cleaning types, 5 common requirements
     assert.ok(cleaningHtml.includes(`src="${rel.img}"`), `Missing related service image: ${rel.img}`);
   }
 
-  for (const route of ['/index.html', '/services.html', '/contact.html']) {
+  for (const route of ['index.html', 'services.html', 'contact.html']) {
     assert.ok(cleaningHtml.includes(`href="${route}"`), `Missing internal route: ${route}`);
   }
 });

@@ -225,62 +225,6 @@
       </div>
     </section>
 
-    <!-- Verified Factual Trust Strip (Zero Fabricated Metrics) -->
-    <div class="c-trust-strip" aria-label="Core Company Highlights">
-      <div class="l-container">
-        <ul class="c-trust-strip__grid">
-          <li class="c-trust-strip__item">
-            <span class="c-trust-strip__icon" aria-hidden="true">
-              <svg class="c-icon">
-                <use href="assets/icons/lucide-sprite.svg#icon-users"></use>
-              </svg>
-            </span>
-            <div>
-              <div class="c-trust-strip__title">Own Technician Team</div>
-              <p class="c-trust-strip__sub">Direct execution and coordination without fragmented third-party handoffs.
-              </p>
-            </div>
-          </li>
-          <li class="c-trust-strip__item">
-            <span class="c-trust-strip__icon" aria-hidden="true">
-              <svg class="c-icon">
-                <use href="assets/icons/lucide-sprite.svg#icon-layers"></use>
-              </svg>
-            </span>
-            <div>
-              <div class="c-trust-strip__title">9 Specialized Services</div>
-              <p class="c-trust-strip__sub">Electrical, plumbing, AC, cleaning, pest control, painting, carpentry,
-                structural, and waterproofing.</p>
-            </div>
-          </li>
-          <li class="c-trust-strip__item">
-            <span class="c-trust-strip__icon" aria-hidden="true">
-              <svg class="c-icon">
-                <use href="assets/icons/lucide-sprite.svg#icon-file-check"></use>
-              </svg>
-            </span>
-            <div>
-              <div class="c-trust-strip__title">Maintenance Contracts</div>
-              <p class="c-trust-strip__sub">Structured ongoing upkeep tailored for residential associations and
-                commercial buildings.</p>
-            </div>
-          </li>
-          <li class="c-trust-strip__item">
-            <span class="c-trust-strip__icon" aria-hidden="true">
-              <svg class="c-icon">
-                <use href="assets/icons/lucide-sprite.svg#icon-map-pin"></use>
-              </svg>
-            </span>
-            <div>
-              <div class="c-trust-strip__title">Chennai Service Coverage</div>
-              <p class="c-trust-strip__sub">Based in Hasthinapuram, Chennai &mdash; serving homes, apartments, and
-                offices across the city.</p>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </div>
-
     <!-- Section 3: Our Services (Balanced 3 x 3 Grid — Exact 9 Approved Services) -->
     <section id="services" class="l-section l-section--tinted" aria-labelledby="services-heading">
       <div class="l-container">
@@ -291,6 +235,7 @@
             Nine focused facility maintenance categories delivered for independent homes, apartment communities, and
             commercial workspaces in Chennai.
           </p>
+          <p class="t-sm">Illustrative service visuals are shown for reference. They are not photographs of completed DGM projects.</p>
         </div>
 
         <ul class="l-service-grid" data-reveal>
@@ -983,10 +928,10 @@
                 id="home-enquiry-form"
                 class="c-contact-form p-enquiry-band__form"
                 method="post"
-                action="/api/v1/enquiries/create.php"
-                data-api-endpoint="/api/v1/enquiries/create.php"
-                data-csrf-endpoint="/api/v1/csrf-token.php"
-                data-api-connected="true"
+                action="api/v1/enquiries/create.php"
+                data-api-endpoint="api/v1/enquiries/create.php"
+                data-csrf-endpoint="api/v1/csrf-token.php"
+                data-api-connected="false"
                 novalidate
                 aria-label="Homepage service enquiry form"
               >

@@ -850,7 +850,6 @@ HTML;
                 $safeImg = htmlspecialchars($meta['image'], ENT_QUOTES, 'UTF-8');
                 $safeAlt = htmlspecialchars($meta['alt'], ENT_QUOTES, 'UTF-8');
                 $safeIcon = htmlspecialchars($meta['icon'], ENT_QUOTES, 'UTF-8');
-                $safeDesc = htmlspecialchars($meta['desc'], ENT_QUOTES, 'UTF-8');
                 $safeHref = htmlspecialchars('/' . ltrim($meta['url'], '/'), ENT_QUOTES, 'UTF-8');
                 $cardsHtml .= <<<HTML
       <li class="c-catalog-card" data-service-slug="{$safeSlug}">
@@ -864,7 +863,6 @@ HTML;
             </span>
             <h3 class="c-catalog-card__title">{$safeName}</h3>
           </div>
-          <p class="c-catalog-card__desc">{$safeDesc}</p>
           <div class="c-catalog-card__footer">
             <a class="c-catalog-card__link" href="{$safeHref}">
               <span>Explore {$safeName}</span>

@@ -8,7 +8,7 @@
  *
  * Security guarantees:
  * - Strictly rejects web/browser execution with HTTP 403.
- * - Zero hardcoded emails, secrets, or hashes.
+ * - No hardcoded passwords or hashes; the organization email is provided as a prompt default.
  * - Rejects CLI credential arguments so secrets never appear in shell history or process lists.
  * - Hides terminal echo during interactive password entry where supported.
  * - Prevents duplicate super_admin creation and never overwrites existing administrators.
@@ -109,7 +109,10 @@ if ($fullName === '') {
 
 $email = '';
 for ($attempt = 0; $attempt < 3; $attempt++) {
-    $candidateEmail = Sanitizer::normalizeEmail(promptVisibleLine('Administrator email address: '));
+    $emailInput = promptVisibleLine('Administrator email address [dgmfacilityservices@gmail.com]: ');
+    $candidateEmail = Sanitizer::normalizeEmail(
+        $emailInput !== '' ? $emailInput : 'dgmfacilityservices@gmail.com'
+    );
     if (
         $candidateEmail !== ''
         && mb_strlen($candidateEmail, 'UTF-8') <= 190
@@ -226,7 +229,7 @@ function promptHiddenLine(string $prompt): string
             . 'try { [System.Runtime.InteropServices.Marshal]::PtrToStringAuto($b) } '
             . 'finally { [System.Runtime.InteropServices.Marshal]::ZeroFreeBSTR($b) }';
         $process = @proc_open(
-            ['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', $psCommand],
+            ['powershell.exe', '-NoProfile', '-Command', $psCommand],
             $descriptorSpec,
             $pipes
         );

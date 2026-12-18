@@ -486,10 +486,21 @@ test('homepage and Contact forms share the complete, canonical enquiry contract'
     assert.ok(formMatch, `Missing ${page} enquiry form`);
     const formHtml = formMatch[0];
     assert.match(formHtml, /method="post"/i);
-    assert.match(formHtml, /action="\/api\/v1\/enquiries\/create\.php"/);
-    assert.match(formHtml, /data-api-endpoint="\/api\/v1\/enquiries\/create\.php"/);
-    assert.match(formHtml, /data-csrf-endpoint="\/api\/v1\/csrf-token\.php"/);
-    assert.match(formHtml, /data-api-connected="true"/);
+    assert.match(formHtml, /action="api\/v1\/enquiries\/create\.php"/);
+    assert.match(formHtml, /data-api-endpoint="api\/v1\/enquiries\/create\.php"/);
+    assert.match(formHtml, /data-csrf-endpoint="api\/v1\/csrf-token\.php"/);
+    const pageUrl = page === 'home' ? 'http://localhost/dgm/' : 'http://localhost/dgm/contact.html';
+    assert.equal(
+      new URL('api/v1/enquiries/create.php', pageUrl).pathname,
+      '/dgm/api/v1/enquiries/create.php',
+      `${page} form API URL must remain under the Apache project path`
+    );
+    assert.equal(
+      new URL('api/v1/csrf-token.php', pageUrl).pathname,
+      '/dgm/api/v1/csrf-token.php',
+      `${page} form CSRF URL must remain under the Apache project path`
+    );
+    assert.match(formHtml, /data-api-connected="false"/);
     assert.doesNotMatch(formHtml, /<button[^>]*\bdisabled\b/i);
 
     for (const name of requiredNames) {
@@ -607,8 +618,8 @@ test('compiled public/contact.html renders all 12 sections, verified contact det
   // Main form configuration: canonical API endpoint remains behind the disabled feature gate
   assert.match(html, /id="dgm-enquiry-form"/);
   assert.match(html, /method="post"/i);
-  assert.match(html, /data-api-endpoint="\/api\/v1\/enquiries\/create\.php"/);
-  assert.match(html, /data-api-connected="true"/);
+  assert.match(html, /data-api-endpoint="api\/v1\/enquiries\/create\.php"/);
+  assert.match(html, /data-api-connected="false"/);
 
   // Required fields + unchecked consent checkbox
   const requiredFieldIds = [

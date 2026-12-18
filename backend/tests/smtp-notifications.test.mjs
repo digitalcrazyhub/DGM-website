@@ -16,9 +16,9 @@ function collectBackendPhpFiles(dir) {
   const results = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
+    if (entry.isDirectory() && entry.name !== 'vendor') {
       results.push(...collectBackendPhpFiles(full));
-    } else if (entry.name.endsWith('.php')) {
+    } else if (entry.isFile() && entry.name.endsWith('.php')) {
       results.push(full);
     }
   }

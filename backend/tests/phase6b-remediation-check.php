@@ -3,7 +3,7 @@
 /**
  * Isolated Phase 6B Regression Suite (Tasks 0A, 0B, 1, 2, 3)
  * Uses in-memory SQLite (with PRAGMA foreign_keys = ON) and temp output under sys_get_temp_dir().
- * Never connects to production MySQL, never invokes SMTP, and never creates D:\project\DGM\dist.
+ * Never connects to production MySQL, invokes SMTP, or modifies the project's dist/ output.
  */
 
 use App\Config\DatabaseConfig;
@@ -113,6 +113,41 @@ function removeDirRecursive(string $dir): void
     }
     @rmdir($dir);
 }
+
+function directoryFingerprint(string $directory): ?string
+{
+    if (!is_dir($directory)) {
+        return null;
+    }
+
+    $entries = [];
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS),
+        RecursiveIteratorIterator::SELF_FIRST
+    );
+    foreach ($iterator as $entry) {
+        $relativePath = substr($entry->getPathname(), strlen($directory) + 1);
+        if ($entry->isDir()) {
+            $entries[] = 'dir:' . $relativePath;
+            continue;
+        }
+
+        if (!$entry->isFile()) {
+            continue;
+        }
+        $contentHash = hash_file('sha256', $entry->getPathname());
+        if (!is_string($contentHash)) {
+            throw new RuntimeException('Unable to fingerprint project dist/ file: ' . $relativePath);
+        }
+        $entries[] = 'file:' . $relativePath . ':' . $contentHash;
+    }
+
+    sort($entries, SORT_STRING);
+    return hash('sha256', implode("\n", $entries));
+}
+
+$projectDistPath = $projectRoot . DIRECTORY_SEPARATOR . 'dist';
+$projectDistBefore = directoryFingerprint($projectDistPath);
 
 $dummyDb = new DatabaseConfig('127.0.0.1', 3306, 'dgm_p6b_isolated', 'root', '', 'utf8mb4');
 $securityConfig = new SecurityConfig(
@@ -466,7 +501,7 @@ try {
         }
     }
 
-    assertTrue(!is_dir($projectRoot . DIRECTORY_SEPARATOR . 'dist'), 'Production project dist/ directory was NOT touched');
+    assertTrue($projectDistBefore === directoryFingerprint($projectDistPath), 'Pre-existing project dist/ output remains unchanged');
     assertTrue(is_dir($tempDistDir), 'Isolated staged release promoted cleanly to temp dist/');
     assertTrue(!is_file($tempDistDir . DIRECTORY_SEPARATOR . 'about.html'), 'Unpublished draft core page about.html is excluded from release');
     assertTrue(!is_file($tempDistDir . DIRECTORY_SEPARATOR . 'gallery.html'), 'Archived core page gallery.html is excluded from release');
@@ -569,6 +604,7 @@ try {
         $r = new Request('POST', '/api/v1/admin/cms/navigation-item-create.php', ['content-type' => 'application/json'], [], json_encode([
             'menu_id' => $menuId,
             'label' => 'Verified Guide',
+            'url' => '/verified-guide.html',
             'display_order' => 6,
             'is_active' => 1,
         ], JSON_THROW_ON_ERROR), '127.0.0.1');
@@ -607,7 +643,7 @@ try {
     assertTrue($lockBlocked, 'Concurrent release fails cleanly when publish lock is held');
 } finally {
     removeDirRecursive($tempWorkDir);
-    assertTrue(!is_dir($projectRoot . DIRECTORY_SEPARATOR . 'dist'), 'Production dist/ must remain absent after isolated tests');
+    assertTrue($projectDistBefore === directoryFingerprint($projectDistPath), 'Pre-existing project dist/ output remains unchanged after isolated tests');
 }
 
 fwrite(STDOUT, "\n[DONE] All {$assertions} isolated Phase 6B regression assertions passed.\n");

@@ -108,19 +108,12 @@ test('services.html structured data includes valid ItemList (9 exact services), 
   }
 });
 
-test('services.html displays all 9 approved services with distinct visuals, unique descriptions, and planned internal routes', () => {
+test('services.html displays all 9 approved services with distinct visuals, no card descriptions or scope lists, and planned internal routes', () => {
   const catalogCards = servicesHtml.match(/<li class="c-catalog-card"(?:\s[^>]*)?>/g) || [];
   assert.equal(catalogCards.length, 9, `Expected exactly 9 catalogue service cards, found ${catalogCards.length}`);
 
-  // Confirm all 9 service descriptions are genuinely distinct
-  const descs = Array.from(servicesHtml.matchAll(/<p class="c-catalog-card__desc">([\s\S]*?)<\/p>/g)).map((m) =>
-    m[1].replace(/\s+/g, ' ').trim()
-  );
-  assert.equal(descs.length, 9, 'Expected 9 service card descriptions');
-  assert.equal(new Set(descs).size, 9, 'All 9 service card descriptions must be unique');
-  for (const d of descs) {
-    assert.ok(d.length >= 110, `Service description too short/generic (${d.length} chars): ${d}`);
-  }
+  assert.doesNotMatch(servicesHtml, /class="c-catalog-card__desc"/);
+  assert.doesNotMatch(servicesHtml, /class="c-catalog-card__scope(?:-item|-dot)?"/);
 
   const seenImages = new Set();
   for (const svc of APPROVED_NINE_SERVICES) {
@@ -175,7 +168,7 @@ test('all referenced local CSS, JS, and image assets on services.html exist on d
     }
   }
 
-  assert.ok(assetRefs.size >= 16, `Expected >= 16 local asset references on services.html, got ${assetRefs.size}`);
+  assert.equal((servicesHtml.match(/<img\b/g) || []).length, 10, 'Services page must retain its hero image and nine catalogue visuals');
   for (const ref of assetRefs) {
     const diskPath = path.join(PUBLIC_DIR, decodeURIComponent(ref.replace(/^\//, '')));
     assert.ok(fs.existsSync(diskPath), `Referenced asset missing on disk: ${ref}`);
@@ -194,7 +187,7 @@ test('all referenced local CSS, JS, and image assets on services.html exist on d
 test('services.html strictly enforces factual boundaries, zero PHP, zero inline styles, and zero fabricated claims', () => {
   assert.ok(servicesHtml.includes('DGM Facility Services'));
   assert.ok(servicesHtml.includes('Doorstep General Maintenance'));
-  assert.ok(servicesHtml.includes('Quality Work. Every Time.'));
+  assert.ok(`${servicesHtml}${sharedMarkup}`.includes('Quality Work. Every Time.'));
   assert.ok(servicesHtml.includes('dgmfacilityservices@gmail.com'));
   assert.doesNotMatch(servicesHtml, /<\?php/i, 'Zero PHP allowed in HTML');
   assert.doesNotMatch(servicesHtml, /\sstyle="/i, 'Zero inline styles allowed');

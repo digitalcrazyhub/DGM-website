@@ -21,11 +21,11 @@ const APPROVED_NINE_SERVICES = [
   { name: 'Electrical Services', href: 'electrical-services.html', slug: 'electrical-services' },
   { name: 'Plumbing Services', href: 'plumbing-services.html', slug: 'plumbing-services' },
   { name: 'AC Services', href: 'ac-services.html', slug: 'ac-services' },
-  { name: 'Deep Cleaning', href: '/deep-cleaning.html', slug: 'deep-cleaning' },
+  { name: 'Deep Cleaning', href: 'deep-cleaning.html', slug: 'deep-cleaning' },
   { name: 'Pest Control Services', href: 'pest-control-services.html', slug: 'pest-control-services' },
   { name: 'Painting Services', href: 'painting-services.html', slug: 'painting-services' },
   { name: 'Carpentry Services', href: 'carpentry-services.html', slug: 'carpentry-services' },
-  { name: 'Structural Repairs', href: '/structural-repairs.html', slug: 'structural-repairs' },
+  { name: 'Structural Repairs', href: 'structural-repairs.html', slug: 'structural-repairs' },
   { name: 'Waterproofing Services', href: 'waterproofing-services.html', slug: 'waterproofing-services' },
 ];
 
@@ -156,10 +156,10 @@ test('public/gallery.html includes all 12 required sections, exact 9 service cat
     );
   }
 
-  // Section 10: Residential & Commercial property environment links
+  // Section 10: Residential & Commercial context links use existing routes.
   assert.ok(mainHtml.includes('id="gallery-property-contexts"'));
-  assert.ok(mainHtml.includes('href="residential.html"'));
-  assert.ok(mainHtml.includes('href="commercial.html"'));
+  assert.match(mainHtml, /href="services\.html">[\s\S]*?Explore Residential Maintenance/);
+  assert.match(mainHtml, /href="services\.html">[\s\S]*?Explore Commercial Maintenance/);
 
   // Section 11: Conversion CTA band linking /contact.html and /services.html
   assert.ok(mainHtml.includes('id="cta-band-heading"'));
@@ -174,7 +174,7 @@ test('public/gallery.html includes all 12 required sections, exact 9 service cat
   assert.ok(html.includes('data-lightbox-next'));
 });
 
-test('all gallery visuals are unique, visibly labelled as illustrative, properly optimized on disk, and eager only on hero', () => {
+test('all gallery visuals are unique, identified as illustrative, properly optimized on disk, and eager only on hero', () => {
   const html = fs.readFileSync(GALLERY_HTML_PATH, 'utf8');
   const mainHtml = html.match(/<main[^>]*>([\s\S]*?)<\/main>/)[1];
 
@@ -183,14 +183,13 @@ test('all gallery visuals are unique, visibly labelled as illustrative, properly
   assert.equal(eagerImgs.length, 1, 'Only the Common Inner Page Banner image should use loading="eager"');
   assert.match(mainHtml, /class="c-inner-banner__bg[^"]*"[\s\S]*?fetchpriority="high"/);
 
-  // Every gallery card carries visible illustrative notice
+  // Each image has an illustrative source marker, accessible label, and alt text.
   const cards = [...mainHtml.matchAll(/<article class="c-gal-card"[^>]*>([\s\S]*?)<\/article>/g)];
   assert.equal(cards.length, 25, 'Expected 25 gallery cards (21 across 9 services + 4 property contexts)');
   for (const card of cards) {
-    assert.ok(
-      card[1].includes('Illustrative service visual &mdash; not an actual DGM project.'),
-      'Every gallery card must visibly display the illustrative-visual notice'
-    );
+    assert.match(card[0], /data-gallery-source="illustrative"/);
+    assert.match(card[1], /aria-label="Enlarge illustrative visual:/);
+    assert.match(card[1], /(?:data-alt|alt)="Illustrative/);
   }
 
   // Check zero repeated images across main content

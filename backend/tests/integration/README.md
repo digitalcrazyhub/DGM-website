@@ -28,7 +28,7 @@ This directory contains two backend integration/contract test files. They verify
 - Public CSP and production-only HSTS leave the API security middleware intact.
 - `.htaccess` and project hygiene protect root archives, prune obsolete rules, and scope caching safely.
 
-The last test currently asserts the presence of two rollback ZIP archives; see the blocker below.
+The schema-contract test verifies that rollback archives are ignored by Git and denied by the root web-server rules; private backup binaries are not checkout prerequisites.
 
 ---
 
@@ -46,7 +46,7 @@ Run the directory:
 
     node --test --test-concurrency=1 backend/tests/integration/
 
-The directory command includes the blocked schema-contract test, so it cannot pass until the ZIP issue is resolved.
+The directory command includes the schema-contract test and is runnable without private rollback archives.
 
 PHP syntax checks:
 
@@ -81,29 +81,11 @@ CMS rendering and wider backend contract tests live under `backend/tests/`, not 
 
 ---
 
-## 6. Known Blocker
-
-`backend/tests/integration/schema-contract.test.mjs` currently asserts that these files exist:
-
-- `DGM-flat-root-rollback-20261214.zip`
-- `DGM-stack-removal-rollback-20261214.zip`
-
-Both are absent. The repository `.gitignore` ignores `*.zip`, so a fresh checkout cannot satisfy the assertion. The suite therefore cannot pass as written.
-
-Resolution requires an explicit decision:
-
-1. Restore the archives to the expected location and document why they are required, or
-2. Replace the assertion with a durable backup-policy check that does not depend on binary artifacts.
-
-Do not claim a passing suite until this is resolved and reproduced.
-
----
-
-## 7. Artifacts
+## 6. Artifacts
 
 These two integration tests do not invoke the static builder and do not require `dist/`.
 
-The wider backend test suite reads built files such as `dist/contact.html`, `dist/privacy-policy.html`, and `dist/terms.html`. Frontend tests invoke `php scripts/build.php` and write:
+The wider backend test suite reads built files such as `dist/contact.html`, `dist/privacy-policy.html`, and `dist/terms.html`. Frontend tests invoke `php scripts/build.php` and rebuild:
 
 - `dist/`
 - `tests/frontend/tmp/`
@@ -112,7 +94,7 @@ The ignore list also reserves `tests/integration/tmp/` and `backend/tests/tmp/`,
 
 ---
 
-## 8. Adding Tests
+## 7. Adding Tests
 
 - Prefer behavior assertions over string matching.
 - Use a temporary database or fixtures for persistence tests.

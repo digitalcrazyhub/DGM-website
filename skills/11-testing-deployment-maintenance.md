@@ -7,7 +7,7 @@
 ## 1. Test Suite Baseline
 
 - **45 `*.test.mjs` files**
-- **223 `test()` blocks**: 120 frontend, 103 backend
+- **229 `test()` blocks**: 120 frontend, 109 backend
 - **0 skipped or todo tests**
 - **176 PHP files** under `backend/` and `tests/` pass `php -l`
 - Mostly static source/content assertions
@@ -15,14 +15,11 @@
 - Several backend tests read `dist/contact.html`, `dist/privacy-policy.html`, and `dist/terms.html`
 - No Playwright/Puppeteer, live MySQL, SMTP, or full HTTP-auth tests
 
-### Current blocker
+### Generated and private artifacts
 
-`backend/tests/integration/schema-contract.test.mjs` expects:
+Rollback ZIP archives are private, ignored backup artifacts and are not required in a checkout. Tests verify their ignore and HTTP-denial policy instead of requiring binary backups. The Phase 6B isolated regression uses a temporary output directory and fingerprints any pre-existing project `dist/` before and after the run.
 
-- `DGM-flat-root-rollback-20261214.zip`
-- `DGM-stack-removal-rollback-20261214.zip`
-
-Both are absent, and `*.zip` is ignored. The suite cannot pass as written. Do not claim a green run until this is resolved.
+The generated `dist/` directory is ignored. Frontend tests rebuild it, so run the complete suite serialized and do not assume it is absent.
 
 ### Secondary prerequisite
 
@@ -49,7 +46,7 @@ PHP syntax:
 
     php -l backend/app/Controllers/AuthController.php
 
-Warn before running tests that they may create `dist/` or temp artifacts.
+Tests may rebuild `dist/` or create temporary artifacts under `tests/frontend/tmp/`.
 
 ---
 

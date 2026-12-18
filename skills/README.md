@@ -27,7 +27,7 @@ Current operational caveats:
 - Enquiries are intentionally disabled end-to-end.
 - SMTP is disabled in the example/local configuration.
 - The CMS does not regenerate public static HTML.
-- The test suite is blocked by missing rollback ZIP archives.
+- Rollback ZIP archives are private ignored backups; tests verify protection rules without requiring those binaries.
 - Backend runtime behavior (MySQL, auth, CMS, SMTP) is source/test verified but not exercised in this audit.
 
 ---

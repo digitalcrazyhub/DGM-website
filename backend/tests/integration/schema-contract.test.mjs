@@ -89,12 +89,12 @@ test('Backticked SQL identifiers in PHP persistence code exist in migrations 001
     assert.deepEqual(unknown, []);
 });
 
-test('CMS seed targets exactly the 20 shipped HTML pages and preserves existing CMS edits', () => {
+test('CMS seed targets all shipped HTML pages and preserves existing CMS edits', () => {
     const seed = fs.readFileSync(path.join(backend, 'database/seeds/seed_cms.php'), 'utf8');
     const seededSlugs = [...seed.matchAll(/,\s*'([a-z0-9-]+)',\s*'(?:default|service|legal|error|debug)'\s*,\s*[01],\s*\d+\s*\]/g)].map((match) => match[1]);
     const htmlSlugs = fs.readdirSync(project).filter((name) => name.endsWith('.html')).map((name) => name === 'index.html' ? 'index' : name.slice(0, -5)).sort();
 
-    assert.equal(seededSlugs.length, 20);
+    assert.equal(seededSlugs.length, htmlSlugs.length);
     assert.deepEqual([...seededSlugs].sort(), htmlSlugs);
     assert.doesNotMatch(seed, /foundation-preview/);
     assert.match(seed, /\$pdo->beginTransaction\(\)/);
@@ -175,13 +175,13 @@ test('DEF-011: .htaccess and project hygiene protect root archives, prune obsole
 
     // Obsolete pre-flat-root names pruned while current internal roots remain blocked
     assert.doesNotMatch(htaccess, /src-templates|vite\\\.config\\\.mjs|package\(\?:-lock\)\?\\\.json/i);
-    assert.match(htaccess, /RewriteRule \^\(\?:backend\|components\|docs\|scripts\|skills\|tests\)\(\?:\/\|\$\) - \[F,L,NC\]/);
+    assert.match(htaccess, /RewriteRule \^\(\?:backend\|database\|docs\|scripts\|skills\|tests\)\(\?:\/\|\$\) - \[F,L,NC\]/);
 
-    // Root ZIP / archive / dump denial enforced case-insensitively and existing rollback archives stay intact
+    // Root ZIP / archive / dump denial enforced case-insensitively; ignored rollback backups are not checkout prerequisites.
     assert.match(htaccess, /RewriteRule \\\.\(\?:zip\|[^\]\r\n]+\)\(\?:\/\|\$\) - \[F,L,NC\]/);
     assert.match(htaccess, /<FilesMatch "\(\?i\)\\\.\(\?:zip\|[^"\r\n]+\)\$">/);
-    assert.equal(fs.existsSync(path.join(project, 'DGM-flat-root-rollback-20261214.zip')), true);
-    assert.equal(fs.existsSync(path.join(project, 'DGM-stack-removal-rollback-20261214.zip')), true);
+    const gitignore = fs.readFileSync(path.join(project, '.gitignore'), 'utf8');
+    assert.match(gitignore, /^\*\.zip$/m);
 
     // Safe compression and non-immutable caching without breaking HTML/API freshness
     assert.match(htaccess, /<IfModule mod_deflate\.c>/);

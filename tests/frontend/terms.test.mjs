@@ -14,11 +14,11 @@ const APPROVED_NINE_SERVICES = [
   { name: 'Electrical Services', href: 'electrical-services.html' },
   { name: 'Plumbing Services', href: 'plumbing-services.html' },
   { name: 'AC Services', href: 'ac-services.html' },
-  { name: 'Deep Cleaning', href: '/deep-cleaning.html' },
+  { name: 'Deep Cleaning', href: 'deep-cleaning.html' },
   { name: 'Pest Control Services', href: 'pest-control-services.html' },
   { name: 'Painting Services', href: 'painting-services.html' },
   { name: 'Carpentry Services', href: 'carpentry-services.html' },
-  { name: 'Structural Repairs', href: '/structural-repairs.html' },
+  { name: 'Structural Repairs', href: 'structural-repairs.html' },
   { name: 'Waterproofing Services', href: 'waterproofing-services.html' },
 ];
 
@@ -174,12 +174,14 @@ test('terms.html & CSS enforce asset discipline, zero tracking, zero PHP, zero i
   assert.doesNotMatch(html, /wa\.me/i);
   assert.doesNotMatch(html, /googletagmanager|gtag|fbevents|google-analytics|<iframe/i);
 
-  // Active public API endpoints and root database folder remain uncreated/empty; migrations contain only numbered .sql files
+  // Private source data remains outside the generated public output and is denied if the project root is served.
   const migrationFiles = fs
     .readdirSync(path.join(PROJECT_ROOT, 'backend', 'database', 'migrations'))
     .filter((n) => n !== '.gitkeep');
   assert.equal(migrationFiles.every((n) => /^\d{3}_[a-z0-9_]+\.sql$/.test(n)), true);
   assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'backend', 'app', 'Controllers', 'AdminUserController.php')), false);
-  assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'database')), false);
+  const sourceHtaccess = fs.readFileSync(path.join(PROJECT_ROOT, '.htaccess'), 'utf8');
+  assert.match(sourceHtaccess, /RewriteRule \^\(\?:backend\|database\|docs\|scripts\|skills\|tests\)/);
+  assert.equal(fs.existsSync(path.join(PUBLIC_DIR, 'database')), false);
   assert.equal(fs.existsSync(path.join(PUBLIC_DIR, 'api', 'index.php')), true);
 });

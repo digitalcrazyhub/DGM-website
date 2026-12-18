@@ -9,7 +9,7 @@ Core PHP 8.4 backend for the DGM Facility Services website. It exposes JSON APIs
 - **Source/test verified:** 17 controllers, 20 services, 13 repositories, 9 middleware, 14 models, 68 v1 compatibility entry scripts plus the API front controller, and 176 PHP files passing `php -l`.
 - **Runtime unverified in this audit:** MySQL migrations and queries, authentication/session/RBAC, CMS CRUD and preview, uploads, and SMTP. The environment has no local database, no `backend/vendor/`, and `openssl` is disabled.
 - **Disabled by configuration:** `MAIL_ENABLED=false`, `ENQUIRY_SUBMISSIONS_ENABLED=false`, and an empty `PRIVACY_POLICY_VERSION` in the example/local configuration.
-- **Known blocker:** the full Node suite cannot pass because `backend/tests/integration/schema-contract.test.mjs` expects two absent rollback ZIP archives.
+- Rollback ZIP archives are private, ignored backup artifacts; the schema-contract test verifies ignore and HTTP-denial policy without requiring the archives in a checkout.
 
 ---
 
@@ -237,8 +237,6 @@ CLI scripts must refuse web execution. Do not expose them through the document r
 - API bootstrap smoke: `node --test --test-concurrency=1 backend/tests/integration/api-bootstrap.test.mjs`
 - Schema contract: `node --test --test-concurrency=1 backend/tests/integration/schema-contract.test.mjs`
 - Full integration directory: `node --test --test-concurrency=1 backend/tests/integration/`
-
-Known blocker: the schema-contract test expects two rollback ZIP archives that are absent and ignored by `.gitignore`. The suite is not currently reproducible as passing.
 
 Some backend tests read `dist/contact.html`, `dist/privacy-policy.html`, and `dist/terms.html`. Build `dist/` before running backend tests alone.
 

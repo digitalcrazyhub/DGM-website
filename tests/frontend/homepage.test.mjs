@@ -15,20 +15,20 @@ const APPROVED_NINE_SERVICES = [
   { name: 'Electrical Services', href: 'electrical-services.html', img: 'assets/images/services/dgm-electrical-service.png' },
   { name: 'Plumbing Services', href: 'plumbing-services.html', img: 'assets/images/services/dgm-plumbing-service.png' },
   { name: 'AC Services', href: 'ac-services.html', img: 'assets/images/services/dgm-ac-service.png' },
-  { name: 'Deep Cleaning', href: '/deep-cleaning.html', img: 'assets/images/services/dgm-deep-cleaning-service.png' },
+  { name: 'Deep Cleaning', href: 'deep-cleaning.html', img: 'assets/images/services/dgm-deep-cleaning-service.png' },
   { name: 'Pest Control Services', href: 'pest-control-services.html', img: 'assets/images/services/dgm-pest-control-service.png' },
   { name: 'Painting Services', href: 'painting-services.html', img: 'assets/images/services/dgm-painting-service.png' },
   { name: 'Carpentry Services', href: 'carpentry-services.html', img: 'assets/images/services/dgm-carpentry-service.png' },
-  { name: 'Structural Repairs', href: '/structural-repairs.html', img: 'assets/images/services/dgm-structural-repair-service.png' },
+  { name: 'Structural Repairs', href: 'structural-repairs.html', img: 'assets/images/services/dgm-structural-repair-service.png' },
   { name: 'Waterproofing Services', href: 'waterproofing-services.html', img: 'assets/images/services/dgm-water-proofing-service.png' },
 ];
 
 const CUSTOMER_SEGMENTS = [
-  'Homeowners',
-  'Apartment Owners',
-  'Residential Associations',
-  'Commercial Property Owners',
-  'Office &amp; Building Managers',
+  'homeowners',
+  'apartment owners',
+  'residential associations',
+  'commercial property owners',
+  'office and building managers',
 ];
 
 let indexHtml = '';
@@ -92,7 +92,7 @@ test('homepage JSON-LD structured data parses cleanly and matches verified facts
 });
 
 test('homepage displays all 9 approved services with distinct visuals, exact names, and planned routes', () => {
-  const serviceCards = indexHtml.match(/<li class="c-service-card">/g) || [];
+  const serviceCards = indexHtml.match(/<li class="c-service-card"[^>]*>/g) || [];
   assert.equal(serviceCards.length, 9, `Expected exactly 9 service cards, found ${serviceCards.length}`);
 
   const seenImages = new Set();
@@ -106,17 +106,24 @@ test('homepage displays all 9 approved services with distinct visuals, exact nam
 
   // Verify all 5 customer segments & key internal routes exist
   for (const segment of CUSTOMER_SEGMENTS) {
-    assert.ok(indexHtml.includes(segment), `Missing customer segment: ${segment}`);
+    assert.ok(indexHtml.toLowerCase().includes(segment), `Missing customer segment: ${segment}`);
   }
   for (const plannedRoute of [
-    '/about.html',
-    '/services.html',
-    '/gallery.html',
-    '/contact.html',
-    '/privacy-policy.html',
-    '/terms.html',
+    'about.html',
+    'services.html',
+    'gallery.html',
+    'contact.html',
+    'privacy-policy.html',
+    'terms.html',
   ]) {
-    assert.ok(indexHtml.includes(`href="${plannedRoute}"`), `Missing planned internal link: ${plannedRoute}`);
+    const sharedMarkup = [
+      fs.readFileSync(path.join(PROJECT_ROOT, 'components', 'header.html'), 'utf8'),
+      fs.readFileSync(path.join(PROJECT_ROOT, 'components', 'footer.html'), 'utf8'),
+    ].join('');
+    assert.ok(
+      `${indexHtml}${sharedMarkup}`.includes(`href="${plannedRoute}"`),
+      `Missing planned internal link: ${plannedRoute}`
+    );
   }
 });
 
@@ -175,7 +182,7 @@ test('homepage strictly enforces factual boundaries, zero PHP, zero inline style
   assert.doesNotMatch(indexHtml, /wa\.me/i, 'Unconfirmed WhatsApp link prohibited');
   assert.doesNotMatch(indexHtml, /Managed by Certified Professionals/i, 'Embargoed certification claim prohibited');
   assert.doesNotMatch(indexHtml, /\b\d+\+\s*(years|clients|projects|technicians)\b/i, 'Fabricated counts/years prohibited');
-  assert.ok(indexHtml.includes('Not a completed client project photograph'), 'Gallery preview must honestly disclose illustrative scope visuals');
+  assert.ok(indexHtml.includes('Illustrative service visuals are shown for reference. They are not photographs of completed DGM projects.'), 'Homepage service visuals must be identified as illustrative');
   assert.ok(indexHtml.includes('Online Submission Status'), 'Homepage enquiry must disclose the disabled online submission gate');
   assert.ok(indexHtml.includes('Nothing entered here is sent or saved'), 'Homepage must not imply disabled enquiries are persisted');
 });

@@ -9,7 +9,7 @@ import { buildProject } from '../helpers/build-project.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '../..');
 const PUBLIC_DIR = path.join(PROJECT_ROOT, 'dist');
-const DOCS_DIR = path.join(PROJECT_ROOT, 'docs');
+const DOCS_DIR = path.join(PROJECT_ROOT, 'skills');
 const ERROR_HTML_PATH = path.join(PUBLIC_DIR, '404.html');
 const ERROR_CSS_PATH = path.join(PUBLIC_DIR, 'assets', 'css', 'pages', '404.css');
 const HTACCESS_PATH = path.join(PUBLIC_DIR, '.htaccess');
@@ -71,9 +71,9 @@ test('404.html displays required content, primary recovery actions, helpful link
 
   // Additional Helpful Links
   assert.match(html, /href="about\.html"[\s\S]*?About Us/);
-  assert.match(html, /href="residential\.html"[\s\S]*?Residential Services/);
-  assert.match(html, /href="commercial\.html"[\s\S]*?Commercial Services/);
-  assert.match(html, /href="maintenance-contracts\.html"[\s\S]*?Maintenance Contracts/);
+  assert.match(html, /href="services\.html#service-catalogue"[\s\S]*?Residential Services/);
+  assert.match(html, /href="services\.html#service-catalogue"[\s\S]*?Commercial Services/);
+  assert.match(html, /href="contact\.html\?type=maintenance_contract"[\s\S]*?Maintenance Contracts/);
 
   // Shared component placeholders; navigation markup is loaded at runtime.
   assert.match(html, /<header id="navbar-container" class="site-header"><\/header>/);
@@ -86,9 +86,10 @@ test('404.html displays required content, primary recovery actions, helpful link
 
   // Every local HTML page href inside <main> resolves to an existing compiled HTML file in public/
   const mainSlice = html.match(/<main[\s\S]*?<\/main>/)?.[0] || '';
-  const hrefMatches = [...mainSlice.matchAll(/href="(?!https?:|mailto:|#)([^"]+\.html)"/g)].map((m) => m[1]);
+  const hrefMatches = [...mainSlice.matchAll(/href="(?!https?:|mailto:|#)([^"]+\.html(?:[?#][^"]*)?)"/g)].map((m) => m[1]);
   assert.ok(hrefMatches.length >= 7, 'Expected primary + helpful local recovery links inside <main>');
-  for (const route of hrefMatches) {
+  for (const href of hrefMatches) {
+    const route = href.split(/[?#]/, 1)[0];
     assert.equal(route.startsWith('/'), false, `404.html local link must be depth-relative: ${route}`);
     const filePath = path.join(PUBLIC_DIR, route);
     assert.equal(fs.existsSync(filePath), true, `Broken local link on 404.html: ${route}`);
@@ -135,8 +136,8 @@ test('404.html uses relative assets paired with nested ErrorDocument rewrite sup
   }
 
   // Verify SEO documentation explicitly marks 404.html non-indexable and excluded from sitemap.xml
-  const seoDoc = fs.readFileSync(path.join(DOCS_DIR, '10-seo-guidelines.md'), 'utf8');
-  assert.match(seoDoc, /Explicitly \*\*excludes\*\* `\/404\.html`/i);
+  const seoDoc = fs.readFileSync(path.join(DOCS_DIR, '09-seo-content-development.md'), 'utf8');
+  assert.match(seoDoc, /Root `404\.html` carries `<meta name="robots" content="noindex, nofollow">`, is excluded from `sitemap\.xml`/i);
 });
 
 test('Apache .htaccess configures genuine ErrorDocument 404 /404.html without soft-404 rewrites or backend/SQL side effects', () => {
@@ -160,7 +161,9 @@ test('Apache .htaccess configures genuine ErrorDocument 404 /404.html without so
   assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'backend', 'app', 'Controllers', 'AdminUserController.php')), false);
   assert.equal(migrationFiles.length, 14);
   assert.equal(migrationFiles.some((n) => n.startsWith('015_')), false);
-  assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'database')), false);
+  const sourceHtaccess = fs.readFileSync(path.join(PROJECT_ROOT, '.htaccess'), 'utf8');
+  assert.match(sourceHtaccess, /RewriteRule \^\(\?:backend\|database\|docs\|scripts\|skills\|tests\)/);
+  assert.equal(fs.existsSync(path.join(PUBLIC_DIR, 'database')), false);
   assert.equal(fs.existsSync(path.join(PUBLIC_DIR, 'api', 'index.php')), true);
   assert.equal(fs.existsSync(path.join(PUBLIC_DIR, 'backend')), false);
 });

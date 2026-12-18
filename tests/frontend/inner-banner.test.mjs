@@ -85,7 +85,7 @@ test('All 9 service inner pages implement 3-level Common Inner Page Banner with 
   for (const page of SERVICE_INNER_PAGES) {
     const html = fs.readFileSync(path.join(PUBLIC_DIR, page.file), 'utf8');
     assert.match(html, /class="c-inner-banner\b[^>]*data-inner-banner/, `${page.file} missing .c-inner-banner`);
-    assert.match(html, /href="\/services\.html">Services<\/a>/, `${page.file} missing Services parent crumb`);
+    assert.match(html, /href="\/?services\.html">Services<\/a>/, `${page.file} missing Services parent crumb`);
     assert.ok(html.includes(`aria-current="page">${page.crumb}</span>`), `${page.file} service breadcrumb mismatch`);
     assert.match(html, /class="c-inner-banner__rule"/, `${page.file} missing gold rule`);
 
@@ -104,7 +104,7 @@ test('All 9 service inner pages implement 3-level Common Inner Page Banner with 
 
 test('About and Contact banners display exact required copy', () => {
   const aboutHtml = fs.readFileSync(path.join(PUBLIC_DIR, 'about.html'), 'utf8');
-  assert.ok(aboutHtml.includes('DGM Facility Services is a Chennai-based partnership focused on organized property maintenance.'));
+  assert.ok(aboutHtml.replace(/\s+/g, ' ').includes('DGM Facility Services is a Chennai-based partnership focused on organized property maintenance.'));
 
   const contactHtml = fs.readFileSync(path.join(PUBLIC_DIR, 'contact.html'), 'utf8');
   assert.ok(contactHtml.includes('Get in touch with our team for your property maintenance requirements.'));

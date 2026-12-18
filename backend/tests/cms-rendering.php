@@ -123,6 +123,8 @@ $componentHtml = $publisher->renderSnapshotPage(
 $contains($componentHtml, 'c-hero--cms', 'Hero component rendering is preserved.');
 $contains($componentHtml, '&lt;script&gt;unsafe&lt;/script&gt;', 'Hero text is escaped.');
 $contains($componentHtml, 'c-services-overview', 'Services grid rendering is preserved.');
+$assert(!str_contains($componentHtml, 'c-catalog-card__desc'), 'Services grid does not render catalogue descriptions.');
+$assert(!str_contains($componentHtml, 'c-catalog-card__scope'), 'Services grid does not render catalogue scope lists.');
 $contains($componentHtml, 'c-features-list', 'Feature list rendering and its alias are preserved.');
 $contains($componentHtml, 'c-text-block', 'Text block rendering is preserved.');
 $contains($componentHtml, '&lt;script&gt;alert(1)&lt;/script&gt;', 'Rich text is escaped before HTML output.');

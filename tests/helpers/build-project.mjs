@@ -15,7 +15,7 @@ function isBuilt(root) {
   const styles = files.filter((file) => file.toLowerCase().endsWith('.css'));
   const index = path.join(outputRoot, 'index.html');
   if (!(pages.length === 40
-    && styles.length === 24
+    && styles.length === 21
     && fs.existsSync(path.join(outputRoot, 'api', 'index.php'))
     && fs.readFileSync(index, 'utf8').includes('scripts/build.php'))) return false;
 

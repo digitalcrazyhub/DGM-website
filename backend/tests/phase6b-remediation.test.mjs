@@ -33,11 +33,12 @@ test('Task 0B: page-publish.php and services.php compatibility stubs resolve cle
   assert.equal(fs.realpathSync(path.resolve(path.dirname(servicesStub), '../../index.php')), expectedFrontController);
 });
 
-test('Phase 6B governance: migrations 001-014 untouched, zero 015 migration, and project dist/ absent', () => {
+test('Phase 6B governance: migrations 001-014 untouched, zero 015 migration, and generated dist/ remains ignored', () => {
   const migrationDir = path.join(BACKEND_DIR, 'database/migrations');
   const files = fs.readdirSync(migrationDir).filter((file) => file.endsWith('.sql')).sort();
   assert.equal(files.length, 14);
   assert.equal(files.some((file) => file.startsWith('015_')), false);
   assert.equal(files.at(-1), '014_create_cms_page_revisions.sql');
-  assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'dist')), false);
+  const gitignore = fs.readFileSync(path.join(PROJECT_ROOT, '.gitignore'), 'utf8');
+  assert.match(gitignore, /^\/dist\/$/m);
 });

@@ -315,7 +315,7 @@ final class CmsReleaseService
     private function buildStaticRelease(string $stagingDirectory): array
     {
         $command = [
-            PHP_BINARY,
+            $this->resolvePhpCliBinary(),
             $this->projectRoot . DIRECTORY_SEPARATOR . 'scripts' . DIRECTORY_SEPARATOR . 'build.php',
             '--root=' . $this->projectRoot,
             '--output=' . $stagingDirectory,
@@ -354,6 +354,34 @@ final class CmsReleaseService
             'builtFilesCount' => count($decoded['builtFiles'] ?? []),
             'copiedStylesCount' => count($decoded['copiedStyles'] ?? []),
         ];
+    }
+
+    private function resolvePhpCliBinary(): string
+    {
+        if (PHP_SAPI === 'cli') {
+            return PHP_BINARY;
+        }
+
+        $currentBinary = PHP_BINARY;
+        if (in_array(strtolower(basename($currentBinary)), ['php', 'php.exe'], true) && is_file($currentBinary)) {
+            return $currentBinary;
+        }
+
+        $executableName = PHP_OS_FAMILY === 'Windows' ? 'php.exe' : 'php';
+        $candidates = [];
+        $loadedIni = php_ini_loaded_file();
+        if (is_string($loadedIni) && $loadedIni !== '') {
+            $candidates[] = dirname($loadedIni) . DIRECTORY_SEPARATOR . $executableName;
+        }
+        $candidates[] = PHP_BINDIR . DIRECTORY_SEPARATOR . $executableName;
+
+        foreach (array_unique($candidates) as $candidate) {
+            if (is_file($candidate)) {
+                return $candidate;
+            }
+        }
+
+        throw new RuntimeException('Could not locate the PHP CLI executable required for static publishing.');
     }
 
     /**
@@ -699,11 +727,17 @@ final class CmsReleaseService
             $html,
             1
         ) ?? $html;
+        $html = preg_replace(
+            '/<header\b(?=[^>]*\bid="navbar-container")[^>]*>[\s\S]*?<\/header>/i',
+            $renderedHeader,
+            $html,
+            1
+        ) ?? $html;
 
         // Update footer with connected business settings, dynamic columns, and active ordered services.
         $renderedFooter = $this->partials->renderFooter($settingsMap, $footerColumns, $serviceCatalogue, $excludedSlugs);
         $html = preg_replace(
-            '/<footer class="c-footer"[\s\S]*?<\/footer>/i',
+            '/<footer\b(?=[^>]*\bclass="(?:c-footer|site-footer)")[^>]*>[\s\S]*?<\/footer>/i',
             $renderedFooter,
             $html,
             1

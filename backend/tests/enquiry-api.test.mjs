@@ -92,8 +92,8 @@ test('Validator & Sanitizer enforce exact contact.html/DomainCatalog fields, 9 s
   assert.match(validator, /MAX_FULL_NAME_LENGTH = 120/);
   assert.match(validator, /MAX_EMAIL_LENGTH = 190/);
   assert.match(validator, /MAX_PHONE_LENGTH = 30/);
-  assert.match(validator, /MIN_PHONE_DIGITS = 7/);
-  assert.match(validator, /MAX_PHONE_DIGITS = 15/);
+  assert.match(validator, /MIN_PHONE_DIGITS = 10/);
+  assert.match(validator, /MAX_PHONE_DIGITS = 12/);
   assert.match(validator, /MAX_LOCATION_LENGTH = 120/);
   assert.match(validator, /MIN_MESSAGE_LENGTH = 10/);
   assert.match(validator, /MAX_MESSAGE_LENGTH = 2000/);

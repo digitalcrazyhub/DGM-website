@@ -65,9 +65,9 @@ function collectFilesRecursive(dir) {
   const results = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
+    if (entry.isDirectory() && entry.name !== 'vendor') {
       results.push(...collectFilesRecursive(full));
-    } else {
+    } else if (entry.isFile()) {
       results.push(full);
     }
   }

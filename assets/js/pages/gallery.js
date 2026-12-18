@@ -24,6 +24,64 @@ export const APPROVED_GALLERY_CATEGORIES = Object.freeze([
 
 const VALID_SLUGS = new Set(['all', ...APPROVED_GALLERY_CATEGORIES.map((c) => c.slug)]);
 
+function initializeUnifiedGalleryLayout() {
+  const root = document.querySelector('[data-gallery2-root]');
+  if (!root) return;
+
+  const grid = root.querySelector('[data-gallery2-grid]');
+  const cards = Array.from(document.querySelectorAll('.c-gal-card'));
+
+  for (const card of cards) {
+    grid.appendChild(card);
+  }
+
+  document.querySelectorAll('.p-gal-nav').forEach((element) => element.remove());
+  document.querySelectorAll('[data-gallery-section]').forEach((element) => element.remove());
+  document.querySelectorAll('#gallery-property-contexts').forEach((element) => element.remove());
+
+  const filters = Array.from(root.querySelectorAll('[data-gallery2-filter]'));
+
+  const applyFilter = (slug) => {
+    for (const filter of filters) {
+      const active = filter.getAttribute('data-gallery2-filter') === slug;
+      filter.classList.toggle('is-active', active);
+      filter.setAttribute('aria-pressed', String(active));
+    }
+
+    for (const card of cards) {
+      const trigger = card.querySelector('[data-lightbox-trigger]');
+      const category = trigger ? trigger.getAttribute('data-item-category') : '';
+      card.hidden = slug !== 'all' && category !== slug;
+    }
+
+    const allFilterCount = root.querySelector('[data-gallery2-filter="all"] .gallery2-filter-count');
+    if (allFilterCount) allFilterCount.textContent = String(cards.length);
+  };
+
+  for (const filter of filters) {
+    filter.addEventListener('click', () => {
+      applyFilter(filter.getAttribute('data-gallery2-filter'));
+    });
+  }
+
+  const counts = new Map();
+  for (const card of cards) {
+    const trigger = card.querySelector('[data-lightbox-trigger]');
+    const category = trigger ? trigger.getAttribute('data-item-category') : '';
+    if (category) counts.set(category, (counts.get(category) || 0) + 1);
+  }
+
+  for (const filter of filters) {
+    const slug = filter.getAttribute('data-gallery2-filter');
+    if (slug !== 'all') {
+      const count = filter.querySelector('.gallery2-filter-count');
+      if (count) count.textContent = String(counts.get(slug) || 0);
+    }
+  }
+
+  applyFilter('all');
+}
+
 /**
  * Normalizes a requested category slug against the strict 9-service allowlist + 'all'.
  * @param {string | null | undefined} requestedSlug
@@ -272,10 +330,15 @@ export function initGallery() {
   applyFilter('all');
 }
 
+function bootGallery() {
+  initializeUnifiedGalleryLayout();
+  initGallery();
+}
+
 if (typeof document !== 'undefined') {
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initGallery, { once: true });
+    document.addEventListener('DOMContentLoaded', bootGallery, { once: true });
   } else {
-    initGallery();
+    bootGallery();
   }
 }
