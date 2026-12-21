@@ -24,10 +24,10 @@ const PRIOR_PAGE_PATHS = [
 ];
 
 const RELATED_SERVICES = [
-  { name: 'Painting Services', href: 'painting-services.html', img: 'assets/images/services/dgm-painting-service.png' },
-  { name: 'Waterproofing Services', href: 'waterproofing-services.html', img: 'assets/images/services/dgm-water-proofing-service.png' },
-  { name: 'Plumbing Services', href: 'plumbing-services.html', img: 'assets/images/services/dgm-plumbing-service.png' },
-  { name: 'Carpentry Services', href: 'carpentry-services.html', img: 'assets/images/services/dgm-carpentry-service.png' },
+  { name: 'Painting Services', href: 'painting-services.html', img: 'assets/images/services/dgm-painting-service.webp' },
+  { name: 'Waterproofing Services', href: 'waterproofing-services.html', img: 'assets/images/services/dgm-water-proofing-service.webp' },
+  { name: 'Plumbing Services', href: 'plumbing-services.html', img: 'assets/images/services/dgm-plumbing-service.webp' },
+  { name: 'Carpentry Services', href: 'carpentry-services.html', img: 'assets/images/services/dgm-carpentry-service.webp' },
 ];
 
 let structuralHtml = '';

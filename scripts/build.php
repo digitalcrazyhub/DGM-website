@@ -101,25 +101,6 @@ final class DgmStaticSiteBuilder
             }
         }
 
-        foreach (['admin', 'account', 'auth'] as $directory) {
-            $absolute = $this->projectRoot . DIRECTORY_SEPARATOR . $directory;
-            if (!is_dir($absolute)) {
-                continue;
-            }
-            $iterator = new RecursiveIteratorIterator(
-                new RecursiveDirectoryIterator($absolute, FilesystemIterator::SKIP_DOTS)
-            );
-            foreach ($iterator as $entry) {
-                if ($entry->isFile() && strtolower($entry->getExtension()) === 'html') {
-                    $pages[] = $directory . '/' . str_replace(
-                        DIRECTORY_SEPARATOR,
-                        '/',
-                        substr($entry->getPathname(), strlen($absolute) + 1)
-                    );
-                }
-            }
-        }
-
         sort($pages, SORT_STRING);
         return $pages;
     }

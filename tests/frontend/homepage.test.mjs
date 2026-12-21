@@ -12,15 +12,15 @@ const PUBLIC_DIR = path.join(PROJECT_ROOT, 'dist');
 const INDEX_PATH = path.join(PUBLIC_DIR, 'index.html');
 
 const APPROVED_NINE_SERVICES = [
-  { name: 'Electrical Services', href: 'electrical-services.html', img: 'assets/images/services/dgm-electrical-service.png' },
-  { name: 'Plumbing Services', href: 'plumbing-services.html', img: 'assets/images/services/dgm-plumbing-service.png' },
-  { name: 'AC Services', href: 'ac-services.html', img: 'assets/images/services/dgm-ac-service.png' },
-  { name: 'Deep Cleaning', href: 'deep-cleaning.html', img: 'assets/images/services/dgm-deep-cleaning-service.png' },
-  { name: 'Pest Control Services', href: 'pest-control-services.html', img: 'assets/images/services/dgm-pest-control-service.png' },
-  { name: 'Painting Services', href: 'painting-services.html', img: 'assets/images/services/dgm-painting-service.png' },
-  { name: 'Carpentry Services', href: 'carpentry-services.html', img: 'assets/images/services/dgm-carpentry-service.png' },
-  { name: 'Structural Repairs', href: 'structural-repairs.html', img: 'assets/images/services/dgm-structural-repair-service.png' },
-  { name: 'Waterproofing Services', href: 'waterproofing-services.html', img: 'assets/images/services/dgm-water-proofing-service.png' },
+  { name: 'Electrical Services', href: 'electrical-services.html', img: 'assets/images/services/dgm-electrical-service.webp' },
+  { name: 'Plumbing Services', href: 'plumbing-services.html', img: 'assets/images/services/dgm-plumbing-service.webp' },
+  { name: 'AC Services', href: 'ac-services.html', img: 'assets/images/services/dgm-ac-service.webp' },
+  { name: 'Deep Cleaning', href: 'deep-cleaning.html', img: 'assets/images/services/dgm-deep-cleaning-service.webp' },
+  { name: 'Pest Control Services', href: 'pest-control-services.html', img: 'assets/images/services/dgm-pest-control-service.webp' },
+  { name: 'Painting Services', href: 'painting-services.html', img: 'assets/images/services/dgm-painting-service.webp' },
+  { name: 'Carpentry Services', href: 'carpentry-services.html', img: 'assets/images/services/dgm-carpentry-service.webp' },
+  { name: 'Structural Repairs', href: 'structural-repairs.html', img: 'assets/images/services/dgm-structural-repair-service.webp' },
+  { name: 'Waterproofing Services', href: 'waterproofing-services.html', img: 'assets/images/services/dgm-water-proofing-service.webp' },
 ];
 
 const CUSTOMER_SEGMENTS = [

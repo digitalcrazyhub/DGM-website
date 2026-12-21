@@ -16,10 +16,10 @@ const SERVICES_PATH = path.join(PUBLIC_DIR, 'services.html');
 const ELECTRICAL_PATH = path.join(PUBLIC_DIR, 'electrical-services.html');
 
 const RELATED_SERVICES = [
-  { name: 'Electrical Services', href: 'electrical-services.html', img: 'assets/images/services/dgm-electrical-service.png' },
-  { name: 'AC Services', href: 'ac-services.html', img: 'assets/images/services/dgm-ac-service.png' },
-  { name: 'Deep Cleaning', href: 'deep-cleaning.html', img: 'assets/images/services/dgm-deep-cleaning-service.png' },
-  { name: 'Waterproofing Services', href: 'waterproofing-services.html', img: 'assets/images/services/dgm-water-proofing-service.png' },
+  { name: 'Electrical Services', href: 'electrical-services.html', img: 'assets/images/services/dgm-electrical-service.webp' },
+  { name: 'AC Services', href: 'ac-services.html', img: 'assets/images/services/dgm-ac-service.webp' },
+  { name: 'Deep Cleaning', href: 'deep-cleaning.html', img: 'assets/images/services/dgm-deep-cleaning-service.webp' },
+  { name: 'Waterproofing Services', href: 'waterproofing-services.html', img: 'assets/images/services/dgm-water-proofing-service.webp' },
 ];
 
 let plumbingHtml = '';

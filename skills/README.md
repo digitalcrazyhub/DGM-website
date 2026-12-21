@@ -1,79 +1,54 @@
 # DGM Facility Services — Engineering Skills
 
-These skills define how work is planned, designed, implemented, secured, tested, and deployed on the DGM Facility Services project. They are project-specific standards, not generic tutorials.
+These skills define project-specific engineering standards for the DGM Facility Services public website and its essential Core PHP 8.4 backend.
+
+> **Architecture Update (21 December 2026):** The admin panel, authentication/RBAC layer, CMS builders, CMS preview publisher, and dynamic CMS media upload pipeline were retired per client decision. The project now runs as **17 static public HTML pages + 3 public PHP API endpoints** (`services.php`, `csrf-token.php`, `enquiries/create.php`). Historical references to admin/CMS/RBAC/uploads inside individual skill files below are retained for reference only and do **not** represent active features.
 
 ---
 
-## 1. Verified Project Baseline
+## 1. Current Verified Project Baseline
 
 - **Business:** DGM Facility Services — Doorstep General Maintenance
 - **Tagline:** Quality Work. Every Time.
-- **Location:** Chennai, Tamil Nadu, India
+- **Location:** Hasthinapuram, Chennai, Tamil Nadu, India
 - **Email:** dgmfacilityservices@gmail.com
 - **Website:** https://dgmfacilityservices.com
-- **Stack:** HTML5, CSS3, vanilla JavaScript ES modules, Fetch API, Core PHP 8.4, MySQL/MariaDB, PDO, PHP sessions, JSON APIs, optional PHPMailer
+- **Stack:** HTML5, CSS3, vanilla JavaScript ES modules, Fetch API, Core PHP 8.4, MySQL/MariaDB (PDO), PHPMailer (`^7.5`), JSON APIs
 - **Frontend framework:** None
-- **Public pages:** 20 (19 indexable + `404.html`)
-- **Build inputs:** 40 HTML (20 root, 17 admin, 2 account, 1 auth)
+- **Public pages:** 17 (16 indexable in `sitemap.xml` + `404.html`)
+- **Build output (`dist/`):** 17 standalone HTML pages, 20 CSS files, static assets, runtime shared components (`header.html`, `footer.html`, `floating-actions.html`), and public API shim (`api/index.php`)
 - **Services:** 9 approved services
-- **Enquiry types:** General Enquiry and Maintenance Contracts are separate
-- **Migrations:** 14 frozen migrations (`001`–`014`)
-- **Database tables:** 18
-- **Markdown files:** 16
+- **Backend app classes:** 36 PHP classes (down from 94; zero admin/CMS runtime code)
+- **Public API endpoints:** 3 (`GET /api/v1/services.php`, `GET /api/v1/csrf-token.php`, `POST /api/v1/enquiries/create.php`)
+- **Migrations:** 14 frozen SQL migrations (`001`–`014`); no tables dropped
 
 Current operational caveats:
-
-- Production currently serves a Hostinger parking page.
-- Enquiries are intentionally disabled end-to-end.
-- SMTP is disabled in the example/local configuration.
-- The CMS does not regenerate public static HTML.
-- Rollback ZIP archives are private ignored backups; tests verify protection rules without requiring those binaries.
-- Backend runtime behavior (MySQL, auth, CMS, SMTP) is source/test verified but not exercised in this audit.
+- Public enquiry submissions remain intentionally disabled (`ENQUIRY_SUBMISSIONS_ENABLED=false`, `data-api-connected="false"`, `ENQUIRY_API_FEATURE_ENABLED = false`) pending production SMTP, `PRIVACY_POLICY_VERSION`, and Privacy Policy Section 06 approval.
+- Production server must set `expose_php = Off` in `php.ini`.
 
 ---
 
 ## 2. Skills Index
 
 | # | Skill | Use when |
-|---|---|---|
+| --- | --- | --- |
 | 01 | [Project Governance](01-project-governance.md) | Planning changes, approvals, audits, phase gates |
-| 02 | [UI/UX Design](02-ui-ux-design.md) | Designing pages, components, forms, accessibility |
+| 02 | [UI/UX Design](02-ui-ux-design.md) | Designing public pages, components, forms, accessibility |
 | 03 | [Animation & Interaction](03-animation-interaction.md) | Carousels, drawers, transitions, reduced motion |
-| 04 | [Component Architecture](04-component-architecture.md) | Shared headers, footers, banners, build behavior |
+| 04 | [Component Architecture](04-component-architecture.md) | Shared headers, footers, floating actions, build behavior |
 | 05 | [Frontend Development](05-frontend-development.md) | HTML, CSS, vanilla JS, Fetch API work |
-| 06 | [Backend Development](06-backend-development.md) | PHP controllers, services, repositories, config |
-| 07 | [Database & API Engineering](07-database-api-engineering.md) | Schema, migrations, queries, API contracts |
-| 08 | [Security & Authentication](08-security-authentication.md) | Auth, sessions, CSRF, RBAC, uploads, headers |
-| 09 | [SEO & Content](09-seo-content-development.md) | Metadata, schema, sitemap, page copy |
-| 10 | [Image Asset Optimization](10-image-asset-optimization.md) | Image sourcing, sizing, formats, alt text |
+| 06 | [Backend Development](06-backend-development.md) | PHP enquiry/catalogue/CSRF controllers, services, config |
+| 07 | [Database & API Engineering](07-database-api-engineering.md) | Schema, migrations, queries, public API contracts |
+| 08 | [Security & Authentication](08-security-authentication.md) | Sessions (CSRF), rate limits, honeypot, headers, CSP |
+| 09 | [SEO & Content](09-seo-content-development.md) | Metadata, JSON-LD + CSP hashes, sitemap, page copy |
+| 10 | [Image Asset Optimization](10-image-asset-optimization.md) | Static WebP/JPG optimization, sizing, alt text |
 | 11 | [Testing, Deployment & Maintenance](11-testing-deployment-maintenance.md) | Test runs, releases, monitoring, upkeep |
 
 ---
 
-## 3. How to Use These Skills
-
-1. Read the governance skill before making changes.
-2. Load the skill that matches the work.
-3. Verify every factual claim against source.
-4. Prefer the smallest change that satisfies the requirement.
-5. Update documentation and tests with the change.
-6. Do not link to files that do not exist.
-
----
-
-## 4. Documentation Rules
-
-- The `docs/` directory does not exist. Do not reference `docs/...`.
-- Use the repository itself as the source of truth.
-- Keep commands copy-pasteable.
-- State whether a claim is verified, planned, or blocked.
-- Update this index when a skill is added or renamed.
-
----
-
-## 5. Related Documentation
+## 3. Related Documentation
 
 - Root project overview: `../README.md`
-- Backend architecture: `../backend/README.md`
+- Backend architecture & DB cleanup recommendation: `../backend/README.md`
 - Backend integration tests: `../backend/tests/integration/README.md`
 - Integration-test pointer: `../tests/integration/README.md`

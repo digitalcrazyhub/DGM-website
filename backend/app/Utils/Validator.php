@@ -18,7 +18,7 @@ final class Validator
     public const MAX_PHONE_DIGITS = 12;
     public const MAX_LOCATION_LENGTH = 120;
     public const MIN_LOCATION_LENGTH = 2;
-    public const MIN_MESSAGE_LENGTH = 10;
+    public const MIN_MESSAGE_LENGTH = 0;
     public const MAX_MESSAGE_LENGTH = 2000;
     public const MAX_ENQUIRY_SOURCE_LENGTH = 60;
 
@@ -153,11 +153,9 @@ final class Validator
             }
         }
 
-        // 8. message
+        // 8. message (optional per contact.html; sanitized and capped at 2,000 characters)
         $msgLen = self::length($message);
-        if ($msgLen < self::MIN_MESSAGE_LENGTH) {
-            $errors['message'] = 'Please describe your maintenance requirement in at least 10 characters.';
-        } elseif ($msgLen > self::MAX_MESSAGE_LENGTH) {
+        if ($msgLen > self::MAX_MESSAGE_LENGTH) {
             $errors['message'] = 'Message must be 2,000 characters or fewer.';
         }
 

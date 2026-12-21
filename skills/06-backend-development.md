@@ -1,6 +1,6 @@
 # Skill 06 — Backend Development (Core PHP 8.4)
 
-> **Current layout:** PHP application code lives in `backend/app/{Config,Controllers,Middleware,Models,Repositories,Routes,Services,Utils}/`; bootstrap code is in `backend/bootstrap/`; HTTP entrypoints are in `backend/public/api/`; `backend/bin/` contains private CLI tools. The project-root `api/index.php` is the forwarding shim included in `dist/`. Keep `backend/` outside the Apache document root.
+> **Current layout (21 December 2026 — public-website-only backend):** 36 PHP classes live in `backend/app/{Config,Controllers,Middleware,Models,Repositories,Routes,Services,Utils}/`; bootstrap code is in `backend/bootstrap/`; HTTP entrypoints are in `backend/public/api/` (`csrf-token.php`, `services.php`, `enquiries/create.php`). `backend/bin/` and all admin/CMS/upload classes were removed per client decision. The project-root `api/index.php` is the forwarding shim included in `dist/`. Keep `backend/` outside the Apache document root. References below to admin/CMS/RBAC/uploads are historical only.
 
 > **Applies to:** Existing PHP API, authentication, database, mail, CMS preview, CLI, and Apache boundary code. Follow this skill with [the backend architecture](../backend/README.md), [database and API rules](07-database-api-engineering.md), [security rules](08-security-authentication.md), and [the root project overview](../README.md).
 

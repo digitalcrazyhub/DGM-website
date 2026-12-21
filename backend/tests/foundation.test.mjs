@@ -21,12 +21,9 @@ const REQUIRED_DIRECTORIES = [
   'bootstrap',
   'database',
   'database/migrations',
-  'database/seeds',
   'storage',
   'storage/cache',
-  'storage/cms-preview',
   'storage/logs',
-  'storage/uploads',
   'public',
   'public/api',
   'tests',
@@ -41,8 +38,6 @@ const REQUIRED_FILES = [
   'app/Config/DomainCatalog.php',
   'bootstrap/autoload.php',
   'bootstrap/app.php',
-  'database/seeds/seed_admin.php',
-  'database/seeds/seed_cms.php',
   'composer.json',
   '.env.example',
   '.gitignore',
@@ -167,8 +162,6 @@ test('.gitignore excludes .env and logs while keeping .env.example trackable and
     'APP_KEY=',
     'RATE_LIMIT_ENQUIRY_MAX=',
     'RATE_LIMIT_ENQUIRY_WINDOW=',
-    'RATE_LIMIT_LOGIN_MAX=',
-    'RATE_LIMIT_LOGIN_WINDOW=',
     'ENQUIRY_DUPLICATE_WINDOW=',
     'ENQUIRY_SUBMISSIONS_ENABLED=',
     'PRIVACY_POLICY_VERSION=',
@@ -205,7 +198,7 @@ test('AppConfig enforces production debug default = false and EnvLoader handles 
   assert.match(envLoaderSrc, /parseQuotedValue\(/);
 });
 
-test('Prompt 32 strict scope: 14 migrations present, admin management & dashboard APIs present, and Contact form stays disconnected', () => {
+test('public-only backend scope: 14 migrations retained, admin/CMS removed, and Contact form stays disconnected', () => {
   const migrationFiles = fs
     .readdirSync(path.join(BACKEND_DIR, 'database/migrations'))
     .filter((n) => n !== '.gitkeep');
@@ -216,9 +209,12 @@ test('Prompt 32 strict scope: 14 migrations present, admin management & dashboar
   );
 
   assert.equal(fs.existsSync(path.join(BACKEND_DIR, 'app/Services/SmtpMailerService.php')), true);
-  assert.equal(fs.existsSync(path.join(BACKEND_DIR, 'app/Controllers/AuthController.php')), true);
-  assert.equal(fs.existsSync(path.join(BACKEND_DIR, 'app/Controllers/AdminEnquiryController.php')), true);
-  assert.equal(fs.existsSync(path.join(BACKEND_DIR, 'app/Controllers/DashboardController.php')), true);
+  assert.equal(fs.existsSync(path.join(BACKEND_DIR, 'app/Controllers/EnquiryController.php')), true);
+  assert.equal(fs.existsSync(path.join(BACKEND_DIR, 'app/Controllers/ServiceCatalogueController.php')), true);
+  assert.equal(fs.existsSync(path.join(BACKEND_DIR, 'app/Controllers/CsrfController.php')), true);
+  assert.equal(fs.existsSync(path.join(BACKEND_DIR, 'app/Controllers/AuthController.php')), false);
+  assert.equal(fs.existsSync(path.join(BACKEND_DIR, 'app/Controllers/AdminEnquiryController.php')), false);
+  assert.equal(fs.existsSync(path.join(BACKEND_DIR, 'app/Controllers/DashboardController.php')), false);
   assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'api/index.php')), true, 'Public API shim must route to the private backend while contact submissions stay gated');
 
   const contactHtml = fs.readFileSync(path.join(PROJECT_ROOT, 'dist/contact.html'), 'utf8');

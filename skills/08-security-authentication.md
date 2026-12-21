@@ -1,6 +1,8 @@
 # Skill 08 — Security, Authentication & Hardening
 
-**Applies to:** Public forms, `/api/v1/*`, admin authentication, sessions, CSRF, RBAC, uploads, headers, secrets, and deployment.
+**Applies to:** Public forms, the 3 public `/api/v1/*` routes, CSRF sessions, rate limits, honeypot, security headers, CSP, `.git`/dotfile blocking, secrets, and deployment.
+
+> **Architecture Update (21 December 2026):** Admin authentication, RBAC, and CMS media uploads were removed per client decision. Active security controls focus on public CSRF sessions, HMAC rate limiting, honeypot, Origin checks, CSP SHA-256 hashes, `.htaccess` hardening, and `expose_php = Off` in production. References below to admin auth/RBAC/uploads are historical only.
 
 ---
 

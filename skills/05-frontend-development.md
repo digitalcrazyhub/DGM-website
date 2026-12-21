@@ -1,6 +1,8 @@
 # Skill 05 — Frontend Development
 
-**Applies to:** Root HTML, `assets/css/`, `assets/js/`, `components/`, and the admin/account/auth shells.
+**Applies to:** Root HTML (17 public pages), `assets/css/`, `assets/js/`, and `components/`.
+
+> **Architecture Update (21 December 2026):** `admin/`, `account/`, `auth/`, `assets/js/admin/`, and `assets/css/admin.css` were removed per client decision. References below to admin/account/auth shells are historical only.
 
 ---
 

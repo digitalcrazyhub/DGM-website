@@ -91,7 +91,7 @@ test('contact.js pure validation, allowlists, phone/email rules, and query prese
     SERVICE_REQUIRED_OPTIONS.filter((o) => o.isService).map((o) => o.label),
     APPROVED_NINE_SERVICES.map((s) => s.name)
   );
-  assert.equal(SERVICE_REQUIRED_OPTIONS[9].label, 'General Enquiry');
+  assert.equal(SERVICE_REQUIRED_OPTIONS[9].label, 'AMC');
   assert.equal(SERVICE_REQUIRED_OPTIONS[9].isService, false);
 
   // Email validation
@@ -116,12 +116,13 @@ test('contact.js pure validation, allowlists, phone/email rules, and query prese
   assert.equal(isValidEmail('name@bad..example.com'), false);
   assert.equal(isValidEmail('first_last+maintenance@example.co.in'), true);
 
-  // Empty input rejects every required field, including enquiry type and consent
+  // Empty input rejects the 7 required visible fields (enquiry_type and message are optional)
   const emptyCheck = validateEnquiryInput({});
   assert.equal(emptyCheck.valid, false);
-  assert.equal(Object.keys(emptyCheck.errors).length, 9);
+  assert.equal(Object.keys(emptyCheck.errors).length, 7);
   assert.ok(emptyCheck.errors.consent);
-  assert.ok(emptyCheck.errors.enquiry_type);
+  assert.equal(emptyCheck.errors.enquiry_type, undefined);
+  assert.equal(emptyCheck.errors.message, undefined);
 
   // Valid input passes cleanly
   const validInput = {
@@ -145,13 +146,15 @@ test('contact.js pure validation, allowlists, phone/email rules, and query prese
   assert.equal(noConsent.valid, false);
   assert.deepEqual(Object.keys(noConsent.errors), ['consent']);
 
-  // Disallowed service or property type rejected
+  // Disallowed service or invalid optional enquiry type rejected
   const badService = validateEnquiryInput({ ...validInput, service_required: 'interior-design' });
   assert.equal(badService.valid, false);
   assert.ok(badService.errors.service_required);
-  const missingEnquiryType = validateEnquiryInput({ ...validInput, enquiry_type: '' });
-  assert.equal(missingEnquiryType.valid, false);
-  assert.ok(missingEnquiryType.errors.enquiry_type);
+  const missingEnquiryType = validateEnquiryInput({ ...validInput, enquiry_type: '', message: '' });
+  assert.equal(missingEnquiryType.valid, true);
+  const badEnquiryType = validateEnquiryInput({ ...validInput, enquiry_type: 'invalid_type' });
+  assert.equal(badEnquiryType.valid, false);
+  assert.ok(badEnquiryType.errors.enquiry_type);
   const invalidIndianMobile = validateEnquiryInput({ ...validInput, phone: '+1 (415) 555-0199' });
   assert.equal(invalidIndianMobile.valid, false);
   assert.ok(invalidIndianMobile.errors.phone);
@@ -471,7 +474,6 @@ test('homepage enquiry CTA is removed and Contact retains the canonical enquiry 
     'full_name',
     'email',
     'phone',
-    'enquiry_type',
     'service_required',
     'property_type',
     'location',
@@ -608,13 +610,12 @@ test('compiled public/contact.html retains contact details, exact 9 services, ac
   assert.match(html, /data-api-endpoint="api\/v1\/enquiries\/create\.php"/);
   assert.match(html, /data-api-connected="false"/);
 
-  // Required fields + unchecked consent checkbox
+  // Visible fields + unchecked consent checkbox (Enquiry Type removed; Message optional)
   const requiredFieldIds = [
     'contact-full-name',
     'contact-email',
     'contact-phone',
     'contact-property-type',
-    'contact-enquiry-type',
     'contact-service-required',
     'contact-location',
     'contact-message',
@@ -624,18 +625,19 @@ test('compiled public/contact.html retains contact details, exact 9 services, ac
     assert.match(html, new RegExp(`id="${fieldId}"`), `Missing form control #${fieldId}`);
     assert.match(html, new RegExp(`for="${fieldId}"`), `Missing accessible <label for="${fieldId}">`);
   }
+  assert.doesNotMatch(html, /id="contact-enquiry-type"|class="p-contact-channels-note"|class="p-form-notice"|class="p-contact-item__note"/);
+  const messageTag = html.match(/<textarea[^>]*id="contact-message"[^>]*>/i);
+  assert.ok(messageTag, 'Missing message textarea');
+  assert.doesNotMatch(messageTag[0], /\brequired\b/i, 'Message textarea must be optional');
 
   // Consent checkbox MUST NOT be pre-checked
   const consentTag = html.match(/<input[^>]*id="contact-consent"[^>]*>/i);
   assert.ok(consentTag, 'Missing consent checkbox input');
   assert.doesNotMatch(consentTag[0], /\bchecked\b/i, 'Consent checkbox must NOT be pre-checked');
 
-  // Exact 6 Property Type options, 5 Enquiry Type options, 9 Services + General Enquiry
+  // Exact 6 Property Type options and 9 Services + General Enquiry
   for (const opt of REQUIRED_PROPERTY_TYPES) {
     assert.match(html, new RegExp(`<option value="[^"]+">${opt}</option>`), `Missing property option: ${opt}`);
-  }
-  for (const opt of REQUIRED_ENQUIRY_TYPES) {
-    assert.match(html, new RegExp(`<option value="[^"]+">${opt}</option>`), `Missing enquiry option: ${opt}`);
   }
   for (const svc of APPROVED_NINE_SERVICES) {
     assert.match(

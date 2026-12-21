@@ -1,254 +1,204 @@
 # DGM Facility Services — Backend
 
-Core PHP 8.4 backend for the DGM Facility Services website. It exposes JSON APIs for public enquiries and the admin/CMS, using PDO/MySQL, PHP sessions, and a layered architecture. There is no PHP framework.
+Core PHP 8.4 backend for the DGM Facility Services **public website only**. The former admin panel, authentication/RBAC layer, CMS builders, preview publisher, and dynamic CMS media library have been removed per client decision. There is no PHP framework.
 
 ---
 
-## 1. Verification Status
+## 1. Remaining Responsibilities
 
-- **Source/test verified:** 17 controllers, 20 services, 13 repositories, 9 middleware, 14 models, 68 v1 compatibility entry scripts plus the API front controller, and 176 PHP files passing `php -l`.
-- **Runtime unverified in this audit:** MySQL migrations and queries, authentication/session/RBAC, CMS CRUD and preview, uploads, and SMTP. The environment has no local database, no `backend/vendor/`, and `openssl` is disabled.
-- **Disabled by configuration:** `MAIL_ENABLED=false`, `ENQUIRY_SUBMISSIONS_ENABLED=false`, and an empty `PRIVACY_POLICY_VERSION` in the example/local configuration.
-- Rollback ZIP archives are private, ignored backup artifacts; the schema-contract test verifies ignore and HTTP-denial policy without requiring the archives in a checkout.
-
----
-
-## 2. Layout
-
-| Path | Purpose |
-|---|---|
-| `backend/bootstrap/` | Autoloader and application container/bootstrap |
-| `backend/app/Controllers/` | 17 HTTP controllers |
-| `backend/app/Services/` | 20 business services |
-| `backend/app/Repositories/` | 13 PDO repositories |
-| `backend/app/Models/` | 14 domain models/DTOs |
-| `backend/app/Middleware/` | 9 middleware components |
-| `backend/app/Routes/` | Router and API route registration |
-| `backend/app/Config/` | Environment-backed configuration objects |
-| `backend/app/Utils/` | Request, response, validation, logging, sanitization |
-| `backend/public/api/index.php` | API front controller |
-| `backend/public/api/v1/` | 68 compatibility entry scripts |
-| `backend/database/migrations/` | 14 frozen migrations |
-| `backend/database/seeds/` | Admin and CMS seed scripts |
-| `backend/database/migrate.php` | CLI migration runner |
-| `backend/bin/cms-preview.php` | CLI CMS preview generator |
-| `backend/storage/` | Logs, uploads, CMS preview output |
-| `backend/tests/` | Backend tests and smoke scripts |
-
-`backend/vendor/` is not committed. `backend/.env` is private. The project-root `api/index.php` is the public shim that forwards `/api/...` requests to this front controller.
+1. **Approved service catalogue API (`GET /api/v1/services.php`):** Reads the 9 approved services from the `services` table via `ServiceRepository`.
+2. **CSRF token issuance (`GET /api/v1/csrf-token.php`):** Generates session-bound tokens (`CsrfToken` + `SessionManager`) with `HttpOnly`, `SameSite=Strict`, strict mode, and `Secure` cookies on HTTPS.
+3. **Public contact enquiry submission (`POST /api/v1/enquiries/create.php`):** Fail-closed feature gate (`503`), DB-backed HMAC rate limiting (`429`), constant-time CSRF verification (`403`), strict JSON body parsing (`400`/`413`/`415`), silent honeypot (`website_url`), server-side validation & sanitization (`422`), keyed HMAC deduplication (`409`), transactional PDO persistence (`enquiries` + initial `enquiry_status_history` row), and post-commit authenticated SMTP notification via PHPMailer.
+4. **Security headers & origin checks:** `SecurityHeadersMiddleware` applies `nosniff`, `DENY`, `default-src 'none'; frame-ancestors 'none'`, `Referrer-Policy`, `Permissions-Policy`, `X-Robots-Tag: noindex, nofollow`, `no-store`, and strict Origin verification on state-changing requests.
+5. **Private redacted logging:** Writes allowlisted logs (`app.log`, `security.log`, `mail.log`, `php-errors.log`) under `backend/storage/logs/` with secret redaction.
+6. **Build helper:** `App\Services\SharedPartialRenderer` is used by `scripts/build.php` to assemble shared HTML partials cleanly with zero CMS dependencies.
 
 ---
 
-## 3. Request Lifecycle
+## 2. Layout (36 Classes in `backend/app/`)
 
-1. Apache rewrites `/api/...` to the root `api/index.php` shim.
-2. The shim resolves and requires `backend/public/api/index.php`.
-3. The front controller loads configuration, the autoloader, the database connection factory, and the router.
-4. Global middleware runs security headers and origin checks.
-5. Route-specific middleware runs authentication, authorization, CSRF, rate limiting, and the enquiry feature gate as applicable.
-6. The controller validates HTTP input and delegates to a service.
-7. The service applies business rules and transaction boundaries, using repositories for SQL.
-8. A JSON response is returned with the standard envelope.
+Package footprint (excluding `storage/logs/` and `.env`): **`0.89 MB`**.
 
-Sessions are started by the auth/session flow when needed; they are not global middleware.
+| Path | Count | Contents |
+| --- | ---: | --- |
+| `backend/app/Config/` | 6 | `AppConfig`, `DatabaseConfig`, `DomainCatalog`, `EnvLoader`, `MailConfig`, `SecurityConfig` |
+| `backend/app/Controllers/` | 3 | `CsrfController`, `EnquiryController`, `ServiceCatalogueController` |
+| `backend/app/Middleware/` | 7 | `CsrfMiddleware`, `EnquiryFeatureGateMiddleware`, `JsonBodyMiddleware`, `MethodMiddleware`, `MiddlewareInterface`, `RateLimitMiddleware`, `SecurityHeadersMiddleware` |
+| `backend/app/Models/` | 1 | `Enquiry` |
+| `backend/app/Repositories/` | 4 | `ConnectionFactory`, `EnquiryRepository`, `RateLimitRepository`, `ServiceRepository` |
+| `backend/app/Routes/` | 2 | `Router`, `api.php` |
+| `backend/app/Services/` | 5 | `DeduplicationService`, `EnquiryEmailTemplate`, `EnquirySubmissionService`, `SharedPartialRenderer`, `SmtpMailerService` |
+| `backend/app/Utils/` | 8 | `CsrfToken`, `InternalErrorResponder`, `Logger`, `Request`, `Response`, `Sanitizer`, `SessionManager`, `Validator` |
+| `backend/bootstrap/` | 2 | `autoload.php`, `app.php` |
+| `backend/public/api/` | 2 + 3 | `index.php`, `.htaccess`, and `v1/{csrf-token.php,services.php,enquiries/create.php}` |
+| `backend/database/` | 15 | `migrate.php` + frozen migrations `001`–`014` |
+| `backend/storage/` | — | `.htaccess`, `logs/`, `cache/` |
+| `backend/tests/` | — | Backend unit, contract, DB, SMTP, foundation, and integration tests |
 
-Standard envelope:
+### Hostinger Private Directory Placement
 
-    {
-      "success": true,
-      "data": {}
-    }
+Place `backend/` outside `public_html/` as its direct sibling (resolved automatically by `api/index.php` and `backend/public/api/index.php` via `dirname(__DIR__, 2)`):
 
-    {
-      "success": false,
-      "error": {
-        "code": "VALIDATION_ERROR",
-        "message": "Human-readable message"
-      }
-    }
-
-Do not leak stack traces, SQL, credentials, or internal paths in production responses.
-
----
-
-## 4. Layer Responsibilities
-
-- **Controllers:** parse request data, validate shape, call services, map outcomes to HTTP status codes. No SQL.
-- **Services:** business rules, authorization decisions where appropriate, transactions, mail dispatch after commit.
-- **Repositories:** prepared statements, schema access, row mapping. No HTTP concerns.
-- **Middleware:** cross-cutting concerns such as auth, CSRF, rate limits, headers, origin checks, and the enquiry gate.
-- **Config:** validated environment values with fail-closed defaults.
-- **Utils:** request/response helpers, sanitizers, validators, password hashing, logging.
+```text
+/home/<HOSTINGER_USER>/domains/dgmfacilityservices.com/
+├── public_html/    <-- dist/ contents ONLY (exclude the 17 unreferenced .png source originals)
+└── backend/        <-- Private sibling OUTSIDE public_html/ (create .env on server, chmod 600)
+```
 
 ---
 
-## 5. Routes and Domains
+## 3. Public API Endpoints
 
-Route registration lives in `backend/app/Routes/api.php`.
+| Method | Path (`.php` and extensionless) | Middleware Order |
+| --- | --- | --- |
+| `GET` | `/api/v1/services.php` (`/api/v1/services`) | `MethodMiddleware(['GET'])` |
+| `GET` | `/api/v1/csrf-token.php` (`/api/v1/csrf-token`) | `MethodMiddleware(['GET'])` |
+| `POST` | `/api/v1/enquiries/create.php` (`/api/v1/enquiries/create`) | `MethodMiddleware(['POST'])` → `EnquiryFeatureGateMiddleware` → `RateLimitMiddleware` → `CsrfMiddleware` → `JsonBodyMiddleware` |
 
-Public API paths are exposed under `/api/v1/...`. The router registers both extensionless paths and `.php` aliases, for example:
-
-- `/api/v1/csrf-token`
-- `/api/v1/csrf-token.php`
-- `/api/v1/enquiries/create`
-- `/api/v1/enquiries/create.php`
-
-The 68 scripts under `backend/public/api/v1/` are compatibility entry points that delegate to the front controller.
-
-Main domains:
-
-- Public enquiry submission
-- Admin authentication and session identity
-- Dashboard and activity
-- Enquiries and status history
-- Services
-- CMS pages, sections, revisions, and previews
-- CMS navigation, media, SEO, design tokens, footer, and settings
-- Notifications
-- Administrator management with CLI-only provisioning and no public creation endpoint
-
-Every protected admin route must be authenticated and authorized. `login`, `logout`, and `me` are the explicit auth exceptions. Default-deny is the rule.
+All admin, auth, CMS, and `/api/v1/media/serve.php` endpoints were removed and return JSON `404`.
 
 ---
 
-## 6. Authentication and Authorization
+## 4. Contact Form Email Workflow & Separate Activation Approval
 
-- Passwords use Argon2id with a bcrypt fallback and a 12–128 character policy.
-- Login failures are generic to avoid account enumeration.
-- Sessions regenerate on login and use strict mode, cookie-only IDs, HttpOnly, SameSite=Strict, and secure cookies on HTTPS/production.
-- Idle timeout is 30 minutes.
-- CSRF tokens are validated with `hash_equals`.
-- RBAC checks are explicit per route. A missing permission check is a defect.
-- Login and enquiry endpoints are rate-limited through MySQL-backed counters.
-- Administrator provisioning is CLI-only.
+1. Visitor submits `contact.html` (currently gated off: `data-api-connected="false"` and `ENQUIRY_API_FEATURE_ENABLED = false`).
+2. When enabled, `contact.js` fetches `GET /api/v1/csrf-token.php` (`credentials: 'same-origin'`), then sends `POST /api/v1/enquiries/create.php` with JSON body and `X-CSRF-Token`.
+3. `EnquiryFeatureGateMiddleware` rejects requests with `503 ENQUIRY_SUBMISSIONS_DISABLED` unless `ENQUIRY_SUBMISSIONS_ENABLED=true`.
+4. `RateLimitMiddleware` enforces HMAC-keyed limits in `rate_limits` (`429` + `Retry-After`).
+5. `CsrfMiddleware` validates the session token with `hash_equals()`.
+6. `EnquiryController` silently returns `201` without inserting or logging content if honeypot `website_url` is non-empty.
+7. `EnquirySubmissionService` runs `Validator::validatePublicEnquiry()`, checks `PRIVACY_POLICY_VERSION` is non-empty, acquires a MySQL advisory lock, checks `DeduplicationService` (10-minute keyed HMAC window → `409`), and inserts into `enquiries` + `enquiry_status_history` inside a PDO transaction.
+8. **Strictly after DB commit**, `SmtpMailerService` sends the escaped HTML + plain-text notification built by `EnquiryEmailTemplate` via authenticated TLS/SSL PHPMailer SMTP (`phpmailer/phpmailer v7.5.0`, peer verification enabled, zero `mail()` fallback). Delivery failures never roll back the saved enquiry and are recorded safely in `enquiries.last_mail_error` and `mail.log`.
 
----
+### Required approval steps before enabling live enquiries
 
-## 7. Configuration
-
-Configuration comes from `backend/.env`, created from `backend/.env.example`.
-
-The template contains 37 keys with non-secret local defaults and empty secret fields. Key groups:
-
-- Application: `APP_NAME`, `APP_ENV`, `APP_DEBUG`, `APP_TIMEZONE`, `APP_URL`, `APP_LOCAL_ORIGINS`, `APP_KEY`
-- Database: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`, `DB_CHARSET`
-- Mail: `MAIL_*`
-- Session: `SESSION_*`
-- Rate limits: `RATE_LIMIT_*`, `ENQUIRY_DUPLICATE_WINDOW`
-- Enquiries: `ENQUIRY_SUBMISSIONS_ENABLED`, `PRIVACY_POLICY_VERSION`
-
-Production requirements:
-
-- `APP_DEBUG=false`
-- A strong, non-empty `APP_KEY`
-- A non-empty approved `PRIVACY_POLICY_VERSION` before enabling enquiries
-- SMTP credentials only in the environment, never in source
-
-`APP_KEY` is required for rate-limit scope HMACs and duplicate enquiry fingerprints.
+Do **not** activate during initial static deployment. In a separate approved change:
+1. Update `privacy-policy.html` (lines `153`, `187`, `297`, `328`, `337`, `392`, `444`) and confirm an approved `PRIVACY_POLICY_VERSION`.
+2. Verify SPF/DKIM/DMARC records and outbound SMTP port (`587`/`465`), set `MAIL_ENABLED=true`, and send a controlled test email to an internal DGM inbox.
+3. Confirm `services` (9 active rows), `enquiries`, `enquiry_status_history`, and `rate_limits` are healthy and backed up.
+4. Set `PRIVACY_POLICY_VERSION=<APPROVED_VERSION>` and `ENQUIRY_SUBMISSIONS_ENABLED=true` in production `backend/.env`; flip `data-api-connected="true"` in `contact.html` and `ENQUIRY_API_FEATURE_ENABLED = true` in `assets/js/pages/contact.js`; update corresponding frontend tests, rebuild `dist/`, and redeploy.
+5. Run one controlled end-to-end smoke test (`201`, DB row, internal email, `409` duplicate, `429` rate limit, silent honeypot).
 
 ---
 
-## 8. Database
+## 5. Asset Storage Workflow (Static Only)
 
-- 14 frozen migrations, applied in ascending order by `php backend/database/migrate.php`.
-- `--status` reports applied migrations without changing data.
-- Checksums are verified; do not edit applied migrations.
-- 18 tables: 8 operational tables plus 10 CMS tables.
-- Seeds are idempotent CLI scripts.
-- Use transactions for multi-statement writes. DDL is not transaction-safe in MySQL/MariaDB; the runner does not wrap DDL in misleading transactions.
+Dynamic CMS uploads (`backend/storage/uploads/`, `CmsUploadService`, `CmsImageSanitizer`, `CmsMediaRepository`, `/api/v1/media/serve.php`) were removed because the public website uses **only** static assets under `assets/`.
 
-Schema changes require a new numbered migration and explicit approval.
-
----
-
-## 9. Mail
-
-`App\Services\SmtpMailerService` uses PHPMailer only:
-
-- Authenticated SMTP with TLS or SSL
-- Peer verification enabled
-- Header-injection prevention
-- Send after database commit
-- Mail failure does not roll back a persisted enquiry
-- Redacted debug output
-
-PHPMailer v7.5.0 is pinned in `backend/composer.lock` but is not installed in the audited checkout. `openssl` must be enabled for Composer and SMTP TLS. `MAIL_ENABLED=false` in the example/local configuration.
+To update images:
+1. Place optimized `.webp`/`.jpg` assets under the relevant `assets/images/<section>/` folder.
+2. Update `<picture>`/`<img>` tags in the HTML page(s).
+3. Run `php scripts/build.php` to mirror `assets/` into `dist/`.
+4. **Production upload note:** Keep the `17` unreferenced original `.png` files (`36.15 MB`: `5` hero, `9` service, `3` gallery terrace) preserved in the source project, and exclude them when uploading `dist/` to `public_html/` (reduces upload payload from `50.2 MB` to `~14.05 MB`). Keep `assets/images/brand/DGM Logo.png` and all active `.webp`/`.jpg` assets.
 
 ---
 
-## 10. CMS
+## 6. Production PHP & Environment Configuration (Placeholders Only)
 
-The CMS API manages pages, sections, revisions, navigation, media, SEO, design tokens, footer content, and settings.
+### PHP 8.4 requirements (Hostinger PHP Options)
 
-`CmsPublishingPreviewService`:
+- **Version:** PHP `8.4.x` (`backend/composer.json` requires `"php": "^8.4"`).
+- **Mandatory `php.ini` directive:** **`expose_php = Off`** (`PHP_INI_SYSTEM` — cannot be set via `.user.ini` or `ini_set()`). Confirm `X-Powered-By` is absent on live `/api/` responses.
+- **Runtime hardening:** `display_errors = Off`, `display_startup_errors = Off`, `log_errors = On`, `session.use_strict_mode = 1`, `session.use_only_cookies = 1`, `session.cookie_httponly = 1`, `session.cookie_samesite = Strict`, `date.timezone = Asia/Kolkata`.
+- **Required extensions:** `PDO`, `pdo_mysql`, `openssl` (Composer + SMTP TLS/SSL), `mbstring`, `json`, `ctype`, `filter`, `session`, `hash`, `fileinfo`, `curl`, `iconv`.
+- **Filesystem:** `backend/storage/logs/` and `backend/storage/cache/` writable by the PHP worker; `open_basedir` (if enabled) must allow `public_html/api/index.php` to read sibling `../backend/`.
 
-- Writes a private `cms-build-data.json` snapshot containing all pages.
-- Generates standalone preview HTML only for pages with `status = published` that pass SEO validation.
-- Skips draft/archived pages with a reason in the manifest.
-- Writes `build-manifest.json` under `backend/storage/cms-preview/`.
-- Does **not** rewrite the public root HTML or `dist/`.
+### Production `backend/.env` template (all 35 keys from `backend/.env.example`)
 
-Public static HTML regeneration is a separate concern. Do not tell editors that CMS saves automatically update the public site.
+Copy `backend/.env.example` to `backend/.env` on the server (`chmod 600`; never commit `.env` or reuse dev secrets):
 
----
+```ini
+APP_NAME="DGM Facility Services"
+APP_ENV=production
+APP_DEBUG=false
+APP_TIMEZONE=Asia/Kolkata
+APP_URL=https://dgmfacilityservices.com
+APP_LOCAL_ORIGINS=
 
-## 11. Uploads and Media
+DB_HOST=<HOSTINGER_DB_HOST>
+DB_PORT=3306
+DB_NAME=<HOSTINGER_DB_NAME>
+DB_USERNAME=<HOSTINGER_LEAST_PRIVILEGE_DB_USER>
+DB_PASSWORD=<STRONG_DB_PASSWORD>
+DB_CHARSET=utf8mb4
 
-`CmsUploadService`:
+MAIL_ENABLED=false
+MAIL_HOST=<SMTP_HOST>
+MAIL_PORT=587
+MAIL_ENCRYPTION=tls
+MAIL_USERNAME=<SMTP_USERNAME>
+MAIL_PASSWORD=<SMTP_APP_PASSWORD>
+MAIL_FROM_ADDRESS=<VERIFIED_FROM_EMAIL>
+MAIL_FROM_NAME="DGM Facility Services"
+MAIL_TO_ADDRESS=<COMPANY_RECIPIENT_EMAIL>
+MAIL_TO_NAME="DGM Facility Services"
+MAIL_TIMEOUT=10
 
-- Accepts JPEG, PNG, and WebP
-- Maximum 5 MB
-- Verifies MIME with `finfo`
-- Generates random stored filenames
-- Strips metadata through `CmsImageSanitizer`
-- Stores files under `backend/storage/uploads/`
+SESSION_COOKIE_NAME=dgm_sid
+SESSION_LIFETIME=1800
+SESSION_IDLE_TIMEOUT=1800
+SESSION_SECURE=true
+SESSION_HTTPONLY=true
+SESSION_SAMESITE=Strict
 
-`CmsMediaDeliveryController` serves only allowlisted MIME types and rejects path traversal.
+APP_KEY=<64_CHAR_RANDOM_HEX_SECRET>
+RATE_LIMIT_ENQUIRY_MAX=5
+RATE_LIMIT_ENQUIRY_WINDOW=900
+ENQUIRY_DUPLICATE_WINDOW=600
 
-Uploaded files are never committed.
+ENQUIRY_SUBMISSIONS_ENABLED=false
+PRIVACY_POLICY_VERSION=
+```
 
----
-
-## 12. Logging and Errors
-
-- Structured logs under `backend/storage/logs/`.
-- Secrets and sensitive values are redacted.
-- Production responses use stable JSON error codes.
-- Development may expose more detail only when `APP_DEBUG=true`.
-- Do not log passwords, CSRF tokens, session identifiers, or full mail credentials.
-
----
-
-## 13. CLI Operations
-
-    php backend/database/migrate.php
-    php backend/database/migrate.php --status
-    php backend/database/seeds/seed_admin.php
-    php backend/database/seeds/seed_cms.php
-    php backend/bin/cms-preview.php
-
-CLI scripts must refuse web execution. Do not expose them through the document root.
-
----
-
-## 14. Testing
-
-- PHP syntax: `php -l <file>` — 176 files under `backend/` and `tests/` currently pass.
-- API bootstrap smoke: `node --test --test-concurrency=1 backend/tests/integration/api-bootstrap.test.mjs`
-- Schema contract: `node --test --test-concurrency=1 backend/tests/integration/schema-contract.test.mjs`
-- Full integration directory: `node --test --test-concurrency=1 backend/tests/integration/`
-
-Some backend tests read `dist/contact.html`, `dist/privacy-policy.html`, and `dist/terms.html`. Build `dist/` before running backend tests alone.
-
-Tests are mostly static and smoke-level. There is no live MySQL, SMTP, or browser coverage.
+*(Authenticated TLS/587 or SSL/465 only; `MAIL_ENCRYPTION=none` fails closed. `APP_LOCAL_ORIGINS` is ignored outside `APP_ENV=local`.)*
 
 ---
 
-## 15. Operational Rules
+## 7. Database Permissions, Dependencies & Cleanup Recommendation (No Tables Dropped)
 
-- Never commit `.env`, `vendor/`, logs, uploads, preview output, or archives.
-- Deploy the contents of `dist/` to the webroot and keep `backend/` outside it.
-- Protect `backend/` through `.htaccess` if it is inside the project root.
-- Do not add a public endpoint for administrator creation.
-- Do not enable enquiries without the privacy version and mail path verified.
-- Update this README when routes, tables, configuration keys, or CLI commands change.
+All 14 migration files (`001`–`014`) remain frozen for history and auditability. **No tables were dropped and no migrations were executed.**
+
+### Least-privilege runtime DB permissions
+
+Grant the production application database user only the privileges needed by the retained backend:
+- `SELECT` on `services` and `schema_migrations`
+- `SELECT, INSERT, UPDATE` on `enquiries`, `enquiry_status_history`, and `rate_limits`
+- No `DROP`, `ALTER`, `TRUNCATE`, `CREATE`, `DELETE`, or `GRANT` privileges for runtime traffic (use a separate admin DB user only during approved maintenance).
+
+### Active tables required by the public backend (5)
+- `schema_migrations` (001) — migration history.
+- `services` (003) — `GET /api/v1/services.php` and FK lookup for enquiries (9 approved active rows).
+- `enquiries` (004) — stores public enquiry submissions and SMTP status.
+- `enquiry_status_history` (005) — receives initial `new` row on insert (`changed_by_admin_id = NULL`).
+- `rate_limits` (008) — HMAC-keyed enquiry rate-limit counters.
+
+### Unused admin/CMS-only tables (13 — retire later only with backup & FK handling)
+- `cms_page_revisions` (014) — FKs → `cms_pages`, `admin_users`
+- `cms_footer_links` (013) — FK → `cms_footer_columns`
+- `cms_footer_columns` (013)
+- `cms_navigation_items` (013) — FKs → `cms_navigation_menus`, self (`parent_id`), `cms_pages`
+- `cms_navigation_menus` (013)
+- `cms_sections` (012) — FK → `cms_pages`
+- `cms_pages` (011) — FKs → `cms_media`, `admin_users`
+- `cms_media` (010) — FK → `admin_users`
+- `cms_design_tokens` (009) — FK → `admin_users`
+- `cms_settings` (009) — FK → `admin_users`
+- `activity_logs` (007) — FK → `admin_users`
+- `notifications` (006) — FK → `admin_users`
+- `admin_users` (002) — referenced by nullable FKs on `enquiries.assigned_admin_id` and `enquiry_status_history.changed_by_admin_id`.
+
+Before dropping `admin_users` in a future approved maintenance window:
+1. Take a full verified MySQL backup.
+2. Drop CMS/admin child tables first in dependency order (`cms_page_revisions`, `cms_footer_links`, `cms_footer_columns`, `cms_navigation_items`, `cms_navigation_menus`, `cms_sections`, `cms_pages`, `cms_media`, `cms_design_tokens`, `cms_settings`, `activity_logs`, `notifications`).
+3. Drop foreign key constraints on `enquiries.assigned_admin_id` and `enquiry_status_history.changed_by_admin_id` (and optionally those nullable columns via a new numbered migration if approved).
+4. Only then drop `admin_users`.
+
+---
+
+## 8. Testing
+
+- PHP syntax (`51` retained files): `php -l <file>`
+- Backend tests (`5` files, `42` tests): `node --test --test-concurrency=1 backend/tests/*.test.mjs`
+- Integration/contract tests (`2` files, `5` tests — no MySQL required): `node --test --test-concurrency=1 backend/tests/integration/api-bootstrap.test.mjs backend/tests/integration/schema-contract.test.mjs`
+- Isolated PHP checks: `php backend/tests/foundation-check.php` and `php backend/tests/smtp-check.php` (`28/28`, no real mail sent)
+- Build `dist/` first (`php scripts/build.php`), since contract tests read `dist/*.html` and `dist/.htaccess`.

@@ -48,7 +48,7 @@ export const SERVICE_REQUIRED_OPTIONS = [
   { value: 'carpentry-services', label: 'Carpentry Services', isService: true },
   { value: 'structural-repairs', label: 'Structural Repairs', isService: true },
   { value: 'waterproofing-services', label: 'Waterproofing Services', isService: true },
-  { value: 'general-enquiry', label: 'General Enquiry', isService: false },
+  { value: 'general-enquiry', label: 'AMC', isService: false },
 ];
 
 const PROPERTY_TYPE_SET = new Set(PROPERTY_TYPE_OPTIONS.map((o) => o.value));
@@ -148,8 +148,8 @@ export function validateEnquiryInput(input) {
     errors.property_type = 'Please select your property type.';
   }
 
-  if (!enquiryType || !ENQUIRY_TYPE_SET.has(enquiryType)) {
-    errors.enquiry_type = 'Please select the type of enquiry.';
+  if (enquiryType && !ENQUIRY_TYPE_SET.has(enquiryType)) {
+    errors.enquiry_type = 'Please select a valid type of enquiry.';
   }
 
   if (!serviceRequired || !SERVICE_REQUIRED_SET.has(serviceRequired)) {
@@ -162,9 +162,7 @@ export function validateEnquiryInput(input) {
     errors.location = 'Property location must be 120 characters or fewer.';
   }
 
-  if (message.length < 10) {
-    errors.message = 'Please describe your maintenance requirement in at least 10 characters.';
-  } else if (message.length > 2000) {
+  if (message.length > 2000) {
     errors.message = 'Message must be 2,000 characters or fewer.';
   }
 
@@ -186,13 +184,17 @@ export function validateEnquiryInput(input) {
  * @returns {Record<string, unknown>}
  */
 export function buildEnquiryPayload(input) {
+  const serviceSlug = String(input?.service_required ?? '').trim();
+  const explicitEnquiryType = String(input?.enquiry_type ?? '').trim();
+  const enquiryType = explicitEnquiryType || (serviceSlug === 'general-enquiry' ? 'general_enquiry' : 'individual_service');
+
   return {
     full_name: String(input?.full_name ?? '').trim(),
     email: String(input?.email ?? '').trim(),
     phone: String(input?.phone ?? '').trim(),
     property_type: String(input?.property_type ?? '').trim(),
-    enquiry_type: String(input?.enquiry_type ?? '').trim(),
-    service_slug: String(input?.service_required ?? '').trim(),
+    enquiry_type: enquiryType,
+    service_slug: serviceSlug,
     location: String(input?.location ?? '').trim(),
     message: String(input?.message ?? '').trim(),
     consent: Boolean(input?.consent),
@@ -503,11 +505,22 @@ export function initPublicEnquiryForm(form) {
   const submitBtn = form.querySelector('[data-form-submit]');
   const submitLabel = submitBtn?.querySelector('[data-submit-label]');
   const consentWrapper = form.querySelector('[data-consent-wrapper]');
+  const messageCountEl = form.querySelector('[data-message-count]');
 
   let isSubmitting = false;
 
   const getFieldEl = (fieldName) => form.querySelector(`[name="${fieldName}"]`);
   const getErrorEl = (fieldName) => form.querySelector(`[data-field-error="${fieldName}"]`);
+
+  const updateMessageCounter = () => {
+    if (!messageCountEl) return;
+    const messageEl = getFieldEl('message');
+    const maxLen = Number(messageEl?.getAttribute?.('maxlength')) || 2000;
+    const currentLen = String(messageEl?.value ?? '').length;
+    messageCountEl.textContent = `${currentLen} / ${maxLen}`;
+  };
+
+  updateMessageCounter();
 
   const readFormValues = () => ({
     full_name: getFieldEl('full_name')?.value ?? '',
@@ -576,6 +589,9 @@ export function initPublicEnquiryForm(form) {
 
     const eventName = el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input';
     el.addEventListener(eventName, () => {
+      if (fieldName === 'message') {
+        updateMessageCounter();
+      }
       if (statusContainer && !statusContainer.hidden) {
         renderFormStatus(statusContainer, 'clear');
       }
@@ -656,6 +672,7 @@ export function initPublicEnquiryForm(form) {
       );
       statusContainer?.focus?.();
       form.reset();
+      updateMessageCounter();
       return;
     }
 
@@ -733,8 +750,64 @@ export function initPublicEnquiryForm(form) {
   });
 }
 
+async function copyPlainText(text) {
+  if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fall through to legacy selection copy fallback.
+    }
+  }
+
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function' || !document.body) {
+    return false;
+  }
+
+  const helper = document.createElement('textarea');
+  helper.value = text;
+  helper.setAttribute('readonly', '');
+  helper.className = 'u-hp';
+  document.body.appendChild(helper);
+  helper.select();
+  let copied = false;
+  try {
+    copied = typeof document.execCommand === 'function' ? document.execCommand('copy') : false;
+  } catch {
+    copied = false;
+  }
+  helper.remove();
+  return copied;
+}
+
+function initCopyAddressButtons() {
+  if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+  const buttons = document.querySelectorAll('[data-copy-address]');
+  for (const btn of buttons) {
+    const labelEl = btn.querySelector('[data-copy-label]');
+    const defaultLabel = labelEl ? labelEl.textContent : 'Copy Address';
+    let resetTimer = null;
+
+    btn.addEventListener('click', async () => {
+      const value = btn.getAttribute('data-copy-address') || '';
+      if (!value) return;
+      const copied = await copyPlainText(value);
+      if (!copied) return;
+
+      btn.classList.add('is-copied');
+      if (labelEl) labelEl.textContent = 'Copied!';
+      if (resetTimer) clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        btn.classList.remove('is-copied');
+        if (labelEl) labelEl.textContent = defaultLabel;
+      }, 2400);
+    });
+  }
+}
+
 export function initContactPage() {
   initPublicEnquiryForm(document.getElementById('dgm-enquiry-form'));
+  initCopyAddressButtons();
 }
 
 if (typeof document !== 'undefined') {

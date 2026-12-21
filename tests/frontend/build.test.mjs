@@ -24,43 +24,14 @@ test('PHP CLI assembler creates a standalone deployable tree without exposing ba
   const outputRoot = path.join(PROJECT_ROOT, outputDir);
   t.after(() => fs.rmSync(outputRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
   const { builtFiles, copiedStyles } = buildProject({ projectRoot: PROJECT_ROOT, outputDir });
-  assert.equal(builtFiles.length, 37);
+  assert.equal(builtFiles.length, 17);
   for (const page of PAGE_NAMES) assert.ok(fs.existsSync(path.join(outputRoot, page)), `Missing compiled ${page}`);
-  for (const page of [
-    'admin/index.html',
-    'admin/dashboard.html',
-    'admin/pages/index.html',
-    'admin/pages/create.html',
-    'admin/pages/edit.html',
-    'admin/sections/index.html',
-    'admin/services/index.html',
-    'admin/media/index.html',
-    'admin/navigation/index.html',
-    'admin/footer/index.html',
-    'admin/design/index.html',
-    'admin/seo/index.html',
-    'admin/settings/index.html',
-    'admin/enquiries/index.html',
-    'admin/notifications/index.html',
-    'admin/activity/index.html',
-    'admin/users/index.html',
-    'auth/login.html',
-    'account/profile.html',
-    'account/settings.html',
-  ]) {
-    assert.ok(fs.existsSync(path.join(outputRoot, page)), `Missing compiled ${page}`);
+  for (const removed of ['admin', 'account', 'auth', 'assets/js/admin', 'assets/css/admin.css']) {
+    assert.equal(fs.existsSync(path.join(outputRoot, removed)), false, `Admin/CMS path must not be built into output: ${removed}`);
   }
-  assert.equal(copiedStyles.length, 21);
+  assert.equal(copiedStyles.length, 20);
   for (const component of ['header.html', 'footer.html', 'floating-actions.html']) {
     assert.ok(fs.existsSync(path.join(outputRoot, 'components', component)), `Missing runtime component ${component}`);
-  }
-  for (const mod of [
-    'login.js', 'api.js', 'shell.js', 'dashboard.js', 'account.js',
-    'enquiries.js', 'notifications.js', 'activity.js', 'users.js',
-    'pages.js', 'sections.js', 'services.js', 'media.js',
-    'navigation.js', 'footer.js', 'design.js', 'seo.js', 'settings.js',
-  ]) {
-    assert.ok(fs.existsSync(path.join(outputRoot, 'assets/js/admin', mod)), `Missing compiled admin JS module ${mod}`);
   }
   assert.ok(fs.existsSync(path.join(outputRoot, 'assets/images/brand/DGM Logo.png')));
   assert.ok(fs.existsSync(path.join(outputRoot, 'api/index.php')));
@@ -101,24 +72,18 @@ test('PHP CLI assembler resolves root-absolute component paths from nested pages
   const outputRoot = path.join(tempRoot, 'release');
   t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
   fs.mkdirSync(path.join(tempRoot, 'components'));
-  fs.mkdirSync(path.join(tempRoot, 'account'));
   fs.writeFileSync(path.join(tempRoot, 'components', 'shared.html'), '<p>Shared component</p>', 'utf8');
   fs.writeFileSync(path.join(tempRoot, 'components', 'header.html'), '<header></header>', 'utf8');
   fs.writeFileSync(path.join(tempRoot, 'components', 'footer.html'), '<footer></footer>', 'utf8');
   fs.writeFileSync(path.join(tempRoot, 'components', 'floating-actions.html'), '<div></div>', 'utf8');
-  fs.writeFileSync(path.join(tempRoot, 'index.html'), '<!doctype html><html><body></body></html>', 'utf8');
-  fs.writeFileSync(
-    path.join(tempRoot, 'account', 'settings.html'),
-    '<!doctype html><html><body><!-- @include /components/shared.html --></body></html>',
-    'utf8'
-  );
+  fs.writeFileSync(path.join(tempRoot, 'index.html'), '<!doctype html><html><body><!-- @include /components/shared.html --></body></html>', 'utf8');
   execFileSync('php', [BUILD_SCRIPT, `--root=${tempRoot}`, '--output=release'], {
     encoding: 'utf8',
     windowsHide: true,
   });
-  const nestedPage = fs.readFileSync(path.join(outputRoot, 'account', 'settings.html'), 'utf8');
-  assert.match(nestedPage, /<p>Shared component<\/p>/);
-  assert.doesNotMatch(nestedPage, /@include/);
+  const compiledIndex = fs.readFileSync(path.join(outputRoot, 'index.html'), 'utf8');
+  assert.match(compiledIndex, /<p>Shared component<\/p>/);
+  assert.doesNotMatch(compiledIndex, /@include/);
 });
 
 test('PHP CLI assembler rejects missing components and protected output locations', (t) => {
@@ -164,7 +129,7 @@ test('root pages, components, and fixtures have a single editable location', () 
   for (const component of ['header.html', 'footer.html', 'floating-actions.html', 'global-cta.html', 'inner-banner.html', 'breadcrumb.html', 'head-base.html']) {
     assert.ok(fs.existsSync(path.join(PROJECT_ROOT, 'components', component)));
   }
-  for (const component of ['header.html', 'footer.html']) {
+  for (const component of ['header.html', 'footer.html', 'floating-actions.html']) {
     const markup = fs.readFileSync(path.join(PROJECT_ROOT, 'components', component), 'utf8');
     assert.match(markup, /^<!doctype html>[\s\S]*<body>/i, `${component} must be a complete HTML document for Live Server`);
     assert.match(markup, /<\/body>\s*<\/html>\s*$/i, `${component} must close its HTML document`);

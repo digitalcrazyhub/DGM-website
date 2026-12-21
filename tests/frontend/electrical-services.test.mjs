@@ -15,10 +15,10 @@ const ABOUT_PATH = path.join(PUBLIC_DIR, 'about.html');
 const SERVICES_PATH = path.join(PUBLIC_DIR, 'services.html');
 
 const RELATED_SERVICES = [
-  { name: 'Plumbing Services', href: 'plumbing-services.html', img: 'assets/images/services/dgm-plumbing-service.png' },
-  { name: 'AC Services', href: 'ac-services.html', img: 'assets/images/services/dgm-ac-service.png' },
-  { name: 'Structural Repairs', href: 'structural-repairs.html', img: 'assets/images/services/dgm-structural-repair-service.png' },
-  { name: 'Waterproofing Services', href: 'waterproofing-services.html', img: 'assets/images/services/dgm-water-proofing-service.png' },
+  { name: 'Plumbing Services', href: 'plumbing-services.html', img: 'assets/images/services/dgm-plumbing-service.webp' },
+  { name: 'AC Services', href: 'ac-services.html', img: 'assets/images/services/dgm-ac-service.webp' },
+  { name: 'Structural Repairs', href: 'structural-repairs.html', img: 'assets/images/services/dgm-structural-repair-service.webp' },
+  { name: 'Waterproofing Services', href: 'waterproofing-services.html', img: 'assets/images/services/dgm-water-proofing-service.webp' },
 ];
 
 let electricalHtml = '';

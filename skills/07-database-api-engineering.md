@@ -1,6 +1,8 @@
 # Skill 07 — Database & API Engineering
 
-**Applies to:** `backend/database/`, repositories, services that own transactions, and all JSON API routes.
+**Applies to:** `backend/database/`, retained repositories (`ConnectionFactory`, `EnquiryRepository`, `RateLimitRepository`, `ServiceRepository`), and the 3 public JSON API routes (`services.php`, `csrf-token.php`, `enquiries/create.php`).
+
+> **Architecture Update (21 December 2026):** All `/api/v1/admin/*` and `/api/v1/media/serve.php` endpoints and `backend/database/seeds/` were removed. Migrations `001`–`014` remain frozen with no tables dropped; see `../backend/README.md` Section 7 for the database cleanup recommendation. References below to admin/CMS APIs or tables are historical only.
 
 ---
 

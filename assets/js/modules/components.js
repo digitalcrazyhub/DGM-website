@@ -119,25 +119,44 @@ function mountFooter(markup) {
   container.dataset.componentLoaded = 'true';
 }
 
+function stripUnsafeElements(root) {
+  for (const disallowed of root.querySelectorAll('script, noscript, iframe, object, embed')) {
+    disallowed.remove();
+  }
+  for (const element of root.querySelectorAll('*')) {
+    for (const attribute of Array.from(element.attributes)) {
+      if (attribute.name.toLowerCase().startsWith('on')) {
+        element.removeAttribute(attribute.name);
+      }
+    }
+  }
+}
+
 function mountFloatingActions(markup) {
   const container = requiredContainer('floating-actions-container', 'div');
-  if (container.dataset.componentLoaded === 'true') return;
+  if (container.dataset.componentLoaded === 'true') return true;
+  if (typeof markup !== 'string' || markup.trim() === '') return false;
 
   const fragment = parseComponent(markup, 'floating-actions.html');
   const component = fragment.querySelector('#floating-actions-container');
-  if (!component) {
-    throw new Error('Shared floating-actions component is missing its container.');
-  }
+  if (!component) return false;
 
-  resolveComponentLinks(fragment);
-  container.replaceChildren(...Array.from(component.childNodes, (node) => document.importNode(node, true)));
+  stripUnsafeElements(component);
+  const actionGroup = component.querySelector('.c-float-actions');
+  if (!actionGroup || actionGroup.children.length === 0) return false;
+
+  resolveComponentLinks(component);
+  const nodes = Array.from(component.childNodes, (node) => document.importNode(node, true));
+  if (nodes.length === 0) return false;
+
+  container.replaceChildren(...nodes);
   container.dataset.componentLoaded = 'true';
+  return true;
 }
 
 async function loadComponent(name, mount) {
   try {
-    mount(await fetchComponent(name));
-    return true;
+    return mount(await fetchComponent(name)) !== false;
   } catch (error) {
     console.error(`Shared component "${name}" failed to load or mount.`, error);
     return false;

@@ -12,6 +12,17 @@ final class SharedPartialRenderer
 {
     public const MAX_FOOTER_DYNAMIC_COLUMNS = 2;
 
+    private const DEFAULT_BANNER_IMAGE_PATH = '/assets/images/about/dgm-about-hero-property-1600w.webp';
+    private const DEFAULT_BANNER_ALT_TEXT = 'DGM Facility Services organized property maintenance in Chennai';
+    /** @var list<string> */
+    private const ALLOWED_OVERLAY_STRENGTHS = ['light', 'medium', 'strong'];
+    /** @var list<string> */
+    private const ALLOWED_HEIGHTS = ['compact', 'default', 'tall'];
+    /** @var list<string> */
+    private const ALLOWED_ALIGNMENTS = ['left', 'center'];
+    /** @var list<string> */
+    private const ALLOWED_FOCAL_POSITIONS = ['center', 'top', 'bottom', 'left', 'right'];
+
     /** @var list<string> */
     private const SERVICE_SLUGS = [
         'services',
@@ -82,7 +93,7 @@ final class SharedPartialRenderer
             foreach ($headerItems as $item) {
                 $rawLabel = (string) ($item['label'] ?? '');
                 $rawUrl = (string) ($item['url'] ?? '/');
-                $safeUrl = CmsInnerBannerService::isSafeUrl($rawUrl)
+                $safeUrl = self::isSafeUrl($rawUrl)
                     ? htmlspecialchars($rawUrl, ENT_QUOTES, 'UTF-8')
                     : '#';
                 $labelLower = strtolower(trim($rawLabel));
@@ -209,7 +220,7 @@ final class SharedPartialRenderer
                         continue;
                     }
                     $lLabel = htmlspecialchars((string) ($link['label'] ?? ''), ENT_QUOTES, 'UTF-8');
-                    $lUrl = CmsInnerBannerService::isSafeUrl($rawUrl)
+                    $lUrl = self::isSafeUrl($rawUrl)
                         ? htmlspecialchars($rawUrl, ENT_QUOTES, 'UTF-8')
                         : '#';
                     $linksHtml .= "          <li><a class=\"c-footer__link\" href=\"{$lUrl}\">{$lLabel}</a></li>\n";
@@ -235,30 +246,30 @@ final class SharedPartialRenderer
     public function renderInnerBanner(array $banner): string
     {
         $headingId = htmlspecialchars((string) ($banner['heading_id'] ?? 'inner-banner-heading'), ENT_QUOTES, 'UTF-8');
-        $height = in_array($banner['height'] ?? '', CmsInnerBannerService::ALLOWED_HEIGHTS, true)
+        $height = in_array($banner['height'] ?? '', self::ALLOWED_HEIGHTS, true)
             ? (string) $banner['height']
             : 'default';
-        $alignment = in_array($banner['alignment'] ?? '', CmsInnerBannerService::ALLOWED_ALIGNMENTS, true)
+        $alignment = in_array($banner['alignment'] ?? '', self::ALLOWED_ALIGNMENTS, true)
             ? (string) $banner['alignment']
             : 'left';
-        $overlay = in_array($banner['overlay_strength'] ?? '', CmsInnerBannerService::ALLOWED_OVERLAY_STRENGTHS, true)
+        $overlay = in_array($banner['overlay_strength'] ?? '', self::ALLOWED_OVERLAY_STRENGTHS, true)
             ? (string) $banner['overlay_strength']
             : 'medium';
-        $focalPos = in_array($banner['focal_position'] ?? '', CmsInnerBannerService::ALLOWED_FOCAL_POSITIONS, true)
+        $focalPos = in_array($banner['focal_position'] ?? '', self::ALLOWED_FOCAL_POSITIONS, true)
             ? (string) $banner['focal_position']
             : 'center';
 
-        $imgSrc = CmsInnerBannerService::isSafeUrl((string) ($banner['image_path'] ?? ''))
+        $imgSrc = self::isSafeUrl((string) ($banner['image_path'] ?? ''))
             ? htmlspecialchars((string) $banner['image_path'], ENT_QUOTES, 'UTF-8')
-            : htmlspecialchars(CmsInnerBannerService::DEFAULT_IMAGE_PATH, ENT_QUOTES, 'UTF-8');
-        $imgAlt = htmlspecialchars((string) ($banner['alt_text'] ?? CmsInnerBannerService::DEFAULT_ALT_TEXT), ENT_QUOTES, 'UTF-8');
+            : htmlspecialchars(self::DEFAULT_BANNER_IMAGE_PATH, ENT_QUOTES, 'UTF-8');
+        $imgAlt = htmlspecialchars((string) ($banner['alt_text'] ?? self::DEFAULT_BANNER_ALT_TEXT), ENT_QUOTES, 'UTF-8');
         $title = htmlspecialchars((string) ($banner['title'] ?? ''), ENT_QUOTES, 'UTF-8');
         $desc = htmlspecialchars((string) ($banner['description'] ?? ''), ENT_QUOTES, 'UTF-8');
         $breadcrumbLabel = htmlspecialchars((string) ($banner['breadcrumb_label'] ?? $banner['title'] ?? ''), ENT_QUOTES, 'UTF-8');
 
         $parentLabel = trim((string) ($banner['parent_label'] ?? ''));
         $parentUrl = trim((string) ($banner['parent_url'] ?? ''));
-        $hasParent = $parentLabel !== '' && $parentUrl !== '' && CmsInnerBannerService::isSafeUrl($parentUrl);
+        $hasParent = $parentLabel !== '' && $parentUrl !== '' && self::isSafeUrl($parentUrl);
 
         $partialPath = $hasParent ? 'inner-banner-service.html' : 'inner-banner.html';
         $html = $this->renderPartial($partialPath, [
@@ -305,10 +316,10 @@ final class SharedPartialRenderer
         $ctaText = htmlspecialchars((string) ($content['description'] ?? $content['body'] ?? ''), ENT_QUOTES, 'UTF-8');
         $primaryLabel = htmlspecialchars((string) ($content['button_label'] ?? $content['cta_text'] ?? 'Contact Us'), ENT_QUOTES, 'UTF-8');
         $rawUrl = (string) ($content['button_url'] ?? $content['cta_url'] ?? '/contact.html');
-        $primaryHref = CmsInnerBannerService::isSafeUrl($rawUrl) ? htmlspecialchars($rawUrl, ENT_QUOTES, 'UTF-8') : '/contact.html';
+        $primaryHref = self::isSafeUrl($rawUrl) ? htmlspecialchars($rawUrl, ENT_QUOTES, 'UTF-8') : '/contact.html';
         $secondaryLabel = htmlspecialchars((string) ($content['secondary_label'] ?? ''), ENT_QUOTES, 'UTF-8');
         $rawSecUrl = (string) ($content['secondary_url'] ?? '');
-        $secondaryHref = ($secondaryLabel !== '' && $rawSecUrl !== '' && CmsInnerBannerService::isSafeUrl($rawSecUrl))
+        $secondaryHref = ($secondaryLabel !== '' && $rawSecUrl !== '' && self::isSafeUrl($rawSecUrl))
             ? htmlspecialchars($rawSecUrl, ENT_QUOTES, 'UTF-8')
             : '';
 
@@ -680,5 +691,34 @@ final class SharedPartialRenderer
             return true;
         }
         return ($navSlug === 'index' && $activeSlug === 'home') || ($navSlug === 'home' && $activeSlug === 'index');
+    }
+
+    private static function isSafeUrl(string $url): bool
+    {
+        $trimmed = trim($url);
+        if (
+            $trimmed === ''
+            || preg_match('/[\x00-\x20\x7f"\'<>\\\\]/', $trimmed) === 1
+            || str_starts_with($trimmed, '//')
+        ) {
+            return false;
+        }
+        $lower = strtolower($trimmed);
+        if (str_starts_with($lower, 'javascript:') || str_starts_with($lower, 'data:') || str_starts_with($lower, 'vbscript:')) {
+            return false;
+        }
+        if (str_starts_with($trimmed, '/') || str_starts_with($trimmed, '#')) {
+            return true;
+        }
+        if (preg_match('/^mailto:/i', $trimmed) === 1) {
+            $recipient = explode('?', substr($trimmed, 7), 2)[0];
+            return preg_match('/^[^\s@<>]+@[^\s@<>.]+(?:\.[^\s@<>.]+)+$/', $recipient) === 1;
+        }
+        $parts = parse_url($trimmed);
+        return is_array($parts)
+            && in_array(strtolower((string) ($parts['scheme'] ?? '')), ['http', 'https'], true)
+            && !empty($parts['host'])
+            && !isset($parts['user'])
+            && !isset($parts['pass']);
     }
 }

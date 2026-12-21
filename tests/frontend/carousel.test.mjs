@@ -32,8 +32,8 @@ test('calculateNextIndex computes forward and backward cyclic indices correctly'
 });
 
 test('isValidSlide validates slide structure properly', () => {
-  assert.equal(isValidSlide({ title: 'Hero', image_path: '/assets/images/hero/herobanner1.png' }), true);
-  assert.equal(isValidSlide({ title: '', image_path: '/assets/images/hero/herobanner1.png' }), false);
+  assert.equal(isValidSlide({ title: 'Hero', image_path: '/assets/images/hero/herobanner1.webp' }), true);
+  assert.equal(isValidSlide({ title: '', image_path: '/assets/images/hero/herobanner1.webp' }), false);
   assert.equal(isValidSlide({ title: 'Hero', image_path: '' }), false);
   assert.equal(isValidSlide(null), false);
   assert.equal(isValidSlide('not-an-object'), false);
@@ -57,7 +57,7 @@ test('homepage index.html contains fully rendered hero carousel with 5 approved 
 
   // Check all 5 mandatory hero banner images are referenced and exist on disk
   for (let i = 1; i <= 5; i++) {
-    const bannerPath = `assets/images/hero/herobanner${i}.png`;
+    const bannerPath = `assets/images/hero/herobanner${i}.webp`;
     assert.ok(html.includes(bannerPath), `Missing reference to ${bannerPath}`);
     const diskPath = path.join(PUBLIC_DIR, bannerPath);
     assert.ok(fs.existsSync(diskPath), `Hero banner image missing on disk: ${diskPath}`);
@@ -90,11 +90,11 @@ test('homepage index.html contains fully rendered hero carousel with 5 approved 
     assert.doesNotMatch(slide, /c-hero-carousel__cta/, 'Individual slides must not contain duplicated CTA buttons');
   }
 
-  // Full-width edge-to-edge layout & exact 400px desktop height
+  // Full-width edge-to-edge layout & approved 800px desktop height
   const css = fs.readFileSync(path.join(PUBLIC_DIR, 'assets/css/pages/home.css'), 'utf8');
   assert.doesNotMatch(css, /max-width:\s*1200px;/);
   assert.match(css, /\.p-hero--fullscreen[\s\S]*width:\s*100%;[\s\S]*max-width:\s*none;/);
-  assert.match(css, /\.c-hero-carousel__viewport[\s\S]*width:\s*100%;[\s\S]*max-width:\s*none;[\s\S]*height:\s*400px;/);
+  assert.match(css, /\.c-hero-carousel__viewport[\s\S]*width:\s*100%;[\s\S]*max-width:\s*none;[\s\S]*height:\s*800px;/);
   assert.match(css, /\.c-hero-carousel__scrim/);
   assert.match(css, /\.c-hero-carousel__nav/);
   assert.match(css, /\.c-hero-carousel__dot\.is-active[\s\S]*background-color:\s*var\(--color-gold-400\);/);

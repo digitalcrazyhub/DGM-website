@@ -1,6 +1,0 @@
-<?php declare(strict_types=1);
-
-/**
- * Compatibility entry point for GET /api/v1/admin/activity.php.
- */
-require dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'index.php';

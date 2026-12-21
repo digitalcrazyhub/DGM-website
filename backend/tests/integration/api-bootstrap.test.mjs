@@ -27,5 +27,5 @@ test('PHP API router, stubs, validation handling, and protected endpoints behave
     }).trim();
     const response = JSON.parse(output);
     assert.equal(response.success, true);
-    assert.ok(response.stubs_verified >= 47);
+    assert.equal(response.stubs_verified, 3);
 });

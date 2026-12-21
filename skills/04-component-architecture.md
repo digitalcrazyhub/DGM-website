@@ -1,6 +1,8 @@
 # Skill 04 — Component Architecture
 
-**Applies to:** `components/`, root HTML pages, `scripts/build.php`, shared headers/footers/banners/CTAs, and CMS preview rendering.
+**Applies to:** `components/`, root HTML pages, `scripts/build.php`, and shared headers/footers/banners/CTAs.
+
+> **Architecture Update (21 December 2026):** CMS preview rendering and admin/account/auth shells were removed. `scripts/build.php` builds only the 17 root public HTML pages into `dist/`. References below to CMS preview or admin pages are historical only.
 
 ---
 

@@ -1,6 +1,6 @@
 # Skill 09 — SEO & Valuable Content Development
 
-> **Applies To:** All 20 public HTML pages, metadata, JSON-LD structured data, internal linking, `sitemap.xml`, `robots.txt`, and all website copy  
+> **Applies To:** All 17 public HTML pages (16 indexable + `404.html`), metadata, JSON-LD structured data (synced with `.htaccess` CSP SHA-256 hashes), internal linking, `sitemap.xml`, `robots.txt`, and all website copy. (CMS SEO editors were removed on 21 December 2026; manage metadata directly in root HTML and update CSP hashes.)
 > **Project:** DGM Facility Services · Chennai Local SEO · 9 Individual Service Pages · Zero Fabricated Claims
 
 ---

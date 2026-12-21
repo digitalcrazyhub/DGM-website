@@ -143,123 +143,86 @@
 
 
 
-    <!-- Section 2: Verified Contact Information -->
-    <section id="contact-details" class="l-section" aria-labelledby="contact-details-heading">
+    <!-- Section 2: Contact Details & Maintenance Enquiry (Split Card Layout) -->
+    <section id="contact-details" class="l-section p-contact-section" aria-label="Contact Details and Maintenance Enquiry">
       <div class="l-container">
-        <div class="c-section-heading">
-          <span class="c-section-heading__eyebrow">Official Contact Details</span>
-          <h2 id="contact-details-heading">Verified Office Address &amp; Email</h2>
-          <p class="t-lead">
-            Reach DGM Facility Services (Doorstep General Maintenance) using our verified Chennai office address and official email channel below.
-          </p>
-        </div>
+        <div class="p-contact-grid">
+          <!-- Left Card: Verified Office & Contact Details -->
+          <aside class="p-contact-card" aria-label="Verified Office and Contact Details" data-reveal>
+            <div class="p-contact-card__header">
+              <h3 class="p-contact-card__title">DGM Facility Services</h3>
+              <p class="p-contact-card__subtitle">
+                Doorstep General Maintenance &mdash; <em>Quality Work. Every Time.</em>
+              </p>
+            </div>
 
-        <div class="p-info-grid" data-reveal>
-          <article class="c-info-card">
-            <div class="c-info-card__head">
-              <span class="c-info-card__icon" aria-hidden="true">
-                <svg class="c-icon"><use href="assets/icons/lucide-sprite.svg#icon-map-pin"></use></svg>
-              </span>
-              <div>
-                <p class="c-info-card__label">Office Address</p>
-                <h3 class="c-info-card__title">DGM Facility Services</h3>
+            <div class="p-contact-list">
+              <div class="p-contact-item">
+                <span class="p-contact-item__icon" aria-hidden="true">
+                  <svg class="c-icon"><use href="assets/icons/lucide-sprite.svg#icon-mail"></use></svg>
+                </span>
+                <div class="p-contact-item__body">
+                  <p class="p-contact-item__label">Official Email</p>
+                  <a class="p-contact-item__value p-contact-item__link" href="mailto:dgmfacilityservices@gmail.com">
+                    dgmfacilityservices@gmail.com
+                  </a>
+                </div>
+              </div>
+
+              <div class="p-contact-item">
+                <span class="p-contact-item__icon" aria-hidden="true">
+                  <svg class="c-icon"><use href="assets/icons/lucide-sprite.svg#icon-globe"></use></svg>
+                </span>
+                <div class="p-contact-item__body">
+                  <p class="p-contact-item__label">Official Website</p>
+                  <a class="p-contact-item__value p-contact-item__link" href="https://dgmfacilityservices.com">
+                    https://dgmfacilityservices.com
+                  </a>
+                </div>
+              </div>
+
+              <div class="p-contact-item">
+                <span class="p-contact-item__icon" aria-hidden="true">
+                  <svg class="c-icon"><use href="assets/icons/lucide-sprite.svg#icon-shield-check"></use></svg>
+                </span>
+                <div class="p-contact-item__body">
+                  <p class="p-contact-item__label">Service Region</p>
+                  <p class="p-contact-item__value">Chennai, Tamil Nadu</p>
+                </div>
+              </div>
+
+              <div class="p-contact-item">
+                <span class="p-contact-item__icon" aria-hidden="true">
+                  <svg class="c-icon"><use href="assets/icons/lucide-sprite.svg#icon-map-pin"></use></svg>
+                </span>
+                <div class="p-contact-item__body">
+                  <p class="p-contact-item__label">Office Address</p>
+                  <address class="p-contact-item__value p-contact-item__address">
+                    408B, Thirumalai Nagar 1st Main Rd, Airport Colony, Hasthinapuram, Chennai-600064, Tamil Nadu, India.
+                  </address>
+                  <button
+                    type="button"
+                    class="p-copy-btn"
+                    data-copy-address="408B, Thirumalai Nagar 1st Main Rd, Airport Colony, Hasthinapuram, Chennai-600064, Tamil Nadu, India."
+                    aria-label="Copy DGM Facility Services office address"
+                  >
+                    <svg class="c-icon c-icon--sm p-copy-btn__icon-copy" aria-hidden="true" focusable="false">
+                      <use href="assets/icons/lucide-sprite.svg#icon-copy"></use>
+                    </svg>
+                    <svg class="c-icon c-icon--sm p-copy-btn__icon-check" aria-hidden="true" focusable="false">
+                      <use href="assets/icons/lucide-sprite.svg#icon-check"></use>
+                    </svg>
+                    <span data-copy-label>Copy Address</span>
+                  </button>
+                </div>
               </div>
             </div>
-            <address class="c-info-card__value">
-              408B, Thirumalai Nagar 1st Main Rd, Airport Colony, Hasthinapuram, Chennai-600064, Tamil Nadu, India.
-            </address>
-          </article>
+          </aside>
 
-          <article class="c-info-card">
-            <div class="c-info-card__head">
-              <span class="c-info-card__icon" aria-hidden="true">
-                <svg class="c-icon"><use href="assets/icons/lucide-sprite.svg#icon-mail"></use></svg>
-              </span>
-              <div>
-                <p class="c-info-card__label">Official Email</p>
-                <h3 class="c-info-card__title">Direct Written Enquiries</h3>
-              </div>
-            </div>
-            <p class="c-info-card__value">
-              Write to us with your Chennai property locality, service category, and maintenance summary.
-            </p>
-            <a class="c-info-card__link" href="mailto:dgmfacilityservices@gmail.com">
-              <span>dgmfacilityservices@gmail.com</span>
-            </a>
-          </article>
-
-          <article class="c-info-card">
-            <div class="c-info-card__head">
-              <span class="c-info-card__icon" aria-hidden="true">
-                <svg class="c-icon"><use href="assets/icons/lucide-sprite.svg#icon-building-2"></use></svg>
-              </span>
-              <div>
-                <p class="c-info-card__label">Official Website</p>
-                <h3 class="c-info-card__title">Service Information</h3>
-              </div>
-            </div>
-            <p class="c-info-card__value">
-              Doorstep General Maintenance &mdash; <em>Quality Work. Every Time.</em>
-            </p>
-            <a class="c-info-card__link" href="https://dgmfacilityservices.com">
-              <span>https://dgmfacilityservices.com</span>
-            </a>
-          </article>
-
-          <article class="c-info-card">
-            <div class="c-info-card__head">
-              <span class="c-info-card__icon" aria-hidden="true">
-                <svg class="c-icon"><use href="assets/icons/lucide-sprite.svg#icon-shield-check"></use></svg>
-              </span>
-              <div>
-                <p class="c-info-card__label">Service Region</p>
-                <h3 class="c-info-card__title">Chennai, Tamil Nadu</h3>
-              </div>
-            </div>
-            <p class="c-info-card__value">
-              Residential and commercial property maintenance delivered by our own technician team across Chennai, Tamil Nadu.
-            </p>
-          </article>
-        </div>
-
-        <div class="p-info-notice" data-reveal>
-          <svg class="c-icon c-icon--sm p-info-notice__icon" aria-hidden="true" focusable="false">
-            <use href="assets/icons/lucide-sprite.svg#icon-alert-circle"></use>
-          </svg>
-          <p>
-            <strong>Communication Channels Notice:</strong> Our official email address (<strong>dgmfacilityservices@gmail.com</strong>) and Hasthinapuram office address are active and verified. Business telephone and WhatsApp contact are available through the site&rsquo;s floating actions. Published office hours will be added only after official confirmation.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 3: Main Enquiry Form (Frontend Validation Ready — Core PHP 8.4 + MySQL PDO Endpoint Configurable) -->
-    <section id="enquiry-form" class="l-section l-section--tinted" aria-labelledby="enquiry-form-heading">
-      <div class="l-container">
-        <div class="c-section-heading">
-          <span class="c-section-heading__eyebrow">Property Maintenance Enquiry</span>
-          <h2 id="enquiry-form-heading">Send Your Maintenance Enquiry</h2>
-          <p class="t-lead">
-            Complete the enquiry fields below to validate your property maintenance details for DGM Facility Services in Chennai.
-          </p>
-        </div>
-
-        <div class="p-form-layout">
-          <div class="p-form-card">
+          <!-- Right Card: Main Enquiry Form (Frontend Validation Ready — Core PHP 8.4 + MySQL PDO Endpoint Configurable) -->
+          <div id="enquiry-form" class="p-form-card" aria-labelledby="enquiry-form-heading" data-reveal>
             <div class="p-form-card__header">
-              <h3 class="p-form-card__title">Enquiry Details Form</h3>
-              <p class="p-form-card__subtitle">
-                Fields marked with <span class="c-label__req" aria-hidden="true">*</span><span class="sr-only">an asterisk</span> are required.
-              </p>
-            </div>
-
-            <div class="p-form-notice" role="note" aria-label="Backend Connection Status Notice">
-              <svg class="c-icon c-icon--sm p-form-notice__icon" aria-hidden="true" focusable="false">
-                <use href="assets/icons/lucide-sprite.svg#icon-alert-circle"></use>
-              </svg>
-              <p>
-                <strong>Online Form Status:</strong> Online enquiry submissions are currently disabled. Nothing entered here is sent or saved. To reach DGM Facility Services today, please email <a href="mailto:dgmfacilityservices@gmail.com">dgmfacilityservices@gmail.com</a> directly.
-              </p>
+              <h3 id="enquiry-form-heading" class="p-form-card__title">Send Your Maintenance Enquiry</h3>
             </div>
 
             <form
@@ -352,7 +315,7 @@
                     aria-describedby="contact-phone-hint contact-phone-error"
                   >
                   <p id="contact-phone-hint" class="c-field__hint">
-                    Enter a 10-digit Indian mobile number, optionally prefixed by +91.
+                    Enter a 10-digit Valid mobile number.
                   </p>
                   <p id="contact-phone-error" class="c-field__error" data-field-error="phone" hidden></p>
                 </div>
@@ -380,29 +343,7 @@
                   <p id="contact-property-type-error" class="c-field__error" data-field-error="property_type" hidden></p>
                 </div>
 
-                <!-- 5. Enquiry Type -->
-                <div class="c-field">
-                  <label class="c-label" for="contact-enquiry-type">
-                    Enquiry Type <span class="c-label__req" aria-hidden="true">*</span>
-                  </label>
-                  <select
-                    id="contact-enquiry-type"
-                    class="c-select"
-                    name="enquiry_type"
-                    required
-                    aria-describedby="contact-enquiry-type-error"
-                  >
-                    <option value="">Select enquiry type</option>
-                    <option value="residential_maintenance">Residential Maintenance</option>
-                    <option value="commercial_maintenance">Commercial Maintenance</option>
-                    <option value="maintenance_contract">Maintenance Contract</option>
-                    <option value="individual_service">Individual Service Enquiry</option>
-                    <option value="general_enquiry">General Enquiry</option>
-                  </select>
-                  <p id="contact-enquiry-type-error" class="c-field__error" data-field-error="enquiry_type" hidden></p>
-                </div>
-
-                <!-- 6. Service Required (Exact 9 Approved Services + General Enquiry Selection) -->
+                <!-- 5. Service Required (Exact 9 Approved Services + General Enquiry Selection) -->
                 <div class="c-field">
                   <label class="c-label" for="contact-service-required">
                     Service Required <span class="c-label__req" aria-hidden="true">*</span>
@@ -414,7 +355,7 @@
                     required
                     aria-describedby="contact-service-hint contact-service-required-error"
                   >
-                    <option value="">Select a service or General Enquiry</option>
+                    <option value="">Select a service</option>
                     <option value="electrical-services">Electrical Services</option>
                     <option value="plumbing-services">Plumbing Services</option>
                     <option value="ac-services">AC Services</option>
@@ -424,16 +365,16 @@
                     <option value="carpentry-services">Carpentry Services</option>
                     <option value="structural-repairs">Structural Repairs</option>
                     <option value="waterproofing-services">Waterproofing Services</option>
-                    <option value="general-enquiry">General Enquiry</option>
+                    <option value="general-enquiry">AMC</option>
                   </select>
                   <p id="contact-service-hint" class="c-field__hint">
-                    Choose from our approved services, or choose General Enquiry for multi-service or general questions.
+                    Choose from our approved services.
                   </p>
                   <p id="contact-service-required-error" class="c-field__error" data-field-error="service_required" hidden></p>
                 </div>
 
-                <!-- 7. Property Location / Area -->
-                <div class="c-field c-contact-form__full">
+                <!-- 6. Property Location / Area -->
+                <div class="c-field">
                   <label class="c-label" for="contact-location">
                     Property Location / Area <span class="c-label__req" aria-hidden="true">*</span>
                   </label>
@@ -451,24 +392,27 @@
                   <p id="contact-location-error" class="c-field__error" data-field-error="location" hidden></p>
                 </div>
 
-                <!-- 8. Message -->
+                <!-- 7. Message (Optional) -->
                 <div class="c-field c-contact-form__full">
-                  <label class="c-label" for="contact-message">
-                    Message <span class="c-label__req" aria-hidden="true">*</span>
+                  <label class="c-label c-label--split" for="contact-message">
+                    <span>Message</span>
+                    <span class="c-label__opt">(Optional)</span>
                   </label>
                   <textarea
                     id="contact-message"
                     class="c-textarea"
                     name="message"
                     rows="5"
-                    required
                     maxlength="2000"
-                    placeholder="Briefly describe your property maintenance requirement, relevant area of the building, or maintenance contract scope you would like to discuss."
+                    placeholder="(Briefly describe your property maintenance requirement, relevant area of the building, or maintenance contract scope you would like to discuss.)"
                     aria-describedby="contact-message-hint contact-message-error"
                   ></textarea>
-                  <p id="contact-message-hint" class="c-field__hint">
-                    Please provide at least 10 characters describing your requirement.
-                  </p>
+                  <div class="c-field__meta">
+                    <p id="contact-message-hint" class="c-field__hint">
+                      Optional. Briefly describe your requirement if needed.
+                    </p>
+                    <span class="c-field__counter t-tabular" data-message-count aria-hidden="true">0 / 2000</span>
+                  </div>
                   <p id="contact-message-error" class="c-field__error" data-field-error="message" hidden></p>
                 </div>
               </div>
@@ -485,19 +429,19 @@
                     aria-describedby="contact-consent-error"
                   >
                   <label class="c-consent__label" for="contact-consent">
-                    I consent to DGM Facility Services processing the details submitted in this enquiry so the team can review and respond to my property maintenance request in accordance with the <a href="privacy-policy.html">Privacy Policy</a>. <span class="c-label__req" aria-hidden="true">*</span>
+                    I agree to DGM Facility Services using my details to respond to this enquiry, per the <a href="privacy-policy.html">Privacy Policy</a>. <span class="c-label__req" aria-hidden="true">*</span>
                   </label>
                 </div>
                 <p id="contact-consent-error" class="c-field__error" data-field-error="consent" hidden></p>
                 <p class="c-privacy-note">
-                  <strong>Privacy Notice:</strong> Your enquiry details are not stored in browser storage and are intended solely for reviewing your property maintenance enquiry once server processing is active. Review our <a href="privacy-policy.html">Privacy Policy</a> for planned data-handling details.
+                  <strong>Privacy Notice:</strong> Not saved in browser storage; used only to review your enquiry. See our <a href="privacy-policy.html">Privacy Policy</a>.
                 </p>
               </div>
 
               <div class="c-contact-form__footer">
                 <button
                   type="submit"
-                  class="c-btn c-btn--primary c-btn--lg"
+                  class="c-btn c-btn--primary c-btn--lg p-contact-submit"
                   data-form-submit
                 >
                   <span data-submit-label>Submit Enquiry</span>
@@ -507,58 +451,28 @@
                 </button>
 
                 <p class="c-contact-form__alt">
-                  Prefer direct email? Write to <a href="mailto:dgmfacilityservices@gmail.com">dgmfacilityservices@gmail.com</a>
+                  <svg class="c-icon c-icon--sm c-contact-form__alt-icon" aria-hidden="true" focusable="false">
+                    <use href="assets/icons/lucide-sprite.svg#icon-lock"></use>
+                  </svg>
+                  <span>Prefer direct email? Write to <a href="mailto:dgmfacilityservices@gmail.com">dgmfacilityservices@gmail.com</a></span>
                 </p>
               </div>
             </form>
           </div>
+        </div>
 
-          <aside class="p-form-aside" aria-label="Direct Contact and Enquiry Guidance">
-            <div class="c-aside-card">
-              <h3 class="c-aside-card__title">Direct Email Contact</h3>
-              <p class="c-aside-card__text">
-                While the website enquiry endpoint is being prepared for backend integration, you can send your Chennai property maintenance enquiry directly via email.
-              </p>
-              <div class="c-aside-card__meta-list">
-                <div class="c-aside-card__meta-item">
-                  <svg class="c-icon c-icon--sm c-aside-card__meta-icon" aria-hidden="true" focusable="false">
-                    <use href="assets/icons/lucide-sprite.svg#icon-mail"></use>
-                  </svg>
-                  <a href="mailto:dgmfacilityservices@gmail.com">dgmfacilityservices@gmail.com</a>
-                </div>
-                <div class="c-aside-card__meta-item">
-                  <svg class="c-icon c-icon--sm c-aside-card__meta-icon" aria-hidden="true" focusable="false">
-                    <use href="assets/icons/lucide-sprite.svg#icon-map-pin"></use>
-                  </svg>
-                  <span>Hasthinapuram, Chennai-600064, Tamil Nadu</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="c-aside-card">
-              <h3 class="c-aside-card__title">What to Include in Your Message</h3>
-              <ul class="c-guide-list">
-                <li class="c-guide-list__item">
-                  <svg class="c-icon c-icon--sm c-guide-list__icon" aria-hidden="true" focusable="false">
-                    <use href="assets/icons/lucide-sprite.svg#icon-check-circle-2"></use>
-                  </svg>
-                  <span>Whether the property is residential or commercial and its Chennai locality.</span>
-                </li>
-                <li class="c-guide-list__item">
-                  <svg class="c-icon c-icon--sm c-guide-list__icon" aria-hidden="true" focusable="false">
-                    <use href="assets/icons/lucide-sprite.svg#icon-check-circle-2"></use>
-                  </svg>
-                  <span>Which approved service applies, or whether you want to discuss a maintenance contract.</span>
-                </li>
-                <li class="c-guide-list__item">
-                  <svg class="c-icon c-icon--sm c-guide-list__icon" aria-hidden="true" focusable="false">
-                    <use href="assets/icons/lucide-sprite.svg#icon-check-circle-2"></use>
-                  </svg>
-                  <span>Any practical access notes or observed maintenance concerns for scope review.</span>
-                </li>
-              </ul>
-            </div>
-          </aside>
+        <!-- Section 3: Full-Width Google Maps Embed -->
+        <div class="p-location-frame" aria-label="DGM Facility Services Chennai Office Location Map" data-reveal>
+          <iframe
+            class="p-location-iframe"
+            title="DGM Facility Services Office Location — Hasthinapuram, Chennai"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d4612.6012760518815!2d80.15998167572243!3d12.93600381565618!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a525ef480c22df1%3A0x95ad12ed2b46426!2s408B%2C%20Thirumalai%20Nagar%201st%20Main%20Rd%2C%20Airport%20Colony%2C%20Thirumalai%20Nagar%2C%20Hasthinapuram%2C%20Sembakkam%2C%20Tambaram%2C%20Tamil%20Nadu%20600064!5e1!3m2!1sen!2sin!4v1797827880516!5m2!1sen!2sin"
+            width="600"
+            height="450"
+            allowfullscreen=""
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+          ></iframe>
         </div>
       </div>
     </section>

@@ -17,7 +17,7 @@ const NINE_SERVICE_URLS = [
   'carpentry-services.html', 'structural-repairs.html', 'waterproofing-services.html',
 ];
 
-test('PHP static build and PHP CMS preview share the authoritative HTML partials', () => {
+test('PHP static build uses authoritative shared HTML partials without CMS runtime', () => {
   buildProject({ projectRoot: PROJECT_ROOT, outputDir: 'dist' });
   const about = fs.readFileSync(path.join(DIST_DIR, 'about.html'), 'utf8');
   const header = fs.readFileSync(path.join(DIST_DIR, 'components', 'header.html'), 'utf8');
@@ -30,13 +30,8 @@ test('PHP static build and PHP CMS preview share the authoritative HTML partials
   assert.match(about, /data-inner-banner/);
   assert.match(about, /class="c-cta-band"/);
   assert.match(header, /data-mobile-nav/);
-
-  const cmsOutput = execFileSync('php', [path.join(BACKEND_DIR, 'tests', 'cms-rendering.php')], {
-    cwd: PROJECT_ROOT,
-    encoding: 'utf8',
-    windowsHide: true,
-  });
-  assert.match(cmsOutput, /CMS PHP rendering checks passed: \d+ assertions\./);
+  assert.equal(fs.existsSync(path.join(BACKEND_DIR, 'app', 'Services', 'SharedPartialRenderer.php')), true);
+  assert.equal(fs.existsSync(path.join(BACKEND_DIR, 'app', 'Services', 'CmsPublishingPreviewService.php')), false);
 });
 
 test('project source keeps CSS, JS, images, and components centralized without frontend framework configuration', () => {

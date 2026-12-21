@@ -25,8 +25,6 @@ final readonly class SecurityConfig
         public int $enquiryDuplicateWindow = 600,
         public bool $enquirySubmissionsEnabled = false,
         public string $privacyPolicyVersion = '',
-        public int $loginRateLimitMax = 5,
-        public int $loginRateLimitWindow = 900,
     ) {
     }
 
@@ -48,8 +46,6 @@ final readonly class SecurityConfig
         $appKey = trim(EnvLoader::getString('APP_KEY', '', true));
         $rateMax = max(1, EnvLoader::getInt('RATE_LIMIT_ENQUIRY_MAX', 5));
         $rateWindow = max(60, EnvLoader::getInt('RATE_LIMIT_ENQUIRY_WINDOW', 900));
-        $loginRateMax = max(1, EnvLoader::getInt('RATE_LIMIT_LOGIN_MAX', 5));
-        $loginRateWindow = max(60, EnvLoader::getInt('RATE_LIMIT_LOGIN_WINDOW', 900));
         $duplicateWindow = max(60, EnvLoader::getInt('ENQUIRY_DUPLICATE_WINDOW', 600));
 
         // Fail closed: missing, blank, false, or unrecognized strings strictly keep submissions disabled
@@ -77,8 +73,6 @@ final readonly class SecurityConfig
             enquiryDuplicateWindow: $duplicateWindow,
             enquirySubmissionsEnabled: $enquirySubmissionsEnabled,
             privacyPolicyVersion: $privacyPolicyVersion,
-            loginRateLimitMax: $loginRateMax,
-            loginRateLimitWindow: $loginRateWindow,
         );
     }
 
@@ -117,8 +111,6 @@ final readonly class SecurityConfig
             'appKey' => $this->appKey !== '' ? '[REDACTED]' : '[EMPTY]',
             'enquiryRateLimitMax' => $this->enquiryRateLimitMax,
             'enquiryRateLimitWindow' => $this->enquiryRateLimitWindow,
-            'loginRateLimitMax' => $this->loginRateLimitMax,
-            'loginRateLimitWindow' => $this->loginRateLimitWindow,
             'enquiryDuplicateWindow' => $this->enquiryDuplicateWindow,
             'enquirySubmissionsEnabled' => $this->enquirySubmissionsEnabled,
             'privacyPolicyVersion' => $this->privacyPolicyVersion !== '' ? $this->privacyPolicyVersion : '[UNSET]',

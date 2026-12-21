@@ -221,8 +221,9 @@ test('Database schema remains unchanged while API and admin shell paths use the 
   assert.equal(fs.existsSync(path.join(BACKEND_DIR, 'app/Repositories/ConnectionFactory.php')), true);
 
   assert.equal(fs.existsSync(path.join(BACKEND_DIR, 'app/Controllers/AdminUserController.php')), false);
-  assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'admin/dashboard.html')), true);
-  assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'auth/login.html')), true);
+  assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'admin')), false);
+  assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'account')), false);
+  assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'auth')), false);
 
   // Contact form remains disconnected
   const contactHtml = fs.readFileSync(path.join(PROJECT_ROOT, 'dist/contact.html'), 'utf8');

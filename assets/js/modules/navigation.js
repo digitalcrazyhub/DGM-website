@@ -74,10 +74,45 @@ function initDesktopDropdown() {
       event.preventDefault();
       setOpen(true);
       const firstLink = menu.querySelector('a[href]');
-      if (firstLink) firstLink.focus();
-    } else if (event.key === 'Escape' && isExpanded()) {
-      event.preventDefault();
-      setOpen(false);
+      if (!firstLink) return;
+
+      const focusFirstLink = () => {
+        if (isExpanded()) {
+          firstLink.focus();
+        }
+      };
+
+      // Focus immediately if already visible; otherwise wait until CSS visibility transitions.
+      if (window.getComputedStyle(firstLink).visibility === 'visible') {
+        focusFirstLink();
+        return;
+      }
+
+      let settled = false;
+      const cleanup = () => {
+        menu.removeEventListener('transitionend', onTransitionEnd);
+      };
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        focusFirstLink();
+      };
+      const onTransitionEnd = (te) => {
+        if (te.target === menu && te.propertyName === 'visibility') {
+          finish();
+        }
+      };
+
+      menu.addEventListener('transitionend', onTransitionEnd);
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          if (window.getComputedStyle(firstLink).visibility === 'visible') {
+            finish();
+          }
+        });
+      });
+      window.setTimeout(finish, 300);
     }
   });
 
@@ -108,11 +143,15 @@ function initDesktopDropdown() {
     }
   });
 
-  // Close on Escape inside menu & restore focus to trigger
-  menu.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      setOpen(false);
+  // Close open dropdown on Escape (including hover-opened) with clean focus restoration
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !isExpanded()) return;
+    if (document.body.classList.contains('is-scroll-locked')) return;
+    const focusWasInside = container.contains(document.activeElement);
+    const focusWasOnBody = document.activeElement === document.body;
+    event.preventDefault();
+    setOpen(false);
+    if (focusWasInside || focusWasOnBody) {
       trigger.focus();
     }
   });

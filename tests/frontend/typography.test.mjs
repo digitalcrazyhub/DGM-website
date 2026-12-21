@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +9,7 @@ const PROJECT_ROOT = path.resolve(__dirname, '../..');
 const PUBLIC_DIR = path.join(PROJECT_ROOT, 'dist');
 const PAGES_SRC_DIR = PROJECT_ROOT;
 
-const ALL_20_PAGES = fs
+const ALL_PUBLIC_PAGES = fs
   .readdirSync(PAGES_SRC_DIR)
   .filter((name) => name.endsWith('.html'))
   .sort();
@@ -28,8 +27,9 @@ function walkFiles(dir, results = []) {
   return results;
 }
 
-test('all 20 public HTML pages load Nunito (400..900) with preconnect and zero obsolete font links', () => {
-  const htmlFiles = ALL_20_PAGES;
+test('all 17 public HTML pages load Nunito (400..900) with preconnect and zero obsolete font links', () => {
+  assert.equal(ALL_PUBLIC_PAGES.length, 17);
+  const htmlFiles = ALL_PUBLIC_PAGES;
   for (const file of htmlFiles) {
     const html = fs.readFileSync(path.join(PUBLIC_DIR, file), 'utf8');
     assert.match(html, /<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">/, `${file} missing googleapis preconnect`);
@@ -82,25 +82,13 @@ test('CSS tokens and global styles enforce Nunito consistently without page-leve
   }
 });
 
-test('PHP CMS preview, email template, and seed data use Nunito via shared head-base and zero unused local font files exist', () => {
+test('shared head-base partial, renderer, and email template use Nunito and zero unused local font files exist', () => {
   const headBase = fs.readFileSync(path.join(PROJECT_ROOT, 'components', 'head-base.html'), 'utf8');
-  const cmsPreviewPhp = fs.readFileSync(path.join(PROJECT_ROOT, 'backend', 'app', 'Services', 'CmsPublishingPreviewService.php'), 'utf8');
   const sharedRendererPhp = fs.readFileSync(path.join(PROJECT_ROOT, 'backend', 'app', 'Services', 'SharedPartialRenderer.php'), 'utf8');
-  const seedCmsPhp = fs.readFileSync(path.join(PROJECT_ROOT, 'backend', 'database', 'seeds', 'seed_cms.php'), 'utf8');
   const emailTemplatePhp = fs.readFileSync(path.join(PROJECT_ROOT, 'backend', 'app', 'Services', 'EnquiryEmailTemplate.php'), 'utf8');
 
   assert.match(headBase, /family=Nunito:wght@400;500;600;700;800;900/);
-  assert.match(cmsPreviewPhp, /head-base\.html/);
-  assert.match(cmsPreviewPhp, /renderSnapshotPage/);
   assert.match(sharedRendererPhp, /components/);
-  const cmsTestOutput = execFileSync('php', [path.join(PROJECT_ROOT, 'backend', 'tests', 'cms-rendering.php')], {
-    cwd: PROJECT_ROOT,
-    encoding: 'utf8',
-    windowsHide: true,
-  });
-  assert.match(cmsTestOutput, /CMS PHP rendering checks passed: \d+ assertions\./);
-
-  assert.match(seedCmsPhp, /\['font_family_base',\s*"'Nunito',/);
   assert.match(emailTemplatePhp, /font-family:'Nunito',Arial,'Helvetica Neue',Helvetica,sans-serif;/);
 
   const fontFiles = walkFiles(PUBLIC_DIR).filter((f) => /\.(woff2?|ttf|otf|eot)$/i.test(f));

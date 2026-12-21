@@ -53,12 +53,15 @@ function initAnchorFocus() {
   });
 }
 
+const SITE_BASE = new URL('../../', import.meta.url).pathname.replace(/\/+$/, '');
+const API_ROOT = `${SITE_BASE}/api/v1`;
+
 async function initPublicServiceCatalogue() {
   const cards = Array.from(document.querySelectorAll('[data-service-slug]'));
   if (cards.length === 0) return;
 
   try {
-    const response = await fetch('api/v1/services.php', {
+    const response = await fetch(`${API_ROOT}/services.php`, {
       credentials: 'same-origin',
       headers: { Accept: 'application/json' },
     });

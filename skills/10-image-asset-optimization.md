@@ -1,6 +1,8 @@
 # Skill 10 — Image Asset Optimization
 
-**Applies to:** `assets/images/`, `<img>`/`<picture>` markup, sourcing, licensing, alt text, and performance budgets.
+**Applies to:** Static `assets/images/` (optimized WebP/JPG + preserved PNG originals), `<img>`/`<picture>` markup, sourcing, licensing, alt text, and performance budgets.
+
+> **Architecture Update (21 December 2026):** Dynamic CMS uploads (`backend/storage/uploads/` and `/api/v1/media/serve.php`) were removed. All images are managed statically under `assets/images/`.
 
 ---
 

@@ -108,7 +108,7 @@ try {
     $passNext = static fn (\App\Utils\Request $r): \App\Utils\Response => \App\Utils\Response::success(['ok' => true]);
 
     $prodPost = static fn (?string $origin): \App\Utils\Response => $prodMw->handle(
-        new \App\Utils\Request('POST', '/api/v1/admin/login.php', $origin !== null ? ['origin' => $origin] : [], [], '{}', '127.0.0.1'),
+        new \App\Utils\Request('POST', '/api/v1/enquiries/create.php', $origin !== null ? ['origin' => $origin] : [], [], '{}', '127.0.0.1'),
         $passNext
     );
 

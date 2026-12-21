@@ -8,48 +8,7 @@ import { fileURLToPath } from 'node:url';
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const backend = path.join(project, 'backend');
 
-function migrationColumns(filename, table) {
-    const sql = fs.readFileSync(path.join(backend, 'database/migrations', filename), 'utf8');
-    const definition = sql.match(new RegExp('CREATE TABLE IF NOT EXISTS `'+table+'` \\(([\\s\\S]*?)\\) ENGINE=', 'i'))?.[1];
-    assert.ok(definition, `Expected ${table} definition in ${filename}`);
-    return [...definition.matchAll(/^\s*`([^`]+)`\s+/gm)].map((match) => match[1]);
-}
-
-test('CMS repositories use the actual migration 010–014 column and table names', () => {
-    const pages = migrationColumns('011_create_cms_pages.sql', 'cms_pages');
-    const sections = migrationColumns('012_create_cms_sections.sql', 'cms_sections');
-    const revisions = migrationColumns('014_create_cms_page_revisions.sql', 'cms_page_revisions');
-    const media = migrationColumns('010_create_cms_media_library.sql', 'cms_media');
-    const settings = migrationColumns('009_create_cms_settings_and_tokens.sql', 'cms_settings');
-
-    assert.deepEqual(pages, ['id', 'title', 'slug', 'template', 'nav_visible', 'nav_order', 'status', 'seo_title', 'seo_description', 'og_image_id', 'created_by', 'updated_by', 'created_at', 'updated_at']);
-    assert.deepEqual(sections, ['id', 'page_id', 'component_type', 'display_order', 'is_active', 'background_style', 'content_json', 'created_at', 'updated_at']);
-    assert.deepEqual(revisions, ['id', 'page_id', 'snapshot_json', 'published_by', 'published_at']);
-    assert.deepEqual(media, ['id', 'filename', 'original_name', 'mime_type', 'file_size', 'width', 'height', 'alt_text', 'folder', 'uploaded_by', 'created_at']);
-    assert.deepEqual(settings, ['setting_key', 'setting_value', 'category', 'updated_by', 'updated_at']);
-
-    const pageRepo = fs.readFileSync(path.join(backend, 'app/Repositories/CmsPageRepository.php'), 'utf8');
-    const sectionRepo = fs.readFileSync(path.join(backend, 'app/Repositories/CmsSectionRepository.php'), 'utf8');
-    const revisionRepo = fs.readFileSync(path.join(backend, 'app/Repositories/CmsRevisionRepository.php'), 'utf8');
-    const mediaRepo = fs.readFileSync(path.join(backend, 'app/Repositories/CmsMediaRepository.php'), 'utf8');
-    const settingsRepo = fs.readFileSync(path.join(backend, 'app/Repositories/CmsSettingsRepository.php'), 'utf8');
-
-    assert.match(pageRepo, /`cms_pages`/);
-    assert.match(pageRepo, /`og_image_id`/);
-    assert.doesNotMatch(pageRepo, /`published_at`/);
-    assert.doesNotMatch(sectionRepo, /`sort_order`|`section_type`|`is_enabled`|`background_variant`/);
-    assert.match(sectionRepo, /`display_order`/);
-    assert.match(sectionRepo, /`component_type`/);
-    assert.doesNotMatch(revisionRepo, /`revision_number`/);
-    assert.match(revisionRepo, /`snapshot_json`/);
-    assert.match(revisionRepo, /`published_at`/);
-    assert.match(mediaRepo, /`cms_media`/);
-    assert.doesNotMatch(mediaRepo, /`media_library`|`media_files`/);
-    assert.match(settingsRepo, /`setting_key`/);
-    assert.match(settingsRepo, /'page_seo'/);
-});
-
-test('Backticked SQL identifiers in PHP persistence code exist in migrations 001–014', () => {
+test('Backticked SQL identifiers in retained PHP persistence code exist in migrations 001–014', () => {
     const migrations = fs.readdirSync(path.join(backend, 'database/migrations')).filter((name) => /^\d{3}_.*\.sql$/.test(name)).sort();
     const schemaTables = new Set();
     const schemaColumns = new Set();
@@ -89,21 +48,7 @@ test('Backticked SQL identifiers in PHP persistence code exist in migrations 001
     assert.deepEqual(unknown, []);
 });
 
-test('CMS seed targets all shipped HTML pages and preserves existing CMS edits', () => {
-    const seed = fs.readFileSync(path.join(backend, 'database/seeds/seed_cms.php'), 'utf8');
-    const seededSlugs = [...seed.matchAll(/,\s*'([a-z0-9-]+)',\s*'(?:default|service|legal|error|debug)'\s*,\s*[01],\s*\d+\s*\]/g)].map((match) => match[1]);
-    const htmlSlugs = fs.readdirSync(project).filter((name) => name.endsWith('.html')).map((name) => name === 'index.html' ? 'index' : name.slice(0, -5)).sort();
-
-    assert.equal(seededSlugs.length, htmlSlugs.length);
-    assert.deepEqual([...seededSlugs].sort(), htmlSlugs);
-    assert.doesNotMatch(seed, /foundation-preview/);
-    assert.match(seed, /\$pdo->beginTransaction\(\)/);
-    assert.match(seed, /\$pdo->commit\(\)/);
-    assert.match(seed, /ON DUPLICATE KEY UPDATE `slug` = VALUES\(`slug`\)/);
-    assert.doesNotMatch(seed, /`published_at`|`revision_number`|`sort_order`/);
-});
-
-test('Public CSP and production-only HSTS leave the API security middleware intact', () => {
+test('Public CSP and production-only HSTS leave the public API security middleware intact', () => {
     const htaccess = fs.readFileSync(path.join(project, '.htaccess'), 'utf8');
     const apiHeaders = fs.readFileSync(path.join(backend, 'app/Middleware/SecurityHeadersMiddleware.php'), 'utf8');
     const apiRoutes = fs.readFileSync(path.join(backend, 'app/Routes/api.php'), 'utf8');
@@ -113,6 +58,7 @@ test('Public CSP and production-only HSTS leave the API security middleware inta
     const csp = htaccess.match(/Content-Security-Policy "([^"\r\n]+)"/)?.[1] ?? '';
     assert.match(csp, /script-src 'self'/);
     assert.doesNotMatch(csp, /unsafe-inline|unsafe-eval/);
+
     const jsonLdPattern = /<script\b(?=[^>]*\btype\s*=\s*["']application\/ld\+json["'])[^>]*>([\s\S]*?)<\/script\s*>/gi;
     const expectedJsonLdHashes = new Set();
     for (const htmlRoot of [project, path.join(project, 'dist')]) {
@@ -131,31 +77,28 @@ test('Public CSP and production-only HSTS leave the API security middleware inta
         [],
         'All CSP script-src hashes in .htaccess must match active HTML scripts (zero stale hashes)'
     );
+
     assert.match(htaccess, /SetEnvIfExpr.*DGM_PRODUCTION_HTTPS/);
     assert.match(htaccess, /Strict-Transport-Security "max-age=31536000" env=DGM_PRODUCTION_HTTPS/);
     assert.doesNotMatch(htaccess, /Strict-Transport-Security[^\r\n]*includeSubDomains/i);
-    assert.match(apiHeaders, /default-src 'none'; frame-ancestors 'none'/);
-    assert.match(apiRoutes, /new AuthMiddleware/);
-    assert.match(apiRoutes, /new CsrfMiddleware/);
-    assert.match(apiRoutes, /new RoleMiddleware/);
-
     assert.match(htaccess, /env=!DGM_PRODUCTION_HTTPS/);
     assert.match(htaccess, /upgrade-insecure-requests" env=DGM_PRODUCTION_HTTPS/);
 
-    const seoController = fs.readFileSync(path.join(backend, 'app/Controllers/CmsSeoController.php'), 'utf8');
-    const requestUtil = fs.readFileSync(path.join(backend, 'app/Utils/Request.php'), 'utf8');
-    const seedCms = fs.readFileSync(path.join(backend, 'database/seeds/seed_cms.php'), 'utf8');
-    assert.doesNotMatch(seoController, /adminUser\(/);
-    assert.match(requestUtil, /public function queryParameters\(\): array/);
-    assert.doesNotMatch(seedCms, /Managed by Certified Professionals/i);
+    assert.match(apiHeaders, /default-src 'none'; frame-ancestors 'none'/);
+    assert.match(apiRoutes, /new CsrfMiddleware/);
+    assert.match(apiRoutes, /new RateLimitMiddleware/);
+    assert.match(apiRoutes, /new EnquiryFeatureGateMiddleware/);
+    assert.doesNotMatch(apiRoutes, /\/admin\/|\/media\/serve|AuthMiddleware|RoleMiddleware/i);
 
-    for (const relHtml of ['admin/dashboard.html', 'auth/login.html', 'account/profile.html', 'account/settings.html']) {
-        const adminHtml = fs.readFileSync(path.join(project, relHtml), 'utf8');
-        assert.match(adminHtml, /family=Nunito:wght@400;500;600;700;800;900/, `${relHtml} must load Nunito Google Fonts`);
-    }
+    const requestUtil = fs.readFileSync(path.join(backend, 'app/Utils/Request.php'), 'utf8');
+    assert.match(requestUtil, /public function queryParameters\(\): array/);
 
     const registeredPhpRoutes = [...new Set([...apiRoutes.matchAll(/\/api\/v1\/[A-Za-z0-9_./-]+\.php/g)].map((m) => m[0]))];
-    assert.ok(registeredPhpRoutes.length >= 61);
+    assert.deepEqual(registeredPhpRoutes.sort(), [
+        '/api/v1/csrf-token.php',
+        '/api/v1/enquiries/create.php',
+        '/api/v1/services.php',
+    ]);
     const expectedFrontController = path.resolve(backend, 'public/api/index.php');
     for (const routePath of registeredPhpRoutes) {
         const stubFile = path.join(backend, 'public', routePath);
@@ -173,17 +116,15 @@ test('Public CSP and production-only HSTS leave the API security middleware inta
 test('DEF-011: .htaccess and project hygiene protect root archives, prune obsolete rules, and scope caching safely', () => {
     const htaccess = fs.readFileSync(path.join(project, '.htaccess'), 'utf8');
 
-    // Obsolete pre-flat-root names pruned while current internal roots remain blocked
     assert.doesNotMatch(htaccess, /src-templates|vite\\\.config\\\.mjs|package\(\?:-lock\)\?\\\.json/i);
     assert.match(htaccess, /RewriteRule \^\(\?:backend\|database\|docs\|scripts\|skills\|tests\)\(\?:\/\|\$\) - \[F,L,NC\]/);
-
-    // Root ZIP / archive / dump denial enforced case-insensitively; ignored rollback backups are not checkout prerequisites.
+    assert.match(htaccess, /RewriteRule \(\?:\^\|\/\)\\\.\(\?!well-known\(\?:\/\|\$\)\) - \[F,L,NC\]/);
     assert.match(htaccess, /RewriteRule \\\.\(\?:zip\|[^\]\r\n]+\)\(\?:\/\|\$\) - \[F,L,NC\]/);
     assert.match(htaccess, /<FilesMatch "\(\?i\)\\\.\(\?:zip\|[^"\r\n]+\)\$">/);
+
     const gitignore = fs.readFileSync(path.join(project, '.gitignore'), 'utf8');
     assert.match(gitignore, /^\*\.zip$/m);
 
-    // Safe compression and non-immutable caching without breaking HTML/API freshness
     assert.match(htaccess, /<IfModule mod_deflate\.c>/);
     assert.match(htaccess, /Header set Cache-Control "no-cache, must-revalidate"/);
     assert.match(htaccess, /Header set Cache-Control "public, max-age=3600, must-revalidate"/);

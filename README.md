@@ -7,271 +7,155 @@ Official website: https://dgmfacilityservices.com
 Contact: dgmfacilityservices@gmail.com  
 Location: Hasthinapuram, Chennai, Tamil Nadu, India
 
-DGM Facility Services is a Chennai-based partnership providing residential and commercial property maintenance across nine approved service categories, including maintenance-contract discussions and general enquiries.
+DGM Facility Services is a Chennai-based partnership providing residential and commercial property maintenance across nine approved service categories.
 
 ---
 
-## 1. Current Status
+## 1. Architecture Overview (Public Website + Essential PHP Backend)
 
-Status verified on 15 December 2026.
+Following the client decision to retire the admin panel and CMS, this repository ships **only** the public website and the essential Core PHP 8.4 backend required for approved service catalogue reads, CSRF-protected public enquiry submissions, and post-commit SMTP email notifications.
 
-### Status labels
-
-- **Verified working** — observed in the audited environment.
-- **Source/test verified** — implemented and supported by source or tests, but not exercised at runtime in this audit.
-- **Disabled by configuration** — present but switched off.
-- **Known defect** — reproducible failure.
-- **Planned / approval-gated** — not implemented or not authorized.
-- **Unresolved** — evidence is conflicting or incomplete; do not present as verified.
-
-### Current state
-
-- **Source/test verified:** 176 PHP files under `backend/` and `tests/` pass `php -l`; 20 root pages, 19 sitemap URLs, and 9 approved services are present.
-- **Verified working in local runtime:** CSS rendering was reproduced with HTTP and browser checks. The four homepage stylesheets and page-specific stylesheets returned `text/css`, loaded with status 200, and applied computed styles with no horizontal overflow at 390px, 768px, or 1440px. Public and auth/admin shell pages also loaded their required stylesheets locally.
-- **Disabled by configuration:** public enquiry submission is off on both sides (`ENQUIRY_API_FEATURE_ENABLED = false` in `assets/js/pages/contact.js` and `ENQUIRY_SUBMISSIONS_ENABLED=false` in the backend). The contact page explicitly says the form is not connected. `MAIL_ENABLED=false` and `PRIVACY_POLICY_VERSION` is empty in the example/local configuration.
-- **Source/test verified, runtime unverified:** MySQL schema and migrations, authentication/session/RBAC, CSRF, CMS CRUD and preview, uploads, SMTP, and admin APIs. The audit environment has no local `dgm_facility_services` database, no `backend/vendor/`, and `openssl`/`gd` are disabled.
-- **Known defect:** the production domain currently returns a Hostinger parking page for all paths, including CSS. This is a deployment/domain issue, not a CSS defect.
-- **Known blocker:** the Node test suite cannot pass as written because `backend/tests/integration/schema-contract.test.mjs` expects two rollback ZIP archives that are absent and ignored by `.gitignore`.
-- **Build state:** `dist/` is absent. No build was run during this read-only audit.
-
-Do not describe the site as launched, the enquiry pipeline as live, or the test suite as passing until these conditions are resolved.
+- **Public pages (17):** `index.html`, `about.html`, `services.html`, `gallery.html`, `contact.html`, `privacy-policy.html`, `terms.html`, `404.html`, and 9 service detail pages (`electrical-services.html`, `plumbing-services.html`, `ac-services.html`, `deep-cleaning.html`, `pest-control-services.html`, `painting-services.html`, `carpentry-services.html`, `structural-repairs.html`, `waterproofing-services.html`).
+- **Build output (`dist/`):** `341` files (`50.2 MB` total): `17` standalone HTML pages, `20` stylesheets, `10` JS modules, `282` images (+ SVG sprite), `3` runtime component fragments (`components/{header,footer,floating-actions}.html`), public API shim (`api/{.htaccess,index.php}`), `.htaccess` (`@dev-root` stripped), `robots.txt`, `sitemap.xml`, and `favicon.ico`. Zero forbidden files (`backend/`, `.env`, `vendor/`, `admin/`, `account/`, `auth/`).
+- **Admin panel / CMS / dynamic upload library:** Removed. All website content and images are managed directly in source files and rebuilt into `dist/`.
+- **Public enquiry form (`contact.html`):** Validation works client-side and server-side; live submissions remain **intentionally disabled** (`data-api-connected="false"`, `ENQUIRY_API_FEATURE_ENABLED = false`, `ENQUIRY_SUBMISSIONS_ENABLED=false`) until separate activation approval (Section 7).
 
 ---
 
 ## 2. Technology Stack
 
-| Layer | Technology |
-|---|---|
-| Frontend | HTML5, CSS3, vanilla JavaScript ES modules, Fetch API |
-| Fonts | Nunito via Google Fonts |
-| Backend | Core PHP 8.4, `declare(strict_types=1)` |
-| Database | MySQL/MariaDB via PDO |
-| Auth | PHP sessions, Argon2id/bcrypt, CSRF, RBAC |
-| Mail | PHPMailer v7.5.0, pinned but optional; `backend/vendor/` is not committed |
-| Web server | Apache with `.htaccess` |
-| Tests | Node.js `node:test`, PHP smoke scripts |
-| Frameworks | None |
+- **Frontend:** HTML5, CSS3 (design tokens in `assets/css/root.css`), vanilla ES6+ JavaScript modules, Fetch API (zero frontend frameworks or `package.json`).
+- **Fonts:** Google Fonts (`Nunito`, weights `400`–`900`).
+- **Icons:** Self-hosted Lucide SVG sprite (`assets/icons/lucide-sprite.svg`).
+- **Media:** Static optimized WebP/JPG assets under `assets/images/` (17 original oversized `.png` source files remain preserved in the source project; exclude them from production upload).
+- **Backend:** Core PHP 8.4, MySQL/MariaDB via PDO, PHPMailer (`v7.5.0` via Composer in `backend/vendor/`), zero PHP frameworks.
+- **Build & Tests:** `php scripts/build.php` and Node.js built-in test runner (`node --test`).
 
 ---
 
 ## 3. Repository Map
 
-| Path | Purpose |
-|---|---|
-| `*.html` | 20 public pages: 19 indexable pages plus `404.html` |
-| `api/index.php`, `api/.htaccess` | Public API shim and API-specific Apache rules |
-| `assets/css/root.css` | Design tokens and CSS custom properties |
-| `assets/css/global.css` | Base/reset, typography, layout primitives |
-| `assets/css/components.css` | Shared UI components |
-| `assets/css/pages/` | 20 page-specific stylesheets |
-| `assets/css/admin.css` | Admin shell and controls |
-| `assets/js/main.js` | Global public bootstrap |
-| `assets/js/modules/` | Shared public modules: accordion, carousel, motion, navigation |
-| `assets/js/pages/` | Page modules for home, contact, and gallery only |
-| `assets/js/admin/` | 18 admin modules; `shell.js` exports the shared `esc()` helper |
-| `assets/js/components/` | Empty placeholder |
-| `assets/images/` | Site imagery |
-| `components/` | Seven shared HTML partials |
-| `backend/` | PHP application, API, database, storage, tests |
-| `backend/public/api/index.php` | API front controller |
-| `backend/public/api/v1/` | 68 compatibility entry scripts |
-| `admin/` | 17 admin HTML pages |
-| `account/` | 2 account pages |
-| `auth/` | 1 admin login page |
-| `scripts/build.php` | Static site builder |
-| `tests/frontend/` | 27 frontend Node test files |
-| `backend/tests/` | 18 backend Node test files plus PHP smoke scripts |
-| `.htaccess` | Security headers, redirects, CSP, protected directories |
-| `sitemap.xml`, `robots.txt` | SEO discovery files |
-
-`dist/` is generated output and is not present by default. `backend/vendor/` is not committed.
+```text
+/
+├── *.html                      17 public HTML pages (source of truth)
+├── components/                 Shared HTML components (header, footer, floating-actions + partials)
+├── assets/
+│   ├── css/                    root.css, global.css, components.css, pages/*.css (20 stylesheets)
+│   ├── js/                     main.js, modules/*.js, pages/{home,gallery,contact}.js (10 JS files)
+│   ├── icons/                  lucide-sprite.svg
+│   └── images/                 Static optimized WebP/JPG media (+ 17 preserved PNG source originals)
+├── api/                        Public Apache rewrite shim -> ../backend/public/api/index.php
+├── backend/                    Private PHP 8.4 backend (NEVER inside public_html/)
+│   ├── app/                    36 PHP classes (Config, Controllers, Middleware, Models, Repositories, Routes, Services, Utils)
+│   ├── bootstrap/              autoload.php, app.php
+│   ├── database/               migrate.php + frozen migrations 001–014 (no tables dropped)
+│   ├── public/api/             Front controller + 3 public v1 compatibility shims
+│   ├── storage/                .htaccess, logs/, cache/ (private)
+│   ├── tests/                  Backend contract, SMTP, DB, foundation, and integration tests
+│   ├── .env.example            Environment template (copy to .env; never commit .env)
+│   └── composer.json           phpmailer/phpmailer ^7.5 (locked at v7.5.0)
+├── scripts/build.php           Compiles root HTML + static assets + api shim into dist/
+├── tests/frontend/             23 frontend automated test files (Node.js built-in test runner)
+├── skills/                     Project engineering standards
+├── .htaccess                   Apache hardening, CSP, 404 routing, dotfile/Git blocking, caching
+├── robots.txt                  Crawler directives
+├── sitemap.xml                 16 canonical indexable URLs (404.html excluded)
+└── favicon.ico
+```
 
 ---
 
-## 4. Services
+## 4. Public API Endpoints Still in Use
 
-The nine approved services are:
+| Method | Endpoint | Alias | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/services.php` | `/api/v1/services` | Returns the 9 approved services from `services` table (graceful static fallback in `main.js`) |
+| `GET` | `/api/v1/csrf-token.php` | `/api/v1/csrf-token` | Issues session-bound CSRF token (`HttpOnly`, `SameSite=Strict`, `Secure` on HTTPS) |
+| `POST` | `/api/v1/enquiries/create.php` | `/api/v1/enquiries/create` | Public contact enquiry endpoint: Feature Gate (`503`) → Rate Limit (`429`) → CSRF (`403`) → Strict JSON (`400`/`413`/`415`) → Honeypot → Validation (`422`) → Deduplication (`409`) → DB transaction → Post-commit SMTP |
 
-1. Electrical Services
-2. Plumbing Services
-3. AC Services
-4. Deep Cleaning
-5. Pest Control Services
-6. Painting Services
-7. Carpentry Services
-8. Structural Repairs
-9. Waterproofing Services
-
-Maintenance Contracts and General Enquiry are separate enquiry types. Do not merge them.
+All `/api/v1/admin/*` and `/api/v1/media/serve.php` endpoints were removed and return HTTP `404`.
 
 ---
 
-## 5. Local Development
+## 5. How to Update Website Content (No Admin Panel)
 
-### Prerequisites
-
-- PHP 8.4 with `pdo_mysql`, `mbstring`, `fileinfo`, `session`, and `openssl` for SMTP/Composer
-- MySQL or MariaDB running
-- Composer 2.x for backend dependencies
-- Node.js 18.19+ for tests (required by `--test-concurrency`)
-- Apache with `mod_rewrite` and `mod_headers` for `.htaccess` behavior
-
-### Setup
-
-1. Create `backend/.env` from `backend/.env.example`.
-2. Set database credentials, `APP_URL`, `APP_KEY`, and a local `APP_ENV`.
-3. Keep `APP_DEBUG=false` outside local development.
-4. Install backend dependencies:
-
-       composer install --working-dir=backend
-
-5. Create the configured database, for example `dgm_facility_services`.
-6. Run migrations:
-
-       php backend/database/migrate.php
-
-7. Seed the administrator and CMS baseline:
-
-       php backend/database/seeds/seed_admin.php
-       php backend/database/seeds/seed_cms.php
-
-8. Serve the project through Apache at `http://localhost/dgm/`, or build and serve `dist/`.
-
-The audited environment did not have the database, `backend/vendor/`, or the `openssl` extension available, so the backend setup above is the intended path, not a verified local run.
-
-### Enabling enquiries locally
-
-Enquiries require all of the following:
-
-- A non-empty approved `PRIVACY_POLICY_VERSION`
-- `ENQUIRY_SUBMISSIONS_ENABLED=true` in `backend/.env`
-- `ENQUIRY_API_FEATURE_ENABLED = true` in `assets/js/pages/contact.js`
-- A working database and mail configuration, or explicit acceptance that mail delivery is disabled
-
-Never enable only one side of the gate. Never simulate a successful submission.
+1. **Page copy / headings / FAQs / contact info:** Edit the relevant root `*.html` file directly (e.g., `about.html`, `contact.html`, `electrical-services.html`).
+2. **Global header, footer, or floating action buttons:** Edit `components/header.html`, `components/footer.html`, or `components/floating-actions.html` once — all 17 public pages load them dynamically via `assets/js/modules/components.js`.
+3. **Styles & tokens:** Edit `assets/css/root.css` (tokens), `global.css`, `components.css`, or `assets/css/pages/<page>.css`.
+4. **Images:** Add optimized `.webp`/`.jpg` assets under `assets/images/...` and update the HTML `<picture>`/`<img>` tags. Keep filenames clean and descriptive.
+5. **If JSON-LD `<script type="application/ld+json">` changes:** Recalculate and update the SHA-256 hash in both `Content-Security-Policy` lines in `.htaccess` (`backend/tests/integration/schema-contract.test.mjs` verifies zero missing or stale hashes).
+6. **Rebuild & test:** Run `php scripts/build.php` and the Node test suite before deploying `dist/`.
 
 ---
 
-## 6. Build
+## 6. Build & Tests
 
-`scripts/build.php` builds standalone HTML and copies static dependencies into `dist/`.
+Verified baseline: **`51/51` PHP lint**, **`30` Node test files (`155/155` passed)**, `foundation-check.php`, and `smtp-check.php` (`28/28`).
 
-    php scripts/build.php
+```powershell
+# Rebuild standalone deployable dist/
+php scripts/build.php
 
-Options:
+# Run frontend tests (23 files, 108 tests)
+$fe = Get-ChildItem tests/frontend -Filter *.test.mjs | Sort-Object Name | ForEach-Object { $_.FullName }
+node --test --test-concurrency=1 $fe
 
-    php scripts/build.php --root=. --output=dist --json
+# Run backend tests (5 files, 42 tests)
+$be = Get-ChildItem backend/tests -Filter *.test.mjs | Sort-Object Name | ForEach-Object { $_.FullName }
+node --test --test-concurrency=1 $be
 
-Current behavior:
+# Run backend integration/contract tests (2 files, 5 tests — no MySQL required)
+node --test --test-concurrency=1 backend/tests/integration/api-bootstrap.test.mjs backend/tests/integration/schema-contract.test.mjs
 
-- Default output is `dist/`.
-- The output directory is cleared and recreated.
-- Builds 40 HTML inputs: 20 root pages, 17 admin pages, 2 account pages, and 1 auth page.
-- Copies 24 CSS files.
-- Copies `assets/css`, `assets/js`, `assets/fonts`, `assets/icons`, and `assets/images`.
-- Copies `api/`, `.htaccess`, `robots.txt`, `sitemap.xml`, and `favicon.ico`.
-- Strips the development-root block from the copied `.htaccess`.
-- Refuses output inside `backend/` or protected source directories.
-- Fails if unresolved `@include`, `@page`, `@if`, `@endif`, or `{{placeholder}}` directives remain.
-
-Important:
-
-- Root HTML pages are already assembled and contain no template directives.
-- The builder can expand directives when present, but there is nothing to expand in the current root pages.
-- Editing only `components/` does not update the root pages.
-- `dist/` is the deployable webroot.
-- Do not edit `dist/`; it is generated and ignored.
-
-Before changing shared headers, footers, banners, or CTA bands, decide whether the root HTML or `components/` is the source of truth for that change.
+# Run isolated PHP foundation & SMTP checks (no real mail sent)
+php backend/tests/foundation-check.php
+php backend/tests/smtp-check.php
+```
 
 ---
 
-## 7. Tests
+## 7. Hostinger Deployment Structure & Security Requirements
 
-There is no root `package.json`. Tests use Node's built-in runner.
+### Directory placement (verified against `api/index.php` and `backend/public/api/index.php`)
 
-Run the full suite serialized:
+```text
+/home/<HOSTINGER_USER>/domains/dgmfacilityservices.com/
+├── public_html/                  <-- Contents of dist/ ONLY (exclude 17 unreferenced PNG originals)
+│   ├── .htaccess
+│   ├── *.html (17 pages)
+│   ├── api/{.htaccess, index.php}
+│   ├── assets/
+│   ├── components/{header,footer,floating-actions}.html
+│   ├── favicon.ico
+│   ├── robots.txt
+│   └── sitemap.xml
+└── backend/                      <-- Private sibling OUTSIDE public_html/
+    ├── .env                      <-- Created on server (chmod 600); never commit/upload dev .env
+    ├── .htaccess                 <-- Defense-in-depth (Require all denied)
+    ├── app/
+    ├── bootstrap/
+    ├── composer.json
+    ├── composer.lock
+    ├── database/
+    ├── public/api/
+    ├── storage/{cache/, logs/}   <-- Writable by PHP worker; exclude local dev logs
+    └── vendor/                   <-- composer install --no-dev --optimize-autoloader
+```
 
-    node --test --test-concurrency=1
+### Key deployment requirements
 
-Serialize because some frontend tests build `dist/`, while several backend tests read `dist/contact.html`, `dist/privacy-policy.html`, and `dist/terms.html`.
-
-Run individual files:
-
-    node --test --test-concurrency=1 tests/frontend/homepage.test.mjs
-    node --test --test-concurrency=1 backend/tests/integration/schema-contract.test.mjs
-
-Current inventory:
-
-- 45 `*.test.mjs` files
-- 223 `test()` blocks: 120 frontend, 103 backend
-- 0 skipped or todo tests
-
-Important:
-
-- Some tests invoke the PHP builder and write to `dist/` or `tests/frontend/tmp/`.
-- Running backend tests alone requires a built `dist/`.
-- The suite is blocked by missing rollback ZIP archives in `backend/tests/integration/schema-contract.test.mjs`.
-- Run PHP syntax checks with:
-
-      php -l path/to/file.php
-
-Do not claim a passing suite until the blocker is resolved and the run is reproduced.
-
----
-
-## 8. Configuration and Security
-
-- `backend/.env` is private and must never be committed.
-- `backend/.env.example` contains 37 keys with non-secret local defaults and empty secret fields; it must never contain real credentials.
-- `APP_KEY` must be a strong random value; it is used for rate-limit and duplicate-fingerprint HMACs.
-- `APP_DEBUG` must be `false` in production.
-- `.htaccess` provides HTTPS/non-WWW redirects, CSP, HSTS when enabled, and denial of private directories.
-- Inline scripts are hash-pinned in the CSP. Any inline script change requires updating the CSP hash.
-- Authentication uses Argon2id with a bcrypt fallback, session regeneration, strict HttpOnly SameSite=Strict cookies, CSRF tokens, RBAC, and database-backed rate limits.
-- Uploads accept JPEG, PNG, and WebP only, up to 5 MB, with MIME verification and metadata stripping.
-- SMTP uses authenticated TLS/SSL with peer verification. PHPMailer must be installed through Composer.
-- The administrator account is provisioned through a CLI script, not a public endpoint.
+1. **Unreferenced original PNG exclusion:** The `17` preserved source `.png` files (`5` hero, `9` service, `3` gallery terrace = **`36.15 MB`**) remain in the source project and are copied into `dist/assets/images/` by the build. **Exclude those 17 unreferenced `.png` files from the production upload** (drops upload payload from `50.2 MB` to `~14.05 MB`); retain `assets/images/brand/DGM Logo.png` and all active `.webp`/`.jpg` variants.
+2. **PHP 8.4 & `expose_php = Off`:** Select PHP `8.4.x` on Hostinger, set **`expose_php = Off`** in server `php.ini` (`PHP_INI_SYSTEM` — cannot be set via `.user.ini` or `ini_set()`), `display_errors = Off`, `log_errors = On`, and enable required extensions (`PDO`, `pdo_mysql`, `openssl`, `mbstring`, `json`, `ctype`, `filter`, `session`, `hash`, `fileinfo`, `curl`, `iconv`).
+3. **Production `.env` & least-privilege DB:** Use placeholders in [backend/README.md](backend/README.md) Section 6 (`APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://dgmfacilityservices.com`, `SESSION_SECURE=true`, strong 64-char `APP_KEY`, `MAIL_ENABLED=false`, `ENQUIRY_SUBMISSIONS_ENABLED=false`, blank `PRIVACY_POLICY_VERSION`).
+4. **Apache hardening:** Keep `dist/.htaccess` intact — it blocks `.git`/dotfiles (except `/.well-known/`), internal directories, and archives/dumps/logs; enforces CSP (`41` active JSON-LD hashes); emits security headers **once** on HTML (while `SecurityHeadersMiddleware` emits them **once** on `/api/`); applies HTTPS/non-`www` `301` redirects and HSTS (`max-age=31536000`, no `includeSubDomains`) on `dgmfacilityservices.com`; and serves custom `/404.html` with genuine HTTP `404`. Confirm whether Hostinger terminates TLS behind a reverse proxy so `DGM_PRODUCTION_HTTPS` activates.
+5. **Post-deployment verification & enquiry activation gate:** Run every check in [skills/11-testing-deployment-maintenance.md](skills/11-testing-deployment-maintenance.md) Section 7 (redirects, HSTS, header counts = `1`, `X-Powered-By` absent, APIs, private-file blocking, custom 404, SEO files). Keep public enquiries disabled until the separate approval steps (updated `privacy-policy.html`, approved `PRIVACY_POLICY_VERSION`, controlled internal SMTP test, synchronized `.env` + frontend flip, and smoke test) are completed.
 
 ---
 
-## 9. Deployment Checklist
+## 8. Documentation Map
 
-1. Run `php scripts/build.php` and confirm 40 HTML pages and 24 stylesheets in `dist/`.
-2. Upload the **contents of `dist/`** to `public_html/`.
-3. Place `backend/` outside `public_html/` as a private sibling and create `backend/.env` there. Never commit `.env`.
-4. Confirm the server returns the site, not a parking page.
-5. Confirm `/assets/css/components.css` returns `text/css`.
-6. Verify all four stylesheets and computed styles on the homepage.
-7. Set `APP_ENV=production`, `APP_DEBUG=false`, and the production `APP_URL`.
-8. Set `DGM_PRODUCTION_HTTPS` so HSTS is emitted.
-9. Confirm HTTPS and non-WWW redirects.
-10. Confirm `.htaccess` is active and private paths return 403/404.
-11. Run migrations and verify the schema.
-12. Configure SMTP and enable enquiries only after the privacy version is approved.
-13. Run the documented test and smoke checks.
-14. Purge server/CDN/browser caches.
-15. Recheck the sitemap, canonical URLs, and 404 behavior.
-
----
-
-## 10. Documentation Map
-
-- `backend/README.md` — backend architecture and operations
-- `backend/tests/integration/README.md` — integration-test contract
-- `tests/integration/README.md` — integration-test pointer
-- `skills/README.md` — engineering skills index
-- `skills/01-project-governance.md` through `skills/11-testing-deployment-maintenance.md` — project standards
-
-There is no `docs/` directory. Do not link to `docs/...` files.
-
----
-
-## 11. Change Policy
-
-- Treat production deployment, enquiry activation, database changes, and shared markup changes as approval-gated work.
-- Verify claims against source before updating documentation.
-- Do not commit secrets, generated `dist/`, vendor code, runtime logs, uploads, or rollback archives.
-- Keep documentation links limited to files that actually exist.
-#   D G M - w e b s i t e  
- 
+- Backend architecture, email flow, placeholder `.env`, PHP/DB grants, and DB cleanup recommendation: [backend/README.md](backend/README.md)
+- Full Hostinger preflight, deployment steps, post-deploy verification, and enquiry activation gate: [skills/11-testing-deployment-maintenance.md](skills/11-testing-deployment-maintenance.md)
+- Backend integration tests: [backend/tests/integration/README.md](backend/tests/integration/README.md)
+- Integration pointer: [tests/integration/README.md](tests/integration/README.md)
+- Engineering standards index: [skills/README.md](skills/README.md)

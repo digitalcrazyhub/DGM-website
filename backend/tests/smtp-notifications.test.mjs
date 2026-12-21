@@ -171,12 +171,10 @@ test('Database-first delivery commits enquiry BEFORE SMTP, tracks email_notified
   assert.ok(insertIdx !== -1 && notifyCallIdx !== -1 && notifyCallIdx > insertIdx, 'SMTP must execute strictly after DB commit');
   assert.match(service, /private function notifyAfterCommit\(Enquiry \$savedEnquiry\): void[\s\S]*?catch \(Throwable \$exception\)/);
 
-  // api.php wires SmtpMailerService and an explicit, capability-gated retry route.
+  // api.php wires SmtpMailerService for post-commit notification delivery and exposes no admin routes.
   assert.match(routes, /new EnquiryEmailTemplate\(\)/);
   assert.match(routes, /new SmtpMailerService\(\$mailConfig, \$appConfig, \$emailTemplate, \$logger\)/);
-  assert.match(routes, /enquiry-mail-retry\.php/);
-  assert.match(routes, /enquiries\.retry_mail/);
-  assert.doesNotMatch(routes, /\/admin\/users/i);
+  assert.doesNotMatch(routes, /\/admin\//i);
 
   // Public API response still exposes zero SMTP diagnostics or secrets
   const confirmMatch = model.match(/public function toPublicConfirmation\(\): array[\s\S]*?return\s*\[([\s\S]*?)\];/);
