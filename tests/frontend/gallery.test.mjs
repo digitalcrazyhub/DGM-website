@@ -6,6 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 import {
   APPROVED_GALLERY_CATEGORIES,
+  FACILITY_SERVICE_CATEGORY,
+  FACILITY_SERVICE_GALLERY_IMAGES,
+  FACILITY_SERVICE_IMAGE_DIR,
+  formatFacilityImageTitle,
   resolveCategoryFilter,
   getNextLightboxIndex,
 } from '../../assets/js/pages/gallery.js';
@@ -243,4 +247,37 @@ test('public/gallery.html enforces strict authenticity, safety boundaries, zero 
   assert.match(mainHtml, /qualified structural engineer/i);
   assert.match(mainHtml, /never be assumed harmless/i);
   assert.match(mainHtml, /do not imply guaranteed or permanent leak outcomes/i);
+});
+
+test('Facility Service gallery category uses exact folder images via JS data without hardcoding cards in HTML', () => {
+  const html = fs.readFileSync(GALLERY_HTML_PATH, 'utf8');
+  assert.equal(FACILITY_SERVICE_CATEGORY, 'facility-service');
+  assert.equal(FACILITY_SERVICE_IMAGE_DIR, 'assets/images/facility service/');
+
+  const diskDir = path.join(PUBLIC_DIR, 'assets', 'images', 'facility service');
+  const diskFiles = fs.readdirSync(diskDir).filter((name) => /\.(webp|jpe?g|png|avif)$/i.test(name)).sort();
+  assert.deepEqual(
+    FACILITY_SERVICE_GALLERY_IMAGES.map((entry) => entry.filename).sort(),
+    diskFiles,
+    'FACILITY_SERVICE_GALLERY_IMAGES must match exact files in assets/images/facility service/'
+  );
+
+  const uniqueNames = new Set(FACILITY_SERVICE_GALLERY_IMAGES.map((entry) => entry.filename));
+  assert.equal(uniqueNames.size, FACILITY_SERVICE_GALLERY_IMAGES.length, 'No duplicate Facility Service entries');
+
+  for (const entry of FACILITY_SERVICE_GALLERY_IMAGES) {
+    assert.equal(entry.category, 'facility-service');
+    const full = path.join(diskDir, entry.filename);
+    assert.equal(fs.existsSync(full), true, `Missing image on disk: ${entry.filename}`);
+    assert.ok(fs.statSync(full).size > 0, `Empty image on disk: ${entry.filename}`);
+    assert.ok(entry.width > 0 && entry.height > 0);
+  }
+
+  assert.equal(formatFacilityImageTitle('Team meeting.webp'), 'Team Meeting');
+  assert.equal(formatFacilityImageTitle('Lobby Sky Cleaning in Progress.webp'), 'Lobby Sky Cleaning in Progress');
+  assert.equal(formatFacilityImageTitle('STP and WTP Plant Room Cleaning.webp'), 'STP and WTP Plant Room Cleaning');
+  assert.equal(formatFacilityImageTitle('site_work18-573x630.webp'), 'Site Work18 573x630');
+
+  assert.match(html, /data-gallery2-filter="facility-service"[\s\S]*?>\s*<span class="gallery2-filter-name">Facility Service<\/span>\s*<span class="gallery2-filter-count">19<\/span>/);
+  assert.doesNotMatch(html, /assets\/images\/facility(?:%20|\s)service\//i, 'Facility Service cards must be rendered from JS data, not hardcoded into gallery.html');
 });

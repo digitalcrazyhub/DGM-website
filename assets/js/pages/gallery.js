@@ -24,12 +24,106 @@ export const APPROVED_GALLERY_CATEGORIES = Object.freeze([
 
 const VALID_SLUGS = new Set(['all', ...APPROVED_GALLERY_CATEGORIES.map((c) => c.slug)]);
 
+export const FACILITY_SERVICE_CATEGORY = 'facility-service';
+export const FACILITY_SERVICE_IMAGE_DIR = 'assets/images/facility service/';
+
+export const FACILITY_SERVICE_GALLERY_IMAGES = Object.freeze([
+  { filename: 'Balcony Glass Cleaning Work.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Club House Theatre Vacuum Cleaning Work.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Club House Wallpaper Cleaning Work.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Garbage Box Washing Cleaning Work.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Garbage Removal Cleaning Work.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'L1 Restroom Cleaning.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Lobby Sky Cleaning in Progress.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Mop Cleaning Work.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Mop Cleaning Work2.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Mop Cleaning Work3.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Outer Area Pillar Mopping Cleaning Work.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Outer Area Water Body Cleaning.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Party Hall Kitchen Wall Cleaning Work.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'STP and WTP Plant Room Cleaning.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Single Disc Auto Scrubbing Cleaning Work.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Team meeting.webp', width: 567, height: 616, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Yoga Desk Mirror Cleaning Work.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'Yoga Desk Mopping Cleaning Work.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+  { filename: 'site_work18-573x630.webp', width: 573, height: 630, category: FACILITY_SERVICE_CATEGORY },
+]);
+
+const TITLE_LOWERCASE_WORDS = new Set(['and', 'in', 'of', 'the', 'to', 'for', 'on', 'at']);
+const TITLE_PRESERVE_UPPER = new Set(['STP', 'WTP', 'L1']);
+
+/**
+ * Converts a filename into a readable title-cased heading without inventing text.
+ * @param {string} filename
+ * @returns {string}
+ */
+export function formatFacilityImageTitle(filename) {
+  const withoutExt = String(filename ?? '').replace(/\.[^.]+$/, '');
+  const words = withoutExt
+    .replace(/[-_]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  return words
+    .map((word, index) => {
+      const upper = word.toUpperCase();
+      if (TITLE_PRESERVE_UPPER.has(upper)) return upper;
+      const lower = word.toLowerCase();
+      if (index > 0 && TITLE_LOWERCASE_WORDS.has(lower)) return lower;
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(' ');
+}
+
+function createFacilityServiceCard(entry) {
+  const title = formatFacilityImageTitle(entry.filename);
+  const src = encodeURI(`${FACILITY_SERVICE_IMAGE_DIR}${entry.filename}`);
+
+  const article = document.createElement('article');
+  article.className = 'c-gal-card';
+  article.setAttribute('data-gallery-source', 'facility-service');
+
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'c-gal-card__trigger';
+  button.setAttribute('data-lightbox-trigger', '');
+  button.setAttribute('data-item-category', entry.category);
+  button.setAttribute('data-title', title);
+  button.setAttribute('data-full-src', src);
+  button.setAttribute('data-alt', title);
+  button.setAttribute('aria-label', `Enlarge image: ${title}`);
+
+  const picture = document.createElement('picture');
+  const img = document.createElement('img');
+  img.className = 'c-gal-card__img';
+  img.src = src;
+  img.alt = title;
+  img.width = entry.width;
+  img.height = entry.height;
+  img.loading = 'lazy';
+  img.decoding = 'async';
+
+  picture.appendChild(img);
+  button.appendChild(picture);
+
+  const heading = document.createElement('h3');
+  heading.className = 'c-gal-card__title';
+  heading.textContent = title;
+
+  article.appendChild(button);
+  article.appendChild(heading);
+  return article;
+}
+
 function initializeUnifiedGalleryLayout() {
   const root = document.querySelector('[data-gallery2-root]');
   if (!root) return;
 
   const grid = root.querySelector('[data-gallery2-grid]');
-  const cards = Array.from(document.querySelectorAll('.c-gal-card'));
+  const existingCards = Array.from(document.querySelectorAll('.c-gal-card'));
+  const facilityCards = FACILITY_SERVICE_GALLERY_IMAGES.map(createFacilityServiceCard);
+  const cards = [...existingCards, ...facilityCards];
 
   for (const card of cards) {
     grid.appendChild(card);
