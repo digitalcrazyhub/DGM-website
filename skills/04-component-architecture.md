@@ -2,7 +2,8 @@
 
 **Applies to:** `components/`, root HTML pages, `scripts/build.php`, and shared headers/footers/banners/CTAs.
 
-> **Architecture Update (21 December 2026):** CMS preview rendering and admin/account/auth shells were removed. `scripts/build.php` builds only the 17 root public HTML pages into `dist/`. References below to CMS preview or admin pages are historical only.
+> **Architecture Update (21 December 2026):** CMS preview rendering and admin/account/auth shells were removed. `scripts/build.php` builds only the 17 root public HTML pages into `dist/`. References below to CMS preview or admin pages are historical only.  
+> **Visual Redesign Note (23 December 2026):** Shared components follow the **Soft Card UI** specification in `skills/02-ui-ux-design.md` (`Poppins`, pill buttons, floating translucent pill header over homepage hero, solid bar elsewhere, `navy-950` footer, separate-row one-open accordion with circular arrow button, `--tray` card wrappers).
 
 ---
 

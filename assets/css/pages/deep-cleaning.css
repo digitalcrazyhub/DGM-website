@@ -1,22 +1,15 @@
 /* ==========================================================================
    DGM Facility Services — Deep Cleaning Services Stylesheet
-   File: assets/css/pages/deep-cleaning.css
+   Design system: Soft Card UI (skills/02-ui-ux-design.md)
    Depends strictly on: root.css -> global.css -> components.css
-   Tailors sanitation/deep-cleaning brief, hairline checklist & 5-situation layout.
    ========================================================================== */
 
 .p-service-intro .c-service-summary {
-  background-color: var(--color-white);
-  border-top-color: var(--color-gold-500);
-  box-shadow: var(--shadow-sm);
+  background-color: var(--surface);
+  box-shadow: var(--shadow);
 }
 
-.c-scope-card {
-  background-color: var(--color-white);
-  border-top-color: var(--color-navy-900);
-}
-
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .c-situation-card--wide-tablet {
     grid-column: 1 / -1;
   }
@@ -37,16 +30,10 @@
   }
 }
 
-.c-situation-card {
-  border-left-color: var(--color-gold-500);
-}
-
-.p-scope-disclaimer {
-  border-left-color: var(--color-blue-600);
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .c-related-card,
   .c-related-card:hover .c-related-card__img {
+    transition: none;
     transform: none;
   }
 }

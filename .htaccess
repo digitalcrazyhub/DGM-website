@@ -44,7 +44,7 @@ ErrorDocument 404 /404.html
 
   # Block internal application and source support directories if project root is ever served directly.
   # components/ contains public HTML fragments fetched by the shared frontend shell.
-  RewriteRule ^(?:backend|database|docs|scripts|skills|tests)(?:/|$) - [F,L,NC]
+  RewriteRule ^(?:backend|database|docs?|scripts|skills|tests)(?:/|$) - [F,L,NC]
 
   # Block direct web access to archive, database dump, log, and backup files (including path-suffix attempts).
   RewriteRule \.(?:zip|tar|gz|tgz|7z|rar|bz2|sql|log|bak|old|orig|tmp|swp)(?:/|$) - [F,L,NC]
@@ -75,7 +75,7 @@ ErrorDocument 404 /404.html
 # Detect HTTPS requests on the canonical production domain; XAMPP and local
 # HTTP development hosts stay unaffected. Deliberately omit includeSubDomains on HSTS.
 <IfModule mod_setenvif.c>
-  SetEnvIfExpr "%{HTTPS} == 'on' && %{HTTP_HOST} =~ m#^(www\.)?dgmfacilityservices\.com$#i" DGM_PRODUCTION_HTTPS
+  SetEnvIfExpr "(%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} =~ m#^https$#i) && %{HTTP_HOST} =~ m#^(www\.)?dgmfacilityservices\.com$#i" DGM_PRODUCTION_HTTPS
 </IfModule>
 
 <FilesMatch "\.html$">

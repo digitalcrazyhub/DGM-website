@@ -1,21 +1,15 @@
 /* ==========================================================================
    DGM Facility Services — Waterproofing Services Stylesheet
-   File: assets/css/pages/waterproofing-services.css
+   Design system: Soft Card UI (skills/02-ui-ux-design.md)
    Depends strictly on: root.css -> global.css -> components.css
-   Tailors moisture-barrier inspection layout & multi-point safety list styling.
    ========================================================================== */
 
 .p-service-intro .c-service-summary {
-  border-top: 2px solid var(--color-blue-700);
-  background-color: var(--color-white);
-  box-shadow: var(--shadow-sm);
+  background-color: var(--surface);
+  box-shadow: var(--shadow);
 }
 
-.c-scope-card {
-  border-top: 2px solid var(--color-blue-700);
-}
-
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .c-situation-card--wide-tablet {
     grid-column: 1 / -1;
   }
@@ -36,16 +30,10 @@
   }
 }
 
-.c-situation-card {
-  border-left-color: var(--color-blue-700);
-}
-
-.c-process-step:nth-child(odd) {
-  background-color: var(--color-surface-50);
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .c-related-card,
   .c-related-card:hover .c-related-card__img {
+    transition: none;
     transform: none;
   }
 }

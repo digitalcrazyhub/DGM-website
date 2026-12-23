@@ -1,5 +1,6 @@
 /* ==========================================================================
    DGM Facility Services — Global Base, Reset & Layout System (Layer 2)
+   Design system: Soft Card UI (skills/02-ui-ux-design.md)
    Depends strictly on: assets/css/root.css
    ========================================================================== */
 
@@ -11,7 +12,7 @@
 }
 
 html {
-  font-family: var(--font-body);
+  font-family: var(--font);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
@@ -20,12 +21,12 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  font-family: var(--font-body);
+  font-family: var(--font);
   font-size: var(--text-body);
   font-weight: var(--font-weight-regular);
   line-height: var(--leading-body);
-  color: var(--text-color, var(--color-text-primary));
-  background-color: var(--color-surface-0);
+  color: var(--ink);
+  background-color: var(--surface);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -112,91 +113,84 @@ address {
 }
 
 ::selection {
-  background-color: var(--color-navy-900);
+  background-color: var(--deep);
   color: var(--color-white);
 }
 
-/* ---- 2. Editorial Typography Hierarchy ---- */
+/* ---- 2. Soft Card UI Typography Hierarchy (Weight 500, LH 1.2, Sentence Case) ---- */
 h1,
 h2,
 h3,
 h4,
 h5,
 h6 {
-  font-family: var(--font-heading);
-  color: var(--heading-color, var(--color-navy-900));
-  font-weight: var(--font-weight-bold);
+  font-family: var(--font);
+  color: var(--ink);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.2;
 }
 
 h1 {
   font-size: var(--text-h1);
-  line-height: var(--leading-h1);
-  font-weight: var(--font-weight-extrabold);
   letter-spacing: var(--tracking-tight);
   text-wrap: balance;
 }
 
 h2 {
   font-size: var(--text-h2);
-  line-height: var(--leading-h2);
-  font-weight: var(--font-weight-extrabold);
   letter-spacing: var(--tracking-heading);
   text-wrap: balance;
 }
 
 h3 {
   font-size: var(--text-h3);
-  line-height: var(--leading-h3);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
 }
 
 h4 {
   font-size: var(--text-h4);
-  line-height: var(--leading-h4);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: -0.01em;
 }
 
 h5 {
   font-size: var(--text-h5);
-  line-height: 1.4;
-  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
 }
 
 h6 {
   font-size: var(--text-h6);
-  line-height: 1.4;
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-eyebrow);
-  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+.t-accent {
+  color: var(--accent);
 }
 
 .t-lead {
   font-size: var(--text-lead);
+  font-weight: var(--font-weight-regular);
   line-height: var(--leading-lead);
-  color: var(--color-text-secondary);
-  max-width: var(--measure-lead);
+  color: var(--muted);
 }
 
 .t-body {
   font-size: var(--text-body);
+  font-weight: var(--font-weight-regular);
   line-height: var(--leading-body);
-  color: var(--color-text-primary);
+  color: var(--ink);
   max-width: var(--measure-body);
 }
 
 .t-sm {
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
-  color: var(--color-text-secondary);
+  color: var(--muted);
 }
 
 .t-xs {
   font-size: var(--text-xs);
   line-height: 1.45;
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+  color: var(--muted);
 }
 
 .t-tabular {
@@ -208,9 +202,10 @@ h6 {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  color: var(--color-blue-600);
-  font-weight: var(--font-weight-bold);
+  gap: var(--s2);
+  color: var(--accent);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
   text-decoration: none;
   transition: color var(--dur-fast) var(--ease-standard);
 }
@@ -230,7 +225,7 @@ h6 {
 
 .c-link:hover,
 .c-link:focus-visible {
-  color: var(--color-blue-700);
+  color: var(--accent-hover);
 }
 
 .c-link:hover::after,
@@ -241,17 +236,17 @@ h6 {
 /* ---- 4. Accessibility & Focus States ---- */
 .skip-link {
   position: fixed;
-  top: var(--space-3);
-  left: var(--space-3);
+  top: var(--s3);
+  left: var(--s3);
   z-index: var(--z-skip);
-  padding: var(--space-3) var(--space-5);
-  background-color: var(--color-navy-900);
+  padding: var(--s3) var(--s6);
+  background-color: var(--deep);
   color: var(--color-white);
-  font-weight: var(--font-weight-bold);
+  font-weight: var(--font-weight-medium);
   font-size: var(--text-sm);
-  border-radius: var(--border-radius-base);
+  border-radius: var(--r-pill);
   text-decoration: none;
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow);
   transform: translateY(-200%);
   transition: transform var(--dur-fast) var(--ease-standard);
 }
@@ -287,7 +282,7 @@ h6 {
   outline-offset: var(--focus-ring-offset);
 }
 
-/* ---- 5. SVG Icon Scale ---- */
+/* ---- 5. SVG Icon Scale (Outline, 2px Stroke) ---- */
 .c-icon {
   display: inline-block;
   width: 1.25rem;
@@ -295,7 +290,7 @@ h6 {
   flex-shrink: 0;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.75;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -310,7 +305,7 @@ h6 {
   height: 1.5rem;
 }
 
-/* ---- 6. Containers & Architectural Sections ---- */
+/* ---- 6. Containers & Generous Section Spacing (1200px, 96px / 56px) ---- */
 .l-container {
   width: 100%;
   max-width: var(--container-xl);
@@ -327,17 +322,16 @@ h6 {
 }
 
 .l-section {
-  padding-block: var(--space-12);
+  padding-block: var(--section-space);
 }
 
 .l-section--tinted {
-  background-color: var(--bg-light, var(--color-surface-50));
-  border-block: 1px solid var(--color-border-200);
+  background-color: var(--tray);
 }
 
 .l-section--navy {
-  background-color: var(--primary-color, var(--color-navy-900));
-  color: var(--color-text-on-navy);
+  background-color: var(--deep);
+  color: var(--color-white);
 }
 
 .l-section--navy h1,
@@ -347,19 +341,7 @@ h6 {
   color: var(--color-white);
 }
 
-@media (min-width: 768px) {
-  .l-section {
-    padding-block: var(--space-16);
-  }
-}
-
-@media (min-width: 1024px) {
-  .l-section {
-    padding-block: var(--space-20);
-  }
-}
-
-/* ---- 7. Responsive Grid Primitives ---- */
+/* ---- 7. Responsive Grid Primitives (1 col < 640px, 2 col 640-1023px, full >= 1024px) ---- */
 .l-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -369,13 +351,23 @@ h6 {
 .l-service-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--grid-gap);
+  gap: var(--s4);
+  padding: var(--s4);
+  border-radius: var(--r-lg);
+  background-color: var(--tray);
   align-items: stretch;
+}
+
+.l-section--tinted .l-service-grid {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
 }
 
 @media (min-width: 640px) {
   .l-service-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s6);
+    padding: var(--s6);
   }
 }
 
@@ -391,7 +383,7 @@ h6 {
   gap: var(--grid-gap);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .l-grid-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -418,13 +410,13 @@ h6 {
 .l-grid-12 {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-8);
+  gap: var(--s8);
 }
 
 @media (min-width: 1024px) {
   .l-grid-12 {
     grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--space-8);
+    gap: var(--s8);
   }
 
   .l-span-5 {
@@ -442,11 +434,11 @@ h6 {
 
 /* ---- 8. Stack, Cluster & Spacing Utilities ---- */
 .l-stack-sm > * + * {
-  margin-top: var(--space-3);
+  margin-top: var(--s3);
 }
 
 .l-stack-md > * + * {
-  margin-top: var(--space-6);
+  margin-top: var(--s6);
 }
 
 .l-stack-lg > * + * {
@@ -457,30 +449,30 @@ h6 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--s3);
 }
 
 .l-cluster--md {
-  gap: var(--space-4);
+  gap: var(--s4);
 }
 
-.u-mt-4 { margin-top: var(--space-4); }
-.u-mt-6 { margin-top: var(--space-6); }
-.u-mt-8 { margin-top: var(--space-8); }
+.u-mt-4 { margin-top: var(--s4); }
+.u-mt-6 { margin-top: var(--s6); }
+.u-mt-8 { margin-top: var(--s8); }
 .u-mt-10 { margin-top: var(--space-10); }
-.u-mb-2 { margin-bottom: var(--space-2); }
-.u-mb-4 { margin-bottom: var(--space-4); }
-.u-mb-6 { margin-bottom: var(--space-6); }
-.u-mb-8 { margin-bottom: var(--space-8); }
+.u-mb-2 { margin-bottom: var(--s2); }
+.u-mb-4 { margin-bottom: var(--s4); }
+.u-mb-6 { margin-bottom: var(--s6); }
+.u-mb-8 { margin-bottom: var(--s8); }
 
-/* ---- 9. Scroll Reveal & Reduced-Motion Baseline ---- */
+/* ---- 9. Scroll Reveal & Reduced-Motion Baseline (150-200ms) ---- */
 .js-enhanced [data-reveal] {
   opacity: 0;
   transform: translateY(8px);
   transition:
     opacity var(--dur-slow) var(--ease-out),
     transform var(--dur-slow) var(--ease-out);
-  transition-delay: calc(var(--reveal-index, 0) * 40ms);
+  transition-delay: calc(var(--reveal-index, 0) * 30ms);
 }
 
 .js-enhanced [data-reveal].is-visible {
@@ -492,8 +484,8 @@ h6 {
   opacity: 0;
   transform: translateX(8px);
   transition:
-    opacity var(--dur-base) var(--ease-out) 50ms,
-    transform var(--dur-base) var(--ease-out) 50ms;
+    opacity var(--dur-base) var(--ease-out) 40ms,
+    transform var(--dur-base) var(--ease-out) 40ms;
 }
 
 .c-nav-mobile.is-open .c-nav-mobile__list {

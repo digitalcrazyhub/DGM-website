@@ -27,15 +27,16 @@
   <meta name="twitter:description" content="The requested page could not be found on DGM Facility Services. Return to our homepage, explore our maintenance services in Chennai, or contact us.">
   <meta name="twitter:image" content="https://dgmfacilityservices.com/assets/images/brand/dgm-brand-og-share-1200x630.jpg">
 
-  <!-- Global Typography: Nunito (400, 500, 600, 700, 800, 900) -->
+  <!-- Global Typography: Poppins (400, 500, 600, 700) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 
   <!-- Global Layered Stylesheet Cascade -->
   <link rel="stylesheet" href="assets/css/root.css">
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/motion.css">
 
 
   <link rel="stylesheet" href="assets/css/pages/404.css">
@@ -46,7 +47,7 @@
     <!-- Section 1: 404 Error & Primary Recovery Actions -->
     <section id="error-404" class="p-404-hero" aria-labelledby="error-404-title">
       <div class="l-container">
-        <div class="p-404-grid">
+        <div class="p-404-grid" data-animate="fade-up">
           <div class="p-404-content">
             <span class="p-404-eyebrow">Error 404 &middot; Missing Route</span>
             <p class="p-404-code">4<span class="p-404-code__accent">0</span>4</p>
@@ -133,7 +134,7 @@
           <p>Jump directly to one of our core pages covering company overview, property sectors, or contract planning.</p>
         </div>
 
-        <div class="p-404-cards">
+        <div class="p-404-cards" data-animate="stagger">
           <a class="c-helpful-card" href="about.html">
             <div>
               <span class="c-helpful-card__icon" aria-hidden="true">

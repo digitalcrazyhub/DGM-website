@@ -1,6 +1,6 @@
 # Skill 11 — Testing, Deployment & Maintenance
 
-**Applies to:** Test execution, release preparation, Hostinger production deployment (`dist/` → `public_html/` + private sibling `backend/`), monitoring, backups, and ongoing upkeep.
+**Applies to:** Test execution, release preparation, Hostinger production deployment (regenerated `dist/` → `public_html/` + private sibling `backend/`), monitoring, backups, and ongoing upkeep.
 
 > **Architecture Update (21 December 2026):** The admin panel, authentication/RBAC layer, CMS builders, preview publisher, and dynamic CMS media upload pipeline were removed per client decision. The project consists strictly of **17 standalone public HTML pages + 3 public Core PHP 8.4 API endpoints** (`services.php`, `csrf-token.php`, `enquiries/create.php`).
 
@@ -14,16 +14,16 @@
   - Backend integration/contract (`backend/tests/integration/*.test.mjs`): `2` files, `5` tests
 - **`51` retained PHP files** pass `php -l` (`api/`, `scripts/`, `backend/app/`, `backend/bootstrap/`, `backend/public/`, `backend/database/`, `backend/tests/`).
 - Isolated PHP checks: `backend/tests/foundation-check.php` and `backend/tests/smtp-check.php` (`28/28` checks, no real email sent).
-- Browser/runtime verification uses headless Chrome over CDP against local Apache + PHP 8.4 + MySQL (`http://localhost/dgm/` and `/dgm/dist/`).
+- Browser/runtime verification uses headless Chrome over CDP against local Apache + PHP 8.4 + MySQL (`http://localhost/dgm/`, and `/dgm/dist/` only after running `php scripts/build.php`).
 
 ### Generated and private artifacts
 
 - Rollback ZIP archives are private, ignored backup artifacts and are not required in a checkout. Tests verify ignore and HTTP-denial policies instead of requiring binary backups.
-- `dist/` is gitignored and rebuilt by `php scripts/build.php` (`341` files, `50.2 MB` including `17` preserved unreferenced source `.png` originals totaling `36.15 MB`). Run frontend tests serialized because they rebuild `dist/`.
+- `/dist/` is gitignored generated production output and is **intentionally absent** from the working project until `php scripts/build.php` is executed (including `17` preserved unreferenced source `.png` originals copied from `assets/images/` when built). Run frontend tests serialized because they rebuild `dist/`.
 
 ### Secondary prerequisite
 
-Backend contract tests read `dist/*.html` and `dist/.htaccess`. Build `dist/` before running backend tests in isolation:
+Backend contract tests read `dist/*.html` and `dist/.htaccess`. Run `php scripts/build.php` to regenerate `dist/` before running backend tests in isolation:
 
 ```powershell
 php scripts/build.php
@@ -83,7 +83,7 @@ Keep `backend/` **outside** `public_html/` as its direct sibling (verified again
 
 ```text
 /home/<HOSTINGER_USER>/domains/dgmfacilityservices.com/
-├── public_html/                  <-- Upload ONLY dist/ contents (exclude 17 unreferenced .png originals)
+├── public_html/                  <-- Upload ONLY regenerated dist/ contents (exclude 17 unreferenced .png originals)
 │   ├── .htaccess                 <-- @dev-root stripped; ErrorDocument 404 /404.html
 │   ├── *.html (17 pages)
 │   ├── api/{.htaccess, index.php}
@@ -121,8 +121,8 @@ Never upload `.git/`, `tests/`, `scripts/`, `skills/`, `doc/`, local `backend/.e
 - [ ] Production `backend/.env` created with placeholders replaced (see `backend/README.md` Section 6): `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://dgmfacilityservices.com`, `SESSION_SECURE=true`, strong 64-char `APP_KEY`, `MAIL_ENABLED=false`, `ENQUIRY_SUBMISSIONS_ENABLED=false`, blank `PRIVACY_POLICY_VERSION`.
 - [ ] Least-privilege MySQL user created (`SELECT` on `services` and `schema_migrations`; `SELECT, INSERT, UPDATE` on `enquiries`, `enquiry_status_history`, `rate_limits`); `services` holds the 9 approved active rows.
 - [ ] `backend/storage/logs/` and `backend/storage/cache/` are writable by the PHP worker.
-- [ ] `dist/` rebuilt via `php scripts/build.php` (`17` HTML, `20` CSS, `10` JS, `0` forbidden files).
-- [ ] **Exclude the 17 unreferenced original `.png` files (`36.15 MB`)** from the production upload while keeping them preserved in the source project (reduces upload payload from `50.2 MB` to `~14.05 MB`). Keep `assets/images/brand/DGM Logo.png` and all active `.webp`/`.jpg` assets.
+- [ ] `dist/` generated via `php scripts/build.php` (`17` HTML, `20` CSS, `10` JS, `0` forbidden files).
+- [ ] **Exclude the 17 unreferenced original `.png` files** from the production upload while keeping them preserved in the source project. Keep `assets/images/brand/DGM Logo.png` and all active `.webp`/`.jpg` assets.
 - [ ] CSP SHA-256 hashes verified (`41` declared / `41` active / `0` missing / `0` stale).
 - [ ] `robots.txt`, `sitemap.xml`, and `404.html` verified for production host.
 - [ ] Current hosting files and database backed up.
@@ -131,9 +131,9 @@ Never upload `.git/`, `tests/`, `scripts/`, `skills/`, `doc/`, local `backend/.e
 
 ## 6. Deployment Steps
 
-1. Run `php scripts/build.php` and verify `17` HTML pages, `20` CSS files, `3` components, `api/index.php`, and zero forbidden files in `dist/`.
+1. Run `php scripts/build.php` to regenerate `dist/` and verify `17` HTML pages, `20` CSS files, `3` components, `api/index.php`, and zero forbidden files in `dist/`.
 2. Back up any existing production files and database.
-3. Upload the **contents of `dist/`** to `public_html/`, **excluding the 17 unreferenced original `.png` source files** (keep those originals in the source project repository).
+3. Upload the **contents of the regenerated `dist/`** to `public_html/`, **excluding the 17 unreferenced original `.png` source files** (keep those originals in the source project repository).
 4. Upload/deploy `backend/` (`0.89 MB` excl. logs/`.env`) to `.../domains/dgmfacilityservices.com/backend/` outside `public_html/`.
 5. Run `composer install --no-dev --optimize-autoloader` inside `backend/` (or deploy a matching PHP 8.4 `--no-dev` `vendor/`).
 6. Create `backend/.env` on the server (`chmod 600`) using the placeholder template in `backend/README.md` Section 6. Do not copy local dev `.env` or local logs.
@@ -168,7 +168,7 @@ Keep enquiries **disabled** on initial launch. Activate only in a separate appro
 1. Update `privacy-policy.html` (lines `153`, `187`, `297`, `328`, `337`, `392`, `444`) and choose an approved `PRIVACY_POLICY_VERSION`.
 2. Configure production SMTP credentials (`tls`/587 or `ssl`/465, SPF/DKIM/DMARC verified), set `MAIL_ENABLED=true`, and verify one controlled test email to an internal DGM inbox.
 3. Verify `enquiries`, `enquiry_status_history`, `rate_limits`, and `services` (9 rows) are healthy and backed up.
-4. Synchronize activation: set `PRIVACY_POLICY_VERSION=<APPROVED_VERSION>` and `ENQUIRY_SUBMISSIONS_ENABLED=true` in server `backend/.env`; flip `data-api-connected="true"` in `contact.html` and `ENQUIRY_API_FEATURE_ENABLED = true` in `assets/js/pages/contact.js`; update matching test assertions, rebuild `dist/`, and redeploy.
+4. Synchronize activation: set `PRIVACY_POLICY_VERSION=<APPROVED_VERSION>` and `ENQUIRY_SUBMISSIONS_ENABLED=true` in server `backend/.env`; flip `data-api-connected="true"` in `contact.html` and `ENQUIRY_API_FEATURE_ENABLED = true` in `assets/js/pages/contact.js`; update matching test assertions, regenerate `dist/` via `php scripts/build.php`, and redeploy.
 5. Run one controlled end-to-end test (`201` + reference code + DB write + internal email + `409` duplicate + `429` rate limit + silent honeypot trap).
 
 ---

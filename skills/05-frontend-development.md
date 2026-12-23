@@ -52,7 +52,7 @@ There is no `assets/js/core/` directory.
 
 ## 4. CSS Rules
 
-- Use tokens from `root.css`.
+- Use tokens from `root.css` (Soft Card UI: `Poppins`, rounded `--r-sm`/`--r-md`/`--r-lg`/`--r-pill` radii, `--tray` wrappers, `--accent`/`--deep`/`--highlight` roles) and `motion.css` (`--motion-fast`/`--motion-base`/`--motion-slow`, `--ease-out`, `--ease-in-out`, `data-animate`).
 - Keep page CSS scoped to the page.
 - Prefer classes over IDs.
 - Avoid `!important` except for documented utility/state needs.

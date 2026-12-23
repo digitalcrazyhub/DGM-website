@@ -17,7 +17,7 @@ Core PHP 8.4 backend for the DGM Facility Services **public website only**. The 
 
 ## 2. Layout (36 Classes in `backend/app/`)
 
-Package footprint (excluding `storage/logs/` and `.env`): **`0.89 MB`**.
+Package footprint (including `vendor/`, excluding `storage/logs/` and `.env`): **`0.89 MB`** (`0.36 MB` without `vendor/`). A standalone DDL snapshot mirroring migrations `001`–`014` also exists at project root `database/schema.sql`.
 
 | Path | Count | Contents |
 | --- | ---: | --- |
@@ -41,7 +41,7 @@ Place `backend/` outside `public_html/` as its direct sibling (resolved automati
 
 ```text
 /home/<HOSTINGER_USER>/domains/dgmfacilityservices.com/
-├── public_html/    <-- dist/ contents ONLY (exclude the 17 unreferenced .png source originals)
+├── public_html/    <-- Regenerated dist/ contents ONLY (exclude the 17 unreferenced .png source originals)
 └── backend/        <-- Private sibling OUTSIDE public_html/ (create .env on server, chmod 600)
 ```
 
@@ -76,7 +76,7 @@ Do **not** activate during initial static deployment. In a separate approved cha
 1. Update `privacy-policy.html` (lines `153`, `187`, `297`, `328`, `337`, `392`, `444`) and confirm an approved `PRIVACY_POLICY_VERSION`.
 2. Verify SPF/DKIM/DMARC records and outbound SMTP port (`587`/`465`), set `MAIL_ENABLED=true`, and send a controlled test email to an internal DGM inbox.
 3. Confirm `services` (9 active rows), `enquiries`, `enquiry_status_history`, and `rate_limits` are healthy and backed up.
-4. Set `PRIVACY_POLICY_VERSION=<APPROVED_VERSION>` and `ENQUIRY_SUBMISSIONS_ENABLED=true` in production `backend/.env`; flip `data-api-connected="true"` in `contact.html` and `ENQUIRY_API_FEATURE_ENABLED = true` in `assets/js/pages/contact.js`; update corresponding frontend tests, rebuild `dist/`, and redeploy.
+4. Set `PRIVACY_POLICY_VERSION=<APPROVED_VERSION>` and `ENQUIRY_SUBMISSIONS_ENABLED=true` in production `backend/.env`; flip `data-api-connected="true"` in `contact.html` and `ENQUIRY_API_FEATURE_ENABLED = true` in `assets/js/pages/contact.js`; update corresponding frontend tests, regenerate `dist/` (`php scripts/build.php`), and redeploy.
 5. Run one controlled end-to-end smoke test (`201`, DB row, internal email, `409` duplicate, `429` rate limit, silent honeypot).
 
 ---
@@ -88,8 +88,8 @@ Dynamic CMS uploads (`backend/storage/uploads/`, `CmsUploadService`, `CmsImageSa
 To update images:
 1. Place optimized `.webp`/`.jpg` assets under the relevant `assets/images/<section>/` folder.
 2. Update `<picture>`/`<img>` tags in the HTML page(s).
-3. Run `php scripts/build.php` to mirror `assets/` into `dist/`.
-4. **Production upload note:** Keep the `17` unreferenced original `.png` files (`36.15 MB`: `5` hero, `9` service, `3` gallery terrace) preserved in the source project, and exclude them when uploading `dist/` to `public_html/` (reduces upload payload from `50.2 MB` to `~14.05 MB`). Keep `assets/images/brand/DGM Logo.png` and all active `.webp`/`.jpg` assets.
+3. Run `php scripts/build.php` to regenerate `dist/` and mirror `assets/` into it.
+4. **Production upload note:** Keep the `17` unreferenced original `.png` files (`5` hero, `9` service, `3` gallery terrace) preserved in the source project, and exclude them when uploading the regenerated `dist/` contents to `public_html/`. Keep `assets/images/brand/DGM Logo.png` and all active `.webp`/`.jpg` assets.
 
 ---
 
@@ -201,4 +201,4 @@ Before dropping `admin_users` in a future approved maintenance window:
 - Backend tests (`5` files, `42` tests): `node --test --test-concurrency=1 backend/tests/*.test.mjs`
 - Integration/contract tests (`2` files, `5` tests — no MySQL required): `node --test --test-concurrency=1 backend/tests/integration/api-bootstrap.test.mjs backend/tests/integration/schema-contract.test.mjs`
 - Isolated PHP checks: `php backend/tests/foundation-check.php` and `php backend/tests/smtp-check.php` (`28/28`, no real mail sent)
-- Build `dist/` first (`php scripts/build.php`), since contract tests read `dist/*.html` and `dist/.htaccess`.
+- Generate `dist/` first (`php scripts/build.php`) — `/dist/` is intentionally absent from the working project until built — since contract tests read `dist/*.html` and `dist/.htaccess`.

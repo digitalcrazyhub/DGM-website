@@ -56,18 +56,47 @@ function initAnchorFocus() {
 const SITE_BASE = new URL('../../', import.meta.url).pathname.replace(/\/+$/, '');
 const API_ROOT = `${SITE_BASE}/api/v1`;
 
+function isStaticLiveServer() {
+  const { hostname, port } = window.location;
+  return (hostname === '127.0.0.1' || hostname === 'localhost') && port === '5500';
+}
+
 async function initPublicServiceCatalogue() {
   const cards = Array.from(document.querySelectorAll('[data-service-slug]'));
   if (cards.length === 0) return;
+
+  if (isStaticLiveServer()) {
+    console.info(
+      'Static Live Server preview detected (port 5500 does not execute PHP). Using static HTML service cards; open http://localhost/dgm/ via XAMPP Apache to test /api/v1/services.php.'
+    );
+    return;
+  }
 
   try {
     const response = await fetch(`${API_ROOT}/services.php`, {
       credentials: 'same-origin',
       headers: { Accept: 'application/json' },
     });
-    if (!response.ok) return;
+    if (!response.ok) {
+      console.warn(
+        `Service catalogue API unavailable (HTTP ${response.status} at ${API_ROOT}/services.php); keeping static service cards.`
+      );
+      return;
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.toLowerCase().includes('application/json')) {
+      console.warn(
+        `Service catalogue API returned non-JSON content-type ("${contentType || 'unknown'}"); keeping static service cards.`
+      );
+      return;
+    }
+
     const body = await response.json();
-    if (body.success !== true || !Array.isArray(body.data?.services)) return;
+    if (body.success !== true || !Array.isArray(body.data?.services)) {
+      console.warn('Service catalogue API returned an unexpected payload; keeping static service cards.');
+      return;
+    }
 
     const catalogue = new Map(
       body.data.services.map((service) => [String(service.slug), service])
@@ -102,8 +131,9 @@ async function initPublicServiceCatalogue() {
         .sort((a, b) => Number(a.dataset.catalogueOrder || 0) - Number(b.dataset.catalogueOrder || 0));
       for (const card of ordered) parent.append(card);
     }
-  } catch {
+  } catch (error) {
     // Static service cards remain visible if the catalogue API is unavailable.
+    console.warn('Service catalogue API request failed; keeping static service cards.', error);
   }
 }
 

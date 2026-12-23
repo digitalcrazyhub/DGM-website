@@ -1,8 +1,6 @@
 /* ==========================================================================
    DGM Facility Services — Global CSS Design Tokens (Single Source of Truth)
-   Source file: assets/css/root.css
-   Synced to:   dist/ (by scripts/build.php)
-   Design system: Crisp Architectural Engineering Corporate
+   Design system: Soft Card UI (skills/02-ui-ux-design.md)
    ========================================================================== */
 
 :root {
@@ -19,103 +17,144 @@
   --color-gold-50: #FEFCE8;
   --color-white: #FFFFFF;
 
-  /* Hero Carousel Text & Action Tokens */
-  --color-hero-title: #0B1F7D;
-  --color-hero-subtitle: #1E293B;
-  --color-hero-action: #1E4AA8;
+  /* ---- Soft Card UI Roles (Components Use These) ---- */
+  --accent: var(--color-blue-600);
+  --accent-hover: var(--color-blue-700);
+  --accent-soft: var(--color-blue-50);
+  --deep: var(--color-midnight-navy);
+  --highlight: var(--color-gold-400);
+  --highlight-hover: var(--color-gold-500);
+  --highlight-soft: var(--color-gold-50);
+  --font: "Poppins", system-ui, sans-serif;
 
-  /* ---- Architectural Neutral & Surface Scale ---- */
-  --color-surface-0: #FFFFFF;
-  --color-surface-50: #F7F8FA;
-  --color-surface-100: #EEF2F6;
-  --color-border-200: #DCE3EC;
-  --color-border-300: #C3CEDC;
+  /* ---- Shared Neutrals & Status Tokens ---- */
+  --ink: var(--color-navy-900);
+  --muted: #5B6472;
+  --surface: var(--color-white);
+  --tray: #F4F5F8;
+  --line: #E8EAEF;
+  --success: #15803D;
+  --warning: #B45309;
+  --danger: #B91C1C;
 
-  /* ---- Text Colours (WCAG 2.1 AA+ Verified) ---- */
-  --color-text-primary: #0F172A;
-  --color-text-secondary: #475569;
-  --color-text-muted: #5B6B7F;
-  --color-text-on-navy: #FFFFFF;
-  --color-text-on-navy-muted: #CBD5E1;
-  --color-text-on-banner: #E2E8F0;
+  /* Soft Tint Status Backgrounds (derived strictly from palette/status tokens) */
+  --success-soft: color-mix(in srgb, var(--success) 8%, var(--surface));
+  --success-line: color-mix(in srgb, var(--success) 24%, var(--surface));
+  --warning-soft: color-mix(in srgb, var(--warning) 8%, var(--surface));
+  --warning-line: color-mix(in srgb, var(--warning) 26%, var(--surface));
+  --danger-soft: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  --danger-line: color-mix(in srgb, var(--danger) 24%, var(--surface));
 
-  /* ---- Semantic State Colours ---- */
-  --color-success-600: #15803D;
-  --color-success-bg: #F0FDF4;
-  --color-success-border: #BBF7D0;
-  --color-warning-700: #B45309;
-  --color-warning-bg: #FFFBEB;
-  --color-warning-border: #FDE68A;
-  --color-error-600: #DC2626;
-  --color-error-700: #B91C1C;
-  --color-error-bg: #FEF2F2;
-  --color-error-border: #FECACA;
+  /* ---- Radii, Shadow & Spacing Scale (Soft Card UI) ---- */
+  --r-sm: 12px;
+  --r-md: 18px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+  --shadow: 0 8px 24px rgb(15 23 42 / .06);
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s6: 24px;
+  --s8: 32px;
+  --s12: 48px;
+  --s24: 96px;
+
+  /* ---- Legacy Token Aliases (Mapped Strictly to Soft Card UI Tokens) ---- */
+  --color-hero-title: var(--ink);
+  --color-hero-subtitle: var(--muted);
+  --color-hero-action: var(--accent);
+
+  --color-surface-0: var(--surface);
+  --color-surface-50: var(--tray);
+  --color-surface-100: var(--tray);
+  --color-border-200: var(--line);
+  --color-border-300: var(--line);
+
+  --color-text-primary: var(--ink);
+  --color-text-secondary: var(--muted);
+  --color-text-muted: var(--muted);
+  --color-text-on-navy: var(--color-white);
+  --color-text-on-navy-muted: rgb(255 255 255 / .78);
+  --color-text-on-banner: rgb(255 255 255 / .88);
+
+  --color-success-600: var(--success);
+  --color-success-bg: var(--success-soft);
+  --color-success-border: var(--success-line);
+  --color-warning-700: var(--warning);
+  --color-warning-bg: var(--warning-soft);
+  --color-warning-border: var(--warning-line);
+  --color-error-600: var(--danger);
+  --color-error-700: var(--danger);
+  --color-error-bg: var(--danger-soft);
+  --color-error-border: var(--danger-line);
 
   /* ---- Focus Ring Tokens ---- */
-  --focus-ring-light: 2px solid var(--color-blue-600);
-  --focus-ring-dark: 2px solid var(--color-gold-400);
+  --focus-ring-light: 2px solid var(--accent);
+  --focus-ring-dark: 2px solid var(--highlight);
   --focus-ring-offset: 3px;
-  --focus-halo-blue: 0 0 0 3px rgba(37, 99, 235, 0.16);
-  --focus-halo-error: 0 0 0 3px rgba(220, 38, 38, 0.16);
+  --focus-halo-blue: 0 0 0 3px rgb(37 99 235 / .16);
+  --focus-halo-error: 0 0 0 3px rgb(185 28 28 / .16);
 
-  /* ---- Typography (Nunito: 400, 500, 600, 700, 800, 900) ---- */
-  --font-family-base: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-heading: var(--font-family-base);
-  --font-body: var(--font-family-base);
+  /* ---- Typography (Poppins: 400, 500, 600, 700) ---- */
+  --font-family-base: var(--font);
+  --font-heading: var(--font);
+  --font-body: var(--font);
 
   --font-weight-regular: 400;
   --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-  --font-weight-extrabold: 800;
-  --font-weight-black: 900;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
 
-  /* Typographic Hierarchy */
-  --text-h1: clamp(2rem, 1.55rem + 1.95vw, 2.95rem);
-  --text-h2: clamp(1.5625rem, 1.25rem + 1.25vw, 2.25rem);
-  --text-h3: clamp(1.25rem, 1.12rem + 0.52vw, 1.5rem);
-  --text-h4: clamp(1.0625rem, 1rem + 0.25vw, 1.2rem);
-  --text-h5: 1rem;
-  --text-h6: 0.75rem;
+  /* Marketing Typographic Scale (Mobile Default -> Desktop @ 1024px) */
+  --text-h1: 2rem;         /* 32px mobile -> 56px desktop */
+  --text-h2: 1.75rem;      /* 28px mobile -> 44px desktop */
+  --text-h3: 1.25rem;      /* 20px mobile -> 28px desktop */
+  --text-h4: 1.125rem;     /* 18px mobile -> 22px desktop */
+  --text-h5: 1rem;         /* 16px */
+  --text-h6: 0.875rem;     /* 14px */
 
   /* Body Text Scale */
-  --text-lead: clamp(1.0625rem, 1rem + 0.22vw, 1.2rem);
-  --text-body: 1rem;
-  --text-sm: 0.875rem;
-  --text-xs: 0.75rem;
+  --text-lead: 1rem;       /* 16px mobile -> 18px desktop */
+  --text-body: 0.9375rem;  /* 15px mobile -> 16px desktop */
+  --text-sm: 0.875rem;     /* 14px */
+  --text-xs: 0.8125rem;    /* 13px */
 
   /* Line Heights */
-  --leading-h1: 1.14;
+  --leading-h1: 1.2;
   --leading-h2: 1.2;
-  --leading-h3: 1.3;
-  --leading-h4: 1.35;
-  --leading-body: 1.65;
+  --leading-h3: 1.2;
+  --leading-h4: 1.25;
+  --leading-body: 1.6;
   --leading-lead: 1.6;
-  --leading-sm: 1.55;
+  --leading-sm: 1.6;
 
-  /* Optical Tracking */
-  --tracking-tight: -0.025em;
-  --tracking-heading: -0.02em;
-  --tracking-eyebrow: 0.1em;
+  /* Tracking */
+  --tracking-tight: -0.02em;
+  --tracking-heading: -0.015em;
+  --tracking-eyebrow: 0.02em;
 
   /* Reading Measures */
   --measure-lead: 60ch;
   --measure-body: 66ch;
 
-  /* ---- Spacing Scale (4px / 8px Architectural Rhythm) ---- */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-  --space-14: 3.5rem;
-  --space-16: 4rem;
-  --space-20: 5rem;
-  --space-24: 6rem;
+  /* ---- Spacing Aliases (Mapped to 4px / 8px Rhythm) ---- */
+  --space-1: var(--s1);
+  --space-2: var(--s2);
+  --space-3: var(--s3);
+  --space-4: var(--s4);
+  --space-5: 20px;
+  --space-6: var(--s6);
+  --space-8: var(--s8);
+  --space-10: 40px;
+  --space-12: var(--s12);
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: var(--s24);
 
   /* ---- Container Widths, Breakpoints & Shell Geometry ---- */
   --bp-sm: 640px;
@@ -123,35 +162,36 @@
   --bp-lg: 1024px;
   --bp-xl: 1280px;
 
-  --container-xl: 1240px;
+  --container-xl: 1200px;
   --container-lg: 1024px;
   --container-md: 760px;
-  --container-gutter: 1rem;
-  --grid-gap: 1.5rem;
-  --header-height: 64px;
+  --container-gutter: 16px;
+  --grid-gap: var(--s6);
+  --header-height: 68px;
   --topbar-height: 36px;
+  --section-space: 56px;
 
-  /* ---- Button Dimensions ---- */
+  /* ---- Button Dimensions (Pill, Min 44px) ---- */
   --btn-height-md: 44px;
   --btn-height-lg: 48px;
-  --btn-padding-md: 0.625rem 1.25rem;
-  --btn-padding-lg: 0.75rem 1.625rem;
+  --btn-padding-md: 10px 22px;
+  --btn-padding-lg: 12px 28px;
 
-  /* ---- Architectural Border Radius Scale (Crisp & Restrained) ---- */
-  --radius-xs: 2px;
-  --radius-sm: 3px;
-  --radius-md: 4px;
-  --radius-lg: 6px;
-  --radius-xl: 8px;
-  --radius-2xl: 12px;
-  --radius-3xl: 16px;
-  --radius-full: 9999px;
+  /* ---- Soft Rounded Radius Aliases (No Sharp Square Corners) ---- */
+  --radius-xs: var(--r-sm);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-md);
+  --radius-2xl: var(--r-lg);
+  --radius-3xl: var(--r-lg);
+  --radius-full: var(--r-pill);
 
-  /* ---- Shadows (Restrained Architectural Elevation) ---- */
+  /* ---- Soft Shadow Aliases ---- */
   --shadow-none: none;
-  --shadow-sm: 0 1px 2px rgba(10, 30, 59, 0.05);
-  --shadow-md: 0 4px 12px rgba(10, 30, 59, 0.06);
-  --shadow-lg: 0 12px 28px rgba(10, 30, 59, 0.11);
+  --shadow-sm: var(--shadow);
+  --shadow-md: var(--shadow);
+  --shadow-lg: var(--shadow);
 
   /* ---- Z-Index Layers ---- */
   --z-base: 1;
@@ -163,33 +203,44 @@
   --z-modal: 600;
   --z-skip: 1000;
 
-  /* ---- Transitions ---- */
+  /* ---- Transitions (150-200ms per Soft Card UI) ---- */
   --dur-fast: 150ms;
-  --dur-base: 220ms;
-  --dur-slow: 340ms;
+  --dur-base: 180ms;
+  --dur-slow: 200ms;
   --ease-standard: cubic-bezier(0.2, 0.0, 0.0, 1.0);
   --ease-out: cubic-bezier(0.0, 0.0, 0.2, 1.0);
   --ease-in: cubic-bezier(0.4, 0.0, 1.0, 1.0);
 
-  /* ---- CMS Design-Token Compatibility Aliases ---- */
-  --primary-color: var(--color-navy-900);
-  --secondary-color: var(--color-blue-600);
-  --accent-color: var(--color-gold-400);
-  --bg-light: var(--color-surface-50);
-  --text-color: var(--color-text-primary);
-  --heading-color: var(--color-navy-900);
-  --border-radius-base: var(--radius-md);
+  /* ---- Compatibility Aliases ---- */
+  --primary-color: var(--ink);
+  --secondary-color: var(--accent);
+  --accent-color: var(--highlight);
+  --bg-light: var(--tray);
+  --text-color: var(--ink);
+  --heading-color: var(--ink);
+  --border-radius-base: var(--r-pill);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   :root {
-    --container-gutter: 1.5rem;
+    --container-gutter: 24px;
+    --text-h1: 2.75rem;
+    --text-h2: 2.25rem;
+    --text-h4: 1.25rem;
+    --text-body: 1rem;
   }
 }
 
 @media (min-width: 1024px) {
   :root {
-    --container-gutter: 2rem;
-    --header-height: 74px;
+    --container-gutter: 32px;
+    --header-height: 72px;
+    --section-space: var(--s24);
+    --text-h1: 3.5rem;    /* 56px marketing hero / page title */
+    --text-h2: 2.75rem;   /* 44px marketing section title */
+    --text-h3: 1.75rem;   /* 28px sub-section heading */
+    --text-h4: 1.375rem;  /* 22px marketing card title */
+    --text-lead: 1.0625rem;
+    --text-body: 1rem;    /* 16px body */
   }
 }

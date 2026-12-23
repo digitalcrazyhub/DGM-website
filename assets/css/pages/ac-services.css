@@ -1,25 +1,14 @@
 /* ==========================================================================
    DGM Facility Services — AC Services Stylesheet
-   File: assets/css/pages/ac-services.css
+   Design system: Soft Card UI (skills/02-ui-ux-design.md)
    Depends strictly on: root.css -> global.css -> components.css
-   Tailors HVAC split/cassette servicing page & 5-situation 3-over-2 matrix.
    ========================================================================== */
 
 .p-service-intro .c-service-summary {
-  border-top-color: var(--color-blue-600);
-  border-left: 3px solid var(--color-gold-400);
+  background-color: var(--accent-soft);
 }
 
-.c-scope-card__num {
-  color: var(--color-navy-800);
-}
-
-.c-situation-card {
-  border-left-width: 2px;
-  border-top: 2px solid var(--color-blue-600);
-}
-
-@media (min-width: 768px) {
+@media (min-width: 640px) {
   .c-situation-card--wide-tablet {
     grid-column: 1 / -1;
   }
@@ -40,12 +29,10 @@
   }
 }
 
-.c-process-grid {
-  border-top-color: var(--color-blue-600);
-}
-
 @media (prefers-reduced-motion: reduce) {
+  .c-related-card,
   .c-related-card:hover .c-related-card__img {
+    transition: none;
     transform: none;
   }
 }

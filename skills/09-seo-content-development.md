@@ -7,7 +7,7 @@
 
 ## 1. Skill Purpose
 
-Author genuinely useful, corporate-grade, Chennai-focused website copy and implement complete technical & on-page SEO across all **19 indexable public pages** (including all **9 approved individual service detail pages**) and the non-indexed `404.html` error page without filler text, keyword stuffing, or unverified claims.
+Author genuinely useful, corporate-grade, Chennai-focused website copy and implement complete technical & on-page SEO across all **16 indexable public pages** (including all **9 approved individual service detail pages**) and the non-indexed `404.html` error page without filler text, keyword stuffing, or unverified claims.
 
 ---
 
@@ -42,13 +42,13 @@ Author genuinely useful, corporate-grade, Chennai-focused website copy and imple
    - Single `<h1>` aligned to its Chennai target keyword, service-specific introduction, realistic Scope of Work, practical Chennai maintenance guidance, property/customer relevance, useful FAQs, and a pre-selected enquiry CTA (`?service=<exact-slug>`).
 4. **Honest Schema.org JSON-LD Only:**
    - `HomeAndConstructionBusiness` (`LocalBusiness`) on Homepage & Contact page using verified Hasthinapuram address, email, and Chennai `areaServed` (append `telephone`/`openingHoursSpecification`/`logo` ONLY after confirmation; **never** add `aggregateRating` or fake reviews).
-   - `Service` JSON-LD on each of the 9 service pages + Residential/Commercial/Contracts pages referencing `@id: https://dgmfacilityservices.com/#organization`.
-   - `BreadcrumbList` JSON-LD on all 18 interior pages mirroring visible breadcrumb UI.
+   - `Service` JSON-LD on each of the 9 service pages referencing `@id: https://dgmfacilityservices.com/#organization`.
+   - `BreadcrumbList` JSON-LD on all 15 interior pages mirroring visible breadcrumb UI.
    - `FAQPage` JSON-LD **only** for FAQs visibly rendered on the same page.
 5. **Strict Indexing Hygiene:**
-   - Root `sitemap.xml` lists exactly **19 indexable URLs** (8 Main + 9 Service Detail + 2 Legal); the build copies it to `dist/`.
+   - Root `sitemap.xml` lists exactly **16 indexable URLs** (5 Main + 9 Service Detail + 2 Legal); the build copies it to `dist/`.
    - Root `404.html` carries `<meta name="robots" content="noindex, nofollow">`, is excluded from `sitemap.xml`, and should be served with real Apache HTTP `404 Not Found`.
-   - Root `robots.txt` is copied to `dist/`; it disallows `/admin/`, `/api/`, `/backend/`, `/storage/`, and `/database/`, and declares `Sitemap: https://dgmfacilityservices.com/sitemap.xml`.
+   - Root `robots.txt` is copied to `dist/`; it disallows `/api/`, `/backend/`, `/storage/`, and `/database/`, and declares `Sitemap: https://dgmfacilityservices.com/sitemap.xml`.
 6. **Natural Chennai Local SEO:** Maintain identical NAP formatting across Footer, Contact page, Legal pages, and JSON-LD. Reference Chennai climate/property context naturally (e.g., summer cooling load for AC Services, coastal saline air for Structural Repairs, monsoon prep for Waterproofing Services)—never stuff lists of suburbs.
 
 ---
@@ -59,7 +59,7 @@ Author genuinely useful, corporate-grade, Chennai-focused website copy and imple
 2. **Draft Metadata & Schema First:** Write unique `<title>`, `<meta description>`, `<link rel="canonical">`, OG/Twitter meta tags, and validated JSON-LD matching existing page conventions.
 3. **Write Structured, Actionable Copy:** Use concise 2–3 sentence paragraphs, concrete scope bullets, clear Indian English corporate terminology, and genuine FAQs—zero fluff.
 4. **Wire Internal Links:** Add accurate breadcrumb links, approved related-service links, and conversion links to `contact.html?service=<slug>`.
-5. **Run Factual & Technical SEO Audit:** Validate JSON-LD syntax, check single `<h1>` and sequential headings, verify exact 9 service names/slugs, verify `sitemap.xml` count (19) and `404.html` `noindex`, and cross-check every factual statement against live project files.
+5. **Run Factual & Technical SEO Audit:** Validate JSON-LD syntax, check single `<h1>` and sequential headings, verify exact 9 service names/slugs, verify `sitemap.xml` count (16) and `404.html` `noindex`, and cross-check every factual statement against live project files.
 
 ---
 
@@ -70,7 +70,7 @@ Author genuinely useful, corporate-grade, Chennai-focused website copy and imple
 - [ ] All 9 individual service pages have distinct, non-duplicated scope, maintenance insights, FAQs, and pre-selected enquiry links.
 - [ ] JSON-LD parses cleanly with zero syntax errors and contains zero fabricated ratings, reviews, hours, or unconfirmed phone numbers.
 - [ ] Internal links match the hub-and-spoke matrix with descriptive anchor text (zero `"Click here"` links, zero orphan pages).
-- [ ] `sitemap.xml` lists exactly 19 indexable URLs; `404.html`, `/admin/`, and `/api/` are excluded and marked `noindex`.
+- [ ] `sitemap.xml` lists exactly 16 indexable URLs; `404.html` and `/api/` are excluded and marked `noindex`.
 - [ ] Zero prohibited claims, unconfirmed services, fake testimonials, or embargoed certification claims appear anywhere in copy or metadata.
 
 ---

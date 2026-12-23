@@ -27,15 +27,16 @@
   <meta name="twitter:description" content="Read website usage terms and general maintenance enquiry conditions for DGM Facility Services in Chennai, India, including scope and estimate principles.">
   <meta name="twitter:image" content="https://dgmfacilityservices.com/assets/images/brand/dgm-brand-og-share-1200x630.jpg">
 
-  <!-- Global Typography: Nunito (400, 500, 600, 700, 800, 900) -->
+  <!-- Global Typography: Poppins (400, 500, 600, 700) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
 
   <!-- Global Layered Stylesheet Cascade -->
   <link rel="stylesheet" href="assets/css/root.css">
   <link rel="stylesheet" href="assets/css/global.css">
   <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/motion.css">
 
 
   <link rel="stylesheet" href="assets/css/pages/terms.css">
@@ -157,7 +158,7 @@
           <span>https://dgmfacilityservices.com</span>
         </div>
 
-        <div class="p-terms-overview">
+        <div class="p-terms-overview" data-animate="fade-up">
           <nav class="c-terms-toc" aria-label="Terms and Conditions Contents">
             <h2 class="c-terms-toc__title">Contents of These Terms &amp; Conditions</h2>
             <ol class="c-terms-toc__list">
@@ -235,7 +236,7 @@
           </p>
         </div>
 
-        <ul class="p-terms-services-grid" aria-label="Nine Approved Maintenance Services">
+        <ul class="p-terms-services-grid" aria-label="Nine Approved Maintenance Services" data-animate="stagger">
           <li class="c-terms-service-item">
             <a href="electrical-services.html">
               <span>1. Electrical Services</span>
@@ -590,7 +591,7 @@
     </section>
   </main>
 
-<!-- Global Footer & Inactive Floating Actions Stub -->
+<!-- Global Footer & Floating Actions Containers -->
 
   <footer id="footer-container" class="site-footer"></footer>
 

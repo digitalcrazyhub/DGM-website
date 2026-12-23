@@ -13,10 +13,10 @@ These skills define project-specific engineering standards for the DGM Facility 
 - **Location:** Hasthinapuram, Chennai, Tamil Nadu, India
 - **Email:** dgmfacilityservices@gmail.com
 - **Website:** https://dgmfacilityservices.com
-- **Stack:** HTML5, CSS3, vanilla JavaScript ES modules, Fetch API, Core PHP 8.4, MySQL/MariaDB (PDO), PHPMailer (`^7.5`), JSON APIs
+- **Stack:** HTML5, CSS3 (**Soft Card UI** per `02-ui-ux-design.md`, Google Fonts `Poppins`), vanilla JavaScript ES modules, Fetch API, Core PHP 8.4, MySQL/MariaDB (PDO), PHPMailer (`^7.5`), JSON APIs
 - **Frontend framework:** None
 - **Public pages:** 17 (16 indexable in `sitemap.xml` + `404.html`)
-- **Build output (`dist/`):** 17 standalone HTML pages, 20 CSS files, static assets, runtime shared components (`header.html`, `footer.html`, `floating-actions.html`), and public API shim (`api/index.php`)
+- **Build output (`dist/`):** Generated production output (absent until `php scripts/build.php` is run) — compiles 17 standalone HTML pages, 20 CSS files, static assets, runtime shared components (`header.html`, `footer.html`, `floating-actions.html`), and public API shim (`api/index.php`)
 - **Services:** 9 approved services
 - **Backend app classes:** 36 PHP classes (down from 94; zero admin/CMS runtime code)
 - **Public API endpoints:** 3 (`GET /api/v1/services.php`, `GET /api/v1/csrf-token.php`, `POST /api/v1/enquiries/create.php`)

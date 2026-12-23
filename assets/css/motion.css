@@ -1,0 +1,247 @@
+/* ==========================================================================
+   DGM Facility Services — Unified Motion & Interaction System
+   Authority: skills/03-animation-interaction.md (Standard Level)
+   Preserves: skills/02-ui-ux-design.md (Soft Card UI)
+   ========================================================================== */
+
+:root {
+  --motion-fast: 150ms;    /* hover, press */
+  --motion-base: 250ms;    /* menus, accordion, tabs, modal */
+  --motion-slow: 600ms;    /* entrances, reveals */
+  --motion-distance: 24px;
+  --motion-stagger: 80ms;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+}
+
+@media (max-width: 639px) {
+  :root {
+    --motion-distance: 16px;
+  }
+}
+
+/* ---- 1. Scroll Reveal & Stagger (Hidden ONLY when JS adds html.js-motion) ---- */
+html.js-motion [data-reveal],
+html.js-motion [data-animate="fade-up"] {
+  opacity: 0;
+  transform: translate3d(0, var(--motion-distance), 0);
+  transition:
+    opacity var(--motion-slow) var(--ease-out),
+    transform var(--motion-slow) var(--ease-out);
+}
+
+html.js-motion [data-reveal].is-visible,
+html.js-motion [data-animate="fade-up"].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Card / Step Stagger (Max 6 items staggered at 80ms; items 7+ show with item 6) */
+html.js-motion [data-animate="stagger"] {
+  opacity: 1;
+  transform: none;
+}
+
+html.js-motion [data-animate="stagger"] > * {
+  opacity: 0;
+  transform: translate3d(0, var(--motion-distance), 0);
+  transition:
+    opacity var(--motion-slow) var(--ease-out),
+    transform var(--motion-slow) var(--ease-out);
+  transition-delay: calc(var(--stagger-i, 0) * var(--motion-stagger));
+}
+
+html.js-motion [data-animate="stagger"].is-visible > * {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ---- 2. Signature Moment: Hero Card Gentle Entrance (Immediately Usable) ---- */
+@keyframes dgm-hero-card-in {
+  from {
+    opacity: 0.92;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html.js-motion .c-hero-carousel__content-inner {
+  animation: dgm-hero-card-in var(--motion-slow) var(--ease-out) both;
+}
+
+/* ---- 3. Header & Mobile Drawer Menu Stagger (Cap 6 items) ---- */
+.c-header {
+  transition:
+    background-color var(--motion-base) var(--ease-out),
+    border-color var(--motion-base) var(--ease-out),
+    box-shadow var(--motion-base) var(--ease-out);
+}
+
+.c-nav-mobile {
+  transition:
+    transform var(--motion-base) var(--ease-out),
+    visibility var(--motion-base) var(--ease-out);
+}
+
+.c-nav-mobile__backdrop {
+  transition:
+    opacity var(--motion-base) var(--ease-out),
+    visibility var(--motion-base) var(--ease-out);
+}
+
+.c-nav-mobile .c-nav-mobile__list {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+html.js-motion .c-nav-mobile .c-nav-mobile__list > li {
+  opacity: 0;
+  transform: translate3d(12px, 0, 0);
+  transition:
+    opacity var(--motion-base) var(--ease-out),
+    transform var(--motion-base) var(--ease-out);
+}
+
+html.js-motion .c-nav-mobile.is-open .c-nav-mobile__list > li {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html.js-motion .c-nav-mobile.is-open .c-nav-mobile__list > li:nth-child(1) { transition-delay: 0ms; }
+html.js-motion .c-nav-mobile.is-open .c-nav-mobile__list > li:nth-child(2) { transition-delay: var(--motion-stagger); }
+html.js-motion .c-nav-mobile.is-open .c-nav-mobile__list > li:nth-child(3) { transition-delay: calc(var(--motion-stagger) * 2); }
+html.js-motion .c-nav-mobile.is-open .c-nav-mobile__list > li:nth-child(4) { transition-delay: calc(var(--motion-stagger) * 3); }
+html.js-motion .c-nav-mobile.is-open .c-nav-mobile__list > li:nth-child(5) { transition-delay: calc(var(--motion-stagger) * 4); }
+html.js-motion .c-nav-mobile.is-open .c-nav-mobile__list > li:nth-child(n+6) { transition-delay: calc(var(--motion-stagger) * 5); }
+
+/* ---- 4. Accordion Smooth Height (grid-template-rows) ---- */
+.c-accordion__chevron {
+  transition:
+    transform var(--motion-base) var(--ease-in-out),
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+.c-accordion__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  padding-top: 0;
+  padding-bottom: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--motion-base) var(--ease-in-out),
+    padding-bottom var(--motion-base) var(--ease-in-out),
+    opacity var(--motion-base) var(--ease-out),
+    visibility var(--motion-base) var(--ease-out);
+}
+
+.c-accordion__panel > * {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.c-accordion__item.is-open .c-accordion__panel {
+  grid-template-rows: 1fr;
+  padding-bottom: var(--s6);
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---- 5. Lightbox Fade + Scale ---- */
+.c-lightbox {
+  opacity: 0;
+  transition: opacity var(--motion-base) var(--ease-out);
+}
+
+.c-lightbox.is-open {
+  opacity: 1;
+}
+
+.c-lightbox .c-lightbox__dialog {
+  transform: scale(0.97) translate3d(0, 8px, 0);
+  opacity: 0;
+  transition:
+    transform var(--motion-base) var(--ease-out),
+    opacity var(--motion-base) var(--ease-out);
+}
+
+.c-lightbox.is-open .c-lightbox__dialog {
+  transform: scale(1) translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+/* ---- 6. Form Validation & Alert Reveal ---- */
+@keyframes dgm-fade-rise-sm {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.c-alert:not([hidden]),
+.c-field__error:not([hidden]) {
+  animation: dgm-fade-rise-sm var(--motion-base) var(--ease-out) both;
+}
+
+/* ---- 7. Touch-Device Hover Safety (Suppress Sticky Hover Transforms) ---- */
+@media (hover: none) {
+  .c-btn:hover,
+  .c-button:hover,
+  .c-catalog-card:hover,
+  .c-service-card:hover,
+  .c-sector-card:hover,
+  .c-step-card:hover,
+  .c-scope-card:hover,
+  .c-related-card:hover,
+  .c-purpose-card:hover,
+  .c-gal-card:hover,
+  .c-helpful-card:hover,
+  .c-float-btn:hover,
+  .c-catalog-card:hover .c-catalog-card__img,
+  .c-service-card:hover .c-service-card__img,
+  .c-related-card:hover .c-related-card__img,
+  .c-gal-card__trigger:hover .c-gal-card__img,
+  .c-btn:hover .c-icon--arrow,
+  .c-button:hover .c-icon--arrow,
+  .c-hero-carousel__cta:hover .c-icon,
+  .c-catalog-card:hover .c-catalog-card__link .c-icon,
+  .c-service-card:hover .c-service-card__link .c-icon,
+  .c-related-card:hover .c-related-card__link .c-icon,
+  .c-helpful-card:hover .c-helpful-card__cta .c-icon {
+    transform: none;
+  }
+
+  .c-link:hover::after {
+    transform: scaleX(0);
+  }
+}
+
+/* ---- 8. Global Reduced Motion (Skills 03 Section 6) ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html.js-motion [data-reveal],
+  html.js-motion [data-animate="fade-up"],
+  html.js-motion [data-animate="stagger"] > *,
+  html.js-motion .c-nav-mobile .c-nav-mobile__list > li,
+  .c-hero-carousel__content-inner,
+  .c-lightbox,
+  .c-lightbox .c-lightbox__dialog {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

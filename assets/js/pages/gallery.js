@@ -282,11 +282,21 @@ export function initGallery() {
     });
 
     if (statusEl) {
+      const strongEl = document.createElement('strong');
       if (activeCategory === 'all') {
-        statusEl.innerHTML = `Showing <strong>all 9 approved service categories</strong> (${visibleServiceTriggers.length} illustrative service visuals).`;
+        strongEl.textContent = 'all service categories';
+        statusEl.replaceChildren(
+          document.createTextNode('Showing '),
+          strongEl,
+          document.createTextNode(` (${visibleServiceTriggers.length} illustrative service visuals).`),
+        );
       } else {
-        const label = getCategoryLabel(activeCategory);
-        statusEl.innerHTML = `Filtered to <strong>${label}</strong> (${visibleServiceTriggers.length} illustrative service visual${visibleServiceTriggers.length === 1 ? '' : 's'}).`;
+        strongEl.textContent = getCategoryLabel(activeCategory);
+        statusEl.replaceChildren(
+          document.createTextNode('Filtered to '),
+          strongEl,
+          document.createTextNode(` (${visibleServiceTriggers.length} illustrative service visual${visibleServiceTriggers.length === 1 ? '' : 's'}).`),
+        );
       }
     }
 
@@ -325,8 +335,17 @@ export function initGallery() {
     if (lbCounter) lbCounter.textContent = `${index + 1} / ${activeTriggerList.length}`;
   };
 
+  let lightboxCloseTimer = null;
+  const reducedMotionQuery = typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : { matches: false };
+
   const openLightbox = (triggerEl) => {
     if (!lightbox) return;
+    if (lightboxCloseTimer) {
+      window.clearTimeout(lightboxCloseTimer);
+      lightboxCloseTimer = null;
+    }
     activeTriggerList = getVisibleTriggers();
     const index = activeTriggerList.indexOf(triggerEl);
     if (index === -1) return;
@@ -336,6 +355,14 @@ export function initGallery() {
     lightbox.hidden = false;
     document.body.classList.add('is-scroll-locked');
 
+    if (reducedMotionQuery.matches) {
+      lightbox.classList.add('is-open');
+    } else {
+      window.requestAnimationFrame(() => {
+        lightbox.classList.add('is-open');
+      });
+    }
+
     if (lbClose) {
       lbClose.focus();
     }
@@ -343,9 +370,21 @@ export function initGallery() {
 
   const closeLightbox = () => {
     if (!lightbox || lightbox.hidden) return;
-    lightbox.hidden = true;
+    lightbox.classList.remove('is-open');
     document.body.classList.remove('is-scroll-locked');
     currentLightboxIndex = -1;
+
+    const finishClose = () => {
+      lightboxCloseTimer = null;
+      lightbox.hidden = true;
+    };
+
+    if (reducedMotionQuery.matches) {
+      finishClose();
+    } else {
+      if (lightboxCloseTimer) window.clearTimeout(lightboxCloseTimer);
+      lightboxCloseTimer = window.setTimeout(finishClose, 260);
+    }
 
     if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === 'function') {
       lastFocusedTrigger.focus();

@@ -1,43 +1,22 @@
 /* ==========================================================================
    DGM Facility Services — Plumbing Services Stylesheet
-   File: assets/css/pages/plumbing-services.css
+   Design system: Soft Card UI (skills/02-ui-ux-design.md)
    Depends strictly on: root.css -> global.css -> components.css
-   Tailors hydraulic & water-line service layout (4-card symmetric diagnostic grid).
    ========================================================================== */
 
-.p-service-intro .c-service-summary {
-  border-top-color: var(--color-navy-800);
-  background-color: var(--color-white);
-  box-shadow: var(--shadow-sm);
-}
-
-.c-scope-card {
-  border-top-color: var(--color-navy-800);
-}
-
-.c-scope-card:hover {
-  border-top-color: var(--color-blue-600);
+.c-service-summary {
+  background-color: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .c-situations-grid {
-  gap: var(--space-5);
-}
-
-.c-situation-card {
-  border-left-color: var(--color-navy-800);
-  background-color: var(--color-surface-50);
-}
-
-.c-sector-split__figure {
-  border-bottom: 2px solid var(--color-navy-800);
-}
-
-.c-related-card:hover {
-  border-color: var(--color-blue-600);
+  gap: var(--s6);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .c-related-card,
   .c-related-card:hover .c-related-card__img {
+    transition: none;
     transform: none;
   }
 }

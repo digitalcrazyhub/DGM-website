@@ -1,3 +1,8 @@
+/**
+ * DGM Facility Services — Floating Contact Actions Module
+ * Throttles scroll/resize layout reads via requestAnimationFrame (zero per-frame thrash).
+ */
+
 export function initFloatingActions() {
   const backToTop = document.querySelector('[data-back-to-top]');
   if (!(backToTop instanceof HTMLButtonElement) || backToTop.dataset.initialized === 'true') return;
@@ -7,6 +12,7 @@ export function initFloatingActions() {
 
   backToTop.dataset.initialized = 'true';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let rafId = null;
 
   const updateCollisionAvoidance = () => {
     actionGroup.style.removeProperty('bottom');
@@ -50,13 +56,21 @@ export function initFloatingActions() {
     updateCollisionAvoidance();
   };
 
+  const scheduleUpdate = () => {
+    if (rafId !== null) return;
+    rafId = window.requestAnimationFrame(() => {
+      rafId = null;
+      updateAvailability();
+    });
+  };
+
   backToTop.addEventListener('click', () => {
     window.scrollTo({
       top: 0,
       behavior: reducedMotion.matches ? 'auto' : 'smooth',
     });
   });
-  window.addEventListener('scroll', updateAvailability, { passive: true });
-  window.addEventListener('resize', updateAvailability);
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('resize', scheduleUpdate, { passive: true });
   updateAvailability();
 }

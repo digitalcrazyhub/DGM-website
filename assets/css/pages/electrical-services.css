@@ -1,43 +1,22 @@
 /* ==========================================================================
    DGM Facility Services — Electrical Services Stylesheet
-   File: assets/css/pages/electrical-services.css
+   Design system: Soft Card UI (skills/02-ui-ux-design.md)
    Depends strictly on: root.css -> global.css -> components.css
-   Shared service structure lives in components.css; rules below tailor the
-   electrical engineering page hierarchy (4-card 2x2 diagnostic grid & safety tone).
    ========================================================================== */
 
 .c-service-summary {
-  border-top-color: var(--color-blue-600);
-}
-
-.c-scope-card {
-  border-top-color: var(--color-blue-600);
+  background-color: var(--accent-soft);
+  border-color: var(--line);
 }
 
 .c-situations-grid {
-  gap: var(--space-5);
-}
-
-.c-situation-card {
-  border-left-color: var(--color-blue-600);
-}
-
-.c-safety-notice {
-  background-color: var(--color-warning-bg);
-  border-left-width: 4px;
-  border-left-color: var(--color-warning-700);
-}
-
-.c-process-step:first-child {
-  border-top-color: var(--color-blue-600);
-}
-
-.c-related-card {
-  border-top: 2px solid var(--color-navy-900);
+  gap: var(--s6);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .c-related-card,
   .c-related-card:hover .c-related-card__img {
+    transition: none;
     transform: none;
   }
 }

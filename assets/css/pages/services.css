@@ -1,11 +1,14 @@
 /* ==========================================================================
    DGM Facility Services — Services Overview Stylesheet (assets/css/pages/services.css)
+   Design system: Soft Card UI (skills/02-ui-ux-design.md)
    Depends strictly on: root.css -> global.css -> components.css
    Shared .c-catalog-card, .c-sector-split & .c-accordion live in components.css.
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
+  .c-catalog-card,
   .c-catalog-card:hover .c-catalog-card__img {
+    transition: none !important;
     transform: none !important;
   }
 }

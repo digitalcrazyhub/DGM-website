@@ -87,8 +87,21 @@ export class HeroCarousel {
     this.touchStartY = 0;
     this.touchThreshold = 40;
 
-    // Check prefers-reduced-motion
-    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Check prefers-reduced-motion and react to live changes
+    this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.reducedMotion = this.reducedMotionQuery.matches;
+    this.handleReducedMotionChange = (e) => {
+      this.reducedMotion = e.matches;
+      if (this.reducedMotion) {
+        this.pause();
+        this.finishActiveTransition();
+      } else {
+        this.checkAndResume();
+      }
+    };
+    if (typeof this.reducedMotionQuery.addEventListener === 'function') {
+      this.reducedMotionQuery.addEventListener('change', this.handleReducedMotionChange);
+    }
 
     this.init();
   }
@@ -449,6 +462,9 @@ export class HeroCarousel {
     this.container.removeEventListener('keydown', this.handleKeyDown);
     this.container.removeEventListener('touchstart', this.handleTouchStart);
     this.container.removeEventListener('touchend', this.handleTouchEnd);
+    if (this.reducedMotionQuery && this.handleReducedMotionChange && typeof this.reducedMotionQuery.removeEventListener === 'function') {
+      this.reducedMotionQuery.removeEventListener('change', this.handleReducedMotionChange);
+    }
     delete this.container.dataset.dgmCarouselInit;
   }
 }
