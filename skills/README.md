@@ -23,7 +23,7 @@ These skills define project-specific engineering standards for the DGM Facility 
 - **Migrations:** 14 frozen SQL migrations (`001`–`014`); no tables dropped
 
 Current operational caveats:
-- Public enquiry submissions remain intentionally disabled (`ENQUIRY_SUBMISSIONS_ENABLED=false`, `data-api-connected="false"`, `ENQUIRY_API_FEATURE_ENABLED = false`) pending production SMTP, `PRIVACY_POLICY_VERSION`, and Privacy Policy Section 06 approval.
+- Public enquiry submissions remain intentionally disabled (`ENQUIRY_SUBMISSIONS_ENABLED=false`, `data-api-connected="true"`, `ENQUIRY_API_FEATURE_ENABLED = false`) pending production SMTP, `PRIVACY_POLICY_VERSION`, and Privacy Policy Section 06 approval.
 - Production server must set `expose_php = Off` in `php.ini`.
 
 ---

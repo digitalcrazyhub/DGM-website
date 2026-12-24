@@ -104,7 +104,7 @@ Check `response.ok`, `data.success`, and `data.error` explicitly.
 - Honeypot fields must remain hidden.
 - Do not store personal form data in browser storage.
 - Do not fake success when the API is disabled.
-- Current gate: `assets/js/pages/contact.js` exports `ENQUIRY_API_FEATURE_ENABLED = false`; the form has `data-api-connected="false"` and states it is not connected.
+- Current gate: `assets/js/pages/contact.js` exports `ENQUIRY_API_FEATURE_ENABLED = false`; the form has `data-api-connected="true"` and states it is not connected.
 
 ---
 

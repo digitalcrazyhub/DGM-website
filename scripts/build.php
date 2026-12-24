@@ -223,7 +223,7 @@ final class DgmStaticSiteBuilder
             throw new RuntimeException("Could not create public component directory: {$targetDirectory}");
         }
 
-        foreach (['header.html', 'footer.html', 'floating-actions.html'] as $name) {
+        foreach (['header.html', 'footer.html', 'floating-actions.html', 'global-cta.html'] as $name) {
             $source = $sourceDirectory . DIRECTORY_SEPARATOR . $name;
             $target = $targetDirectory . DIRECTORY_SEPARATOR . $name;
             if (!is_file($source)) {

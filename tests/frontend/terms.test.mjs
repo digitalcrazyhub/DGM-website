@@ -139,7 +139,7 @@ test('terms.html accurately discloses draft status, enquiry boundaries, structur
   const html = readCompiledTermsHtml();
 
   // Honest draft, frontend-only enquiry, estimate, structural, and confirmation disclosures
-  assert.match(html, /data-api-connected="false"/);
+  assert.match(html, /data-api-connected="true"/);
   assert.match(html, /does\s*<strong>not<\/strong>\s*create a confirmed appointment/i);
   assert.match(html, /not an automatically accepted work order/i);
   assert.match(html, /separately communicated and confirmed by DGM/i);

@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use App\Config\SecurityConfig;
 use App\Services\EnquirySubmissionService;
+use App\Services\RecaptchaVerifier;
 use App\Utils\Logger;
 use App\Utils\Request;
 use App\Utils\Response;
@@ -19,6 +20,7 @@ final class EnquiryController
         private readonly EnquirySubmissionService $submissionService,
         private readonly SecurityConfig $securityConfig,
         private readonly ?Logger $logger = null,
+        private readonly ?RecaptchaVerifier $recaptchaVerifier = null,
     ) {
     }
 
@@ -43,6 +45,26 @@ final class EnquiryController
                 message: 'Thank you. Your enquiry has been received by DGM Facility Services.',
                 statusCode: 201
             );
+        }
+
+        if ($this->recaptchaVerifier !== null) {
+            $recaptchaResult = $this->recaptchaVerifier->verify(
+                $payload['recaptcha_token'] ?? '',
+                $request->clientIp()
+            );
+
+            if (!$recaptchaResult['ok']) {
+                $isServerIssue = in_array($recaptchaResult['code'], [
+                    RecaptchaVerifier::CODE_CONFIGURATION_ERROR,
+                    RecaptchaVerifier::CODE_UNAVAILABLE,
+                ], true);
+
+                return Response::error(
+                    code: $isServerIssue ? 'RECAPTCHA_UNAVAILABLE' : 'RECAPTCHA_FAILED',
+                    message: $recaptchaResult['message'],
+                    statusCode: $isServerIssue ? 503 : 422
+                );
+            }
         }
 
         try {

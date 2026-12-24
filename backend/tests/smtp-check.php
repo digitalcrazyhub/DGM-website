@@ -127,6 +127,16 @@ $assertTrue(
     'Template excludes IP address and HMAC fingerprint'
 );
 
+// 2b. Customer confirmation template escaping & exclusion of internal data
+$customerRendered = $template->buildCustomerConfirmation($enquiry, $appCfg);
+$assertTrue(str_contains($customerRendered['subject'], 'DGM-2026-AB12CD34'), 'Customer confirmation subject contains reference code');
+$assertTrue(str_contains($customerRendered['html'], '&lt;script&gt;alert(1)&lt;/script&gt;'), 'Customer confirmation escapes XSS in name');
+$assertTrue(
+    !str_contains($customerRendered['html'], '203.0.113.45')
+        && !str_contains($customerRendered['html'], str_repeat('a', 64)),
+    'Customer confirmation excludes IP and HMAC fingerprint'
+);
+
 // 3. SmtpMailerService outcome handling (disabled, config error, temporary failure, auth error, success)
 $tmpLogDir = __DIR__ . DIRECTORY_SEPARATOR . '.tmp-mail-log-' . bin2hex(random_bytes(4));
 @mkdir($tmpLogDir, 0775, true);

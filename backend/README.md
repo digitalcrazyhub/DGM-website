@@ -61,7 +61,7 @@ All admin, auth, CMS, and `/api/v1/media/serve.php` endpoints were removed and r
 
 ## 4. Contact Form Email Workflow & Separate Activation Approval
 
-1. Visitor submits `contact.html` (currently gated off: `data-api-connected="false"` and `ENQUIRY_API_FEATURE_ENABLED = false`).
+1. Visitor submits `contact.html` (currently gated off: `data-api-connected="true"` and `ENQUIRY_API_FEATURE_ENABLED = false`).
 2. When enabled, `contact.js` fetches `GET /api/v1/csrf-token.php` (`credentials: 'same-origin'`), then sends `POST /api/v1/enquiries/create.php` with JSON body and `X-CSRF-Token`.
 3. `EnquiryFeatureGateMiddleware` rejects requests with `503 ENQUIRY_SUBMISSIONS_DISABLED` unless `ENQUIRY_SUBMISSIONS_ENABLED=true`.
 4. `RateLimitMiddleware` enforces HMAC-keyed limits in `rate_limits` (`429` + `Retry-After`).

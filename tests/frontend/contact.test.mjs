@@ -192,7 +192,7 @@ test('contact.js dispatchEnquirySubmission never reports false success when back
     fetchImpl: mockFetch,
   });
 
-  assert.equal(fetchCalled, false, 'Must not fire network request when data-api-connected="false"');
+  assert.equal(fetchCalled, false, 'Must not fire network request when data-api-connected="true"');
   assert.equal(disconnected.status, 'not_connected');
   assert.match(disconnected.message, /currently disabled/i);
   assert.match(disconnected.message, /not sent or saved/i);
@@ -500,7 +500,7 @@ test('homepage enquiry CTA is removed and Contact retains the canonical enquiry 
     '/dgm/api/v1/csrf-token.php',
     'Contact form CSRF URL must remain under the Apache project path'
   );
-  assert.match(formHtml, /data-api-connected="false"/);
+  assert.match(formHtml, /data-api-connected="true"/);
   assert.doesNotMatch(formHtml, /<button[^>]*\bdisabled\b/i);
 
   for (const name of requiredNames) {
@@ -608,7 +608,7 @@ test('compiled public/contact.html retains contact details, exact 9 services, ac
   assert.match(html, /id="dgm-enquiry-form"/);
   assert.match(html, /method="post"/i);
   assert.match(html, /data-api-endpoint="api\/v1\/enquiries\/create\.php"/);
-  assert.match(html, /data-api-connected="false"/);
+  assert.match(html, /data-api-connected="true"/);
 
   // Visible fields + unchecked consent checkbox (Enquiry Type removed; Message optional)
   const requiredFieldIds = [

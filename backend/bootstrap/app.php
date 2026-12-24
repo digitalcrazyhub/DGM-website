@@ -5,6 +5,7 @@ use App\Config\DatabaseConfig;
 use App\Config\DomainCatalog;
 use App\Config\EnvLoader;
 use App\Config\MailConfig;
+use App\Config\RecaptchaConfig;
 use App\Config\SecurityConfig;
 
 /**
@@ -34,6 +35,7 @@ EnvLoader::load($envPath, false);
 $appConfig = AppConfig::fromEnv();
 $databaseConfig = DatabaseConfig::fromEnv();
 $mailConfig = MailConfig::fromEnv();
+$recaptchaConfig = RecaptchaConfig::fromEnv();
 $securityConfig = SecurityConfig::fromEnv($appConfig);
 
 date_default_timezone_set($appConfig->timezone);
@@ -117,6 +119,7 @@ return [
     'app' => $appConfig,
     'database' => $databaseConfig,
     'mail' => $mailConfig,
+    'recaptcha' => $recaptchaConfig,
     'security' => $securityConfig,
     'catalog' => DomainCatalog::class,
 ];

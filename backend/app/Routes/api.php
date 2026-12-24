@@ -3,6 +3,7 @@
 use App\Config\AppConfig;
 use App\Config\DatabaseConfig;
 use App\Config\MailConfig;
+use App\Config\RecaptchaConfig;
 use App\Config\SecurityConfig;
 use App\Controllers\CsrfController;
 use App\Controllers\EnquiryController;
@@ -19,6 +20,7 @@ use App\Routes\Router;
 use App\Services\DeduplicationService;
 use App\Services\EnquiryEmailTemplate;
 use App\Services\EnquirySubmissionService;
+use App\Services\RecaptchaVerifier;
 use App\Services\SmtpMailerService;
 use App\Utils\CsrfToken;
 use App\Utils\Logger;
@@ -49,11 +51,13 @@ return static function (
     $databaseConfig = $container['database'];
     /** @var MailConfig $mailConfig */
     $mailConfig = $container['mail'];
+    /** @var RecaptchaConfig $recaptchaConfig */
+    $recaptchaConfig = $container['recaptcha'] ?? new RecaptchaConfig();
     /** @var SecurityConfig $securityConfig */
     $securityConfig = $container['security'];
 
-    // 1. CSRF Token Issuance (Public GET)
-    $csrfController = new CsrfController($csrfToken);
+    // 1. CSRF Token Issuance + public reCAPTCHA v3 config (Public GET)
+    $csrfController = new CsrfController($csrfToken, $recaptchaConfig);
     $getOnly = [new MethodMiddleware(['GET'])];
 
     foreach (['/api/v1/csrf-token.php', '/api/v1/csrf-token'] as $path) {
@@ -77,7 +81,8 @@ return static function (
         $mailerService,
         $logger
     );
-    $enquiryController = new EnquiryController($submissionService, $securityConfig, $logger);
+    $recaptchaVerifier = new RecaptchaVerifier($recaptchaConfig, $logger);
+    $enquiryController = new EnquiryController($submissionService, $securityConfig, $logger, $recaptchaVerifier);
 
     $enquiryCreateMiddleware = [
         new MethodMiddleware(['POST']),

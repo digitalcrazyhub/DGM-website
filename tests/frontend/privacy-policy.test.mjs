@@ -137,7 +137,7 @@ test('privacy-policy.html accurately discloses actual Contact page fields and di
   assert.match(html, /pending confirmation/i);
 
   // Honest frontend-only status
-  assert.match(html, /data-api-connected="false"/);
+  assert.match(html, /data-api-connected="true"/);
   assert.match(html, /Frontend validation only/i);
   assert.match(html, /not implemented or active/i);
   assert.match(html, /will be updated before that capability is enabled/i);

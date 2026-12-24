@@ -76,6 +76,161 @@ final class EnquiryEmailTemplate
         ];
     }
 
+    /**
+     * Build subject, responsive HTML body, and plain-text alternative for the customer confirmation email.
+     *
+     * @return array{subject: string, html: string, text: string}
+     */
+    public function buildCustomerConfirmation(Enquiry $enquiry, AppConfig $appConfig): array
+    {
+        $propertyLabel = DomainCatalog::PROPERTY_TYPES[$enquiry->propertyType] ?? $enquiry->propertyType;
+        $serviceLabel = $enquiry->serviceSlug === DomainCatalog::GENERAL_ENQUIRY_OPTION['slug']
+            ? 'AMC'
+            : (DomainCatalog::APPROVED_SERVICES[$enquiry->serviceSlug] ?? $enquiry->serviceSlug);
+        $submittedFormatted = $this->formatSubmissionTimestamp($enquiry->consentAcceptedAt, $appConfig->timezone);
+
+        $referenceCode = $this->cleanHeaderText($enquiry->referenceCode);
+        $fullName = Sanitizer::cleanSingleLine($enquiry->fullName);
+        $location = Sanitizer::cleanSingleLine($enquiry->location);
+        $messageText = Sanitizer::cleanMultiLine($enquiry->message);
+
+        $subject = mb_substr(
+            sprintf('Thank You for Contacting DGM Facility Services — %s', $referenceCode),
+            0,
+            180,
+            'UTF-8'
+        );
+
+        $esc = static fn (string $v): string => Sanitizer::escapeHtml($v);
+        $messageHtml = $messageText !== ''
+            ? nl2br($esc($messageText), false)
+            : '<span style="color:#94a3b8;font-style:italic;">No message provided.</span>';
+
+        $html = <<<HTML
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Enquiry Received — {$esc($referenceCode)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#eef1f5;font-family:'Poppins',Arial,'Helvetica Neue',Helvetica,sans-serif;color:#1e293b;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#eef1f5;padding:32px 12px;">
+  <tr>
+    <td align="center">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background-color:#ffffff;">
+        <tr>
+          <td style="background-color:#0b7aff;background-image:linear-gradient(135deg,#0066ff 0%,#0b7aff 52%,#1d8cff 100%);padding:24px 36px 48px;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+              <tr>
+                <td align="right" style="padding-bottom:28px;">
+                  <span style="font-size:20px;font-weight:700;letter-spacing:-0.4px;color:#ffffff;">DGM<sup style="font-size:10px;color:#f2c34b;">&#9679;</sup></span>
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="padding:10px 0 18px;">
+                  <h1 style="margin:0;font-size:24px;line-height:1.3;letter-spacing:0.6px;text-transform:uppercase;color:#ffffff;font-weight:700;">THANK YOU FOR<br>CONTACTING US!</h1>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:36px 40px 10px;">
+            <h2 style="margin:0 0 16px;font-size:17px;line-height:1.4;color:#0f172a;font-weight:700;">Hello {$esc($fullName)},</h2>
+            <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#475569;">
+              Thank you for reaching out to DGM Facility Services. We have received your property maintenance enquiry and our team will review it and get back to you shortly.
+            </p>
+            <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#0f172a;font-weight:600;">Summary of your enquiry:</p>
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 20px;">
+              <tr>
+                <td style="padding:4px 0;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Reference Number:</strong> {$esc($referenceCode)}</td>
+              </tr>
+              <tr>
+                <td style="padding:4px 0;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Requested Service:</strong> {$esc($serviceLabel)}</td>
+              </tr>
+              <tr>
+                <td style="padding:4px 0;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Property Type:</strong> {$esc($propertyLabel)}</td>
+              </tr>
+              <tr>
+                <td style="padding:4px 0;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Location:</strong> {$esc($location)}</td>
+              </tr>
+              <tr>
+                <td style="padding:4px 0;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Submitted At:</strong> {$esc($submittedFormatted)}</td>
+              </tr>
+              <tr>
+                <td style="padding:8px 0 4px;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Message:</strong> {$messageHtml}</td>
+              </tr>
+            </table>
+            <p style="margin:0 0 26px;font-size:13px;line-height:1.6;color:#64748b;">
+              Need to add any extra details? Simply reply to this email and quote your reference number.
+            </p>
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+              <tr>
+                <td align="center" style="padding:0 0 28px;">
+                  <a href="https://dgmfacilityservices.com" style="display:inline-block;padding:12px 34px;background-color:#0b7aff;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:999px;">Visit Our Website</a>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:20px 40px 28px;border-top:1px solid #eef1f5;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+              <tr>
+                <td valign="top" style="font-size:12px;line-height:1.6;color:#94a3b8;">
+                  Regards, DGM Facility Services<br>
+                  Hasthinapuram, Chennai
+                </td>
+                <td valign="top" align="right" style="font-size:12px;line-height:1.6;color:#94a3b8;">
+                  <a href="https://dgmfacilityservices.com" style="color:#94a3b8;text-decoration:none;">dgmfacilityservices.com</a><br>
+                  <a href="mailto:dgmfacilityservices@gmail.com" style="color:#94a3b8;text-decoration:none;">dgmfacilityservices@gmail.com</a>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" style="padding-top:18px;font-size:11px;line-height:1.5;color:#cbd5e1;">
+                  This is an automated confirmation for your enquiry submitted on DGM Facility Services.
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>
+HTML;
+
+        $text = implode("\n", [
+            'DGM FACILITY SERVICES — ENQUIRY RECEIVED',
+            '====================================================',
+            'Hello ' . $fullName . ',',
+            '',
+            'Thank you for contacting DGM Facility Services. We have received your enquiry and our team will review it shortly.',
+            '',
+            'Reference Number : ' . $referenceCode,
+            'Requested Service: ' . $serviceLabel,
+            'Property Type    : ' . $propertyLabel,
+            'Location         : ' . $location,
+            'Submitted At     : ' . $submittedFormatted,
+            '',
+            'Your Message:',
+            '----------------------------------------------------',
+            $messageText !== '' ? $messageText : 'No message provided.',
+            '----------------------------------------------------',
+            'If you need to add details, reply to this email or write to dgmfacilityservices@gmail.com.',
+            'DGM Facility Services — Hasthinapuram, Chennai, Tamil Nadu',
+        ]);
+
+        return [
+            'subject' => $subject,
+            'html' => $html,
+            'text' => $text,
+        ];
+    }
+
     private function resolveServiceLabel(string $serviceSlug): string
     {
         if ($serviceSlug === DomainCatalog::GENERAL_ENQUIRY_OPTION['slug']) {
@@ -125,12 +280,14 @@ final class EnquiryEmailTemplate
 
         $phoneRow = $phone !== ''
             ? sprintf(
-                '<tr><td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#475569;font-size:13px;font-weight:600;width:36%%;">Phone</td><td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;">%s</td></tr>',
+                '<tr><td style="padding:4px 0;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Phone:</strong> %s</td></tr>',
                 $esc($phone)
             )
             : '';
 
-        $messageHtml = nl2br($esc($messageText), false);
+        $messageHtml = $messageText !== ''
+            ? nl2br($esc($messageText), false)
+            : '<span style="color:#94a3b8;font-style:italic;">No message provided.</span>';
 
         return <<<HTML
 <!DOCTYPE html>
@@ -140,73 +297,92 @@ final class EnquiryEmailTemplate
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>New Website Enquiry — {$esc($referenceCode)}</title>
 </head>
-<body style="margin:0;padding:0;background-color:#f4f6f9;font-family:'Nunito',Arial,'Helvetica Neue',Helvetica,sans-serif;color:#0f172a;">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f4f6f9;padding:24px 12px;">
+<body style="margin:0;padding:0;background-color:#eef1f5;font-family:'Poppins',Arial,'Helvetica Neue',Helvetica,sans-serif;color:#1e293b;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#eef1f5;padding:32px 12px;">
   <tr>
     <td align="center">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:640px;background-color:#ffffff;border:1px solid #cbd5e1;border-radius:8px;overflow:hidden;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;background-color:#ffffff;">
         <tr>
-          <td style="background-color:#0b1f3a;padding:22px 24px;border-bottom:4px solid #c9a227;">
-            <div style="font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:#e2c66d;font-weight:700;">DGM Facility Services</div>
-            <h1 style="margin:6px 0 0;font-size:20px;line-height:1.3;color:#ffffff;font-weight:700;">New Website Enquiry Notification</h1>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:20px 24px 8px;">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;">
+          <td style="background-color:#0b7aff;background-image:linear-gradient(135deg,#0066ff 0%,#0b7aff 52%,#1d8cff 100%);padding:24px 36px 48px;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
               <tr>
-                <td style="padding:12px 14px;">
-                  <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.8px;color:#475569;font-weight:700;">Enquiry Reference</div>
-                  <div style="margin-top:4px;font-size:18px;font-weight:700;color:#0b1f3a;">{$esc($referenceCode)}</div>
+                <td align="right" style="padding-bottom:28px;">
+                  <span style="font-size:20px;font-weight:700;letter-spacing:-0.4px;color:#ffffff;">DGM<sup style="font-size:10px;color:#f2c34b;">&#9679;</sup></span>
+                </td>
+              </tr>
+              <tr>
+                <td align="center" style="padding:10px 0 18px;">
+                  <h1 style="margin:0;font-size:24px;line-height:1.3;letter-spacing:0.6px;text-transform:uppercase;color:#ffffff;font-weight:700;">NEW ENQUIRY<br>RECEIVED!</h1>
                 </td>
               </tr>
             </table>
           </td>
         </tr>
         <tr>
-          <td style="padding:12px 24px;">
-            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #e2e8f0;border-radius:6px;border-collapse:collapse;">
+          <td style="padding:36px 40px 10px;">
+            <h2 style="margin:0 0 16px;font-size:17px;line-height:1.4;color:#0f172a;font-weight:700;">New Lead Notification — {$esc($referenceCode)}</h2>
+            <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#475569;">
+              A new property maintenance enquiry has been submitted through the DGM Facility Services website and saved to your database.
+            </p>
+            <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#0f172a;font-weight:600;">Enquiry details:</p>
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 20px;">
               <tr>
-                <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#475569;font-size:13px;font-weight:600;width:36%;">Full Name</td>
-                <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;">{$esc($fullName)}</td>
+                <td style="padding:4px 0;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Full Name:</strong> {$esc($fullName)}</td>
               </tr>
               <tr>
-                <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#475569;font-size:13px;font-weight:600;">Email Address</td>
-                <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;"><a href="mailto:{$esc($email)}" style="color:#0b1f3a;text-decoration:underline;">{$esc($email)}</a></td>
+                <td style="padding:4px 0;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Email Address:</strong> <a href="mailto:{$esc($email)}" style="color:#0b7aff;text-decoration:underline;">{$esc($email)}</a></td>
               </tr>
               {$phoneRow}
               <tr>
-                <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#475569;font-size:13px;font-weight:600;">Property Type</td>
-                <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;">{$esc($propertyLabel)}</td>
+                <td style="padding:4px 0;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Property Type:</strong> {$esc($propertyLabel)}</td>
               </tr>
               <tr>
-                <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#475569;font-size:13px;font-weight:600;">Enquiry Type</td>
-                <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;">{$esc($enquiryTypeLabel)}</td>
+                <td style="padding:4px 0;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Enquiry Type:</strong> {$esc($enquiryTypeLabel)}</td>
               </tr>
               <tr>
-                <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#475569;font-size:13px;font-weight:600;">Requested Service</td>
-                <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;">{$esc($serviceLabel)}</td>
+                <td style="padding:4px 0;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Requested Service:</strong> {$esc($serviceLabel)}</td>
               </tr>
               <tr>
-                <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#475569;font-size:13px;font-weight:600;">Location</td>
-                <td style="padding:10px 14px;border-bottom:1px solid #e2e8f0;color:#0f172a;font-size:14px;">{$esc($location)}</td>
+                <td style="padding:4px 0;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Location:</strong> {$esc($location)}</td>
               </tr>
               <tr>
-                <td style="padding:10px 14px;color:#475569;font-size:13px;font-weight:600;">Submitted At</td>
-                <td style="padding:10px 14px;color:#0f172a;font-size:14px;">{$esc($submittedFormatted)}</td>
+                <td style="padding:4px 0;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Submitted At:</strong> {$esc($submittedFormatted)}</td>
+              </tr>
+              <tr>
+                <td style="padding:8px 0 4px;font-size:13px;line-height:1.6;color:#475569;">&#8226;&nbsp;<strong style="color:#0f172a;">Message:</strong> {$messageHtml}</td>
+              </tr>
+            </table>
+            <p style="margin:0 0 26px;font-size:13px;line-height:1.6;color:#64748b;">
+              Click below to reply directly to the customer with their reference number.
+            </p>
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+              <tr>
+                <td align="center" style="padding:0 0 28px;">
+                  <a href="mailto:{$esc($email)}?subject=Re:%20{$esc($referenceCode)}" style="display:inline-block;padding:12px 34px;background-color:#0b7aff;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:999px;">Reply to Customer</a>
+                </td>
               </tr>
             </table>
           </td>
         </tr>
         <tr>
-          <td style="padding:8px 24px 20px;">
-            <div style="font-size:12px;text-transform:uppercase;letter-spacing:0.8px;color:#475569;font-weight:700;margin-bottom:8px;">Customer Message</div>
-            <div style="padding:14px 16px;background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:6px;font-size:14px;line-height:1.6;color:#0f172a;">{$messageHtml}</div>
-          </td>
-        </tr>
-        <tr>
-          <td style="padding:14px 24px;background-color:#f8fafc;border-top:1px solid #e2e8f0;font-size:12px;line-height:1.5;color:#64748b;">
-            Internal company notification generated for a stored DGM Facility Services website enquiry. Reply directly to respond to the customer.
+          <td style="padding:20px 40px 28px;border-top:1px solid #eef1f5;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+              <tr>
+                <td valign="top" style="font-size:12px;line-height:1.6;color:#94a3b8;">
+                  DGM Facility Services<br>
+                  Hasthinapuram, Chennai
+                </td>
+                <td valign="top" align="right" style="font-size:12px;line-height:1.6;color:#94a3b8;">
+                  <a href="https://dgmfacilityservices.com" style="color:#94a3b8;text-decoration:none;">dgmfacilityservices.com</a><br>
+                  <a href="mailto:dgmfacilityservices@gmail.com" style="color:#94a3b8;text-decoration:none;">dgmfacilityservices@gmail.com</a>
+                </td>
+              </tr>
+              <tr>
+                <td colspan="2" style="padding-top:18px;font-size:11px;line-height:1.5;color:#cbd5e1;">
+                  Internal company notification generated for a stored website enquiry. Reply directly to respond to the customer.
+                </td>
+              </tr>
+            </table>
           </td>
         </tr>
       </table>
@@ -242,6 +418,8 @@ HTML;
             $lines[] = 'Phone            : ' . $phone;
         }
 
+        $messageBody = $messageText !== '' ? $messageText : 'No message provided.';
+
         $lines = array_merge($lines, [
             'Property Type    : ' . $propertyLabel,
             'Enquiry Type     : ' . $enquiryTypeLabel,
@@ -251,7 +429,7 @@ HTML;
             '',
             'Message:',
             '----------------------------------------------------',
-            $messageText,
+            $messageBody,
             '----------------------------------------------------',
             'Internal company notification. Reply directly to contact the customer.',
         ]);

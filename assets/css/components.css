@@ -944,52 +944,187 @@ a.c-topbar__item:focus-visible {
 }
 
 /* ==========================================================================
-   8. Global CTA Band (.c-cta-band — Calm Deep Navy Section)
+   8. Global CTA Banner (.c-cta-band / .c-cta-card — Loaded from components/global-cta.html)
    ========================================================================== */
 .c-cta-band {
-  background-color: var(--deep);
-  color: var(--color-white);
-  padding-block: var(--section-space);
-}
-
-.c-cta-band__inner {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s6);
-  padding: var(--s8);
-  border-radius: var(--r-lg);
-  background-color: var(--ink);
+  background-color: var(--surface);
+  padding-block: var(--s12) var(--section-space);
 }
 
 @media (min-width: 1024px) {
-  .c-cta-band__inner {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s12);
-    padding: var(--s12);
+  .c-cta-band {
+    padding-top: calc(var(--section-space) + 32px);
+    padding-bottom: var(--section-space);
   }
 }
 
-.c-cta-band__content {
-  max-width: 600px;
-}
-
-.c-cta-band__title {
+.c-cta-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: center;
+  gap: var(--s6);
+  padding: var(--s8) var(--s6) 0;
+  border-radius: var(--r-lg);
+  border: 1px solid rgb(255 255 255 / .12);
+  background: linear-gradient(115deg, var(--color-navy-950) 0%, var(--deep) 52%, var(--color-navy-800) 100%);
   color: var(--color-white);
+  box-shadow: var(--shadow);
 }
 
-.c-cta-band__text {
-  margin-top: var(--s3);
-  color: var(--color-text-on-navy-muted);
+.c-cta-card__bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.c-cta-card__bg::before {
+  content: '';
+  position: absolute;
+  right: -12%;
+  bottom: -48%;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: var(--r-pill);
+  background: radial-gradient(circle, rgb(37 99 235 / .28) 0%, rgb(16 45 85 / .22) 55%, transparent 72%);
+}
+
+.c-cta-card__bg::after {
+  content: '';
+  position: absolute;
+  right: -4%;
+  top: -32%;
+  width: 44%;
+  aspect-ratio: 1;
+  border-radius: var(--r-pill);
+  background-color: rgb(37 99 235 / .14);
+}
+
+@media (min-width: 640px) {
+  .c-cta-card {
+    padding: var(--s12) var(--s8) 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .c-cta-card {
+    grid-template-columns: minmax(0, 1.48fr) minmax(260px, 0.52fr);
+    gap: var(--s6);
+    padding: 0 var(--s12) 0 var(--s12);
+    min-height: 368px;
+  }
+}
+
+.c-cta-card__content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s4);
+}
+
+@media (min-width: 1024px) {
+  .c-cta-card__content {
+    padding-block: var(--s8);
+  }
+}
+
+.c-cta-card__title {
+  margin: 0;
+  color: var(--color-white);
+  font-family: var(--font);
+  font-size: clamp(1.625rem, 1.25rem + 1.3vw, 2.5rem);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.18;
+  letter-spacing: var(--tracking-tight);
+  max-width: none;
+}
+
+.c-cta-card__accent {
+  color: var(--highlight);
+}
+
+@media (min-width: 640px) {
+  .c-cta-card__accent {
+    display: block;
+    white-space: nowrap;
+  }
+}
+
+.c-cta-card__text {
+  margin: 0;
+  max-width: 46ch;
+  color: rgb(255 255 255 / .84);
   font-size: var(--text-body);
+  line-height: 1.6;
 }
 
-.c-cta-band__actions {
+.c-cta-card__actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--s3);
-  flex-shrink: 0;
+  margin-top: var(--s2);
+}
+
+.c-cta-card__actions .c-btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+@media (max-width: 479px) {
+  .c-cta-card__actions .c-btn {
+    padding-inline: var(--s4);
+    font-size: var(--text-small);
+  }
+}
+
+.c-cta-card__media {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  align-self: end;
+  overflow: hidden;
+  border-bottom-right-radius: var(--r-lg);
+}
+
+@media (min-width: 1024px) {
+  .c-cta-card__media {
+    justify-content: flex-end;
+    margin-top: -56px;
+    overflow: visible;
+  }
+}
+
+.c-cta-card__img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 290px;
+  object-fit: contain;
+  object-position: bottom center;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (min-width: 640px) {
+  .c-cta-card__img {
+    height: 320px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .c-cta-card__img {
+    height: 424px;
+    margin-bottom: -1px;
+  }
 }
 
 /* ==========================================================================

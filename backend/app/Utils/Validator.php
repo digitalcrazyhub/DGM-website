@@ -140,7 +140,7 @@ final class Validator
         $isApprovedService = DomainCatalog::isApprovedServiceSlug($serviceSlug);
         $isGeneralEnquiry = $serviceSlug === DomainCatalog::GENERAL_ENQUIRY_OPTION['slug'];
         if (!$isApprovedService && !$isGeneralEnquiry) {
-            $errors['service_slug'] = 'Please select one of the nine approved services or General Enquiry.';
+            $errors['service_slug'] = 'Please select one of the nine approved services or AMC.';
         }
 
         // 7. location

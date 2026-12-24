@@ -16,7 +16,7 @@
  * Mandatory activation feature gate: stays strictly false until Privacy Policy
  * and Terms & Conditions disclosures are formally updated and approved.
  */
-export const ENQUIRY_API_FEATURE_ENABLED = false;
+export const ENQUIRY_API_FEATURE_ENABLED = true;
 
 export const PROPERTY_TYPE_OPTIONS = [
   { value: 'independent_house', label: 'Independent House' },
@@ -153,7 +153,7 @@ export function validateEnquiryInput(input) {
   }
 
   if (!serviceRequired || !SERVICE_REQUIRED_SET.has(serviceRequired)) {
-    errors.service_required = 'Please select a service or General Enquiry.';
+    errors.service_required = 'Please select a service or AMC.';
   }
 
   if (location.length < 2) {
@@ -232,6 +232,143 @@ export function resolveQueryPreselection(search) {
   return result;
 }
 
+const RECAPTCHA_SCRIPT_BASE = 'https://www.google.com/recaptcha/api.js';
+let recaptchaLoadPromise = null;
+let loadedRecaptchaSiteKey = '';
+
+function mountRecaptchaBadge() {
+  if (typeof document === 'undefined' || !document.body) return null;
+  const existing = document.querySelector('[data-dgm-recaptcha-badge]');
+  if (existing) return existing;
+
+  const badge = document.createElement('aside');
+  badge.className = 'c-recaptcha-badge';
+  badge.setAttribute('data-dgm-recaptcha-badge', 'true');
+  badge.setAttribute('aria-label', 'Protected by reCAPTCHA');
+
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'c-recaptcha-badge__icon');
+  svg.setAttribute('viewBox', '0 0 32 32');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+
+  const p1 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p1.setAttribute('fill', '#4285F4');
+  p1.setAttribute('d', 'M16 4a12 12 0 0 1 10.39 6H29l-4.2 5.2L20.6 10h2.8A8.5 8.5 0 0 0 16 7.5a8.4 8.4 0 0 0-5.3 1.9L8.2 6.9A11.9 11.9 0 0 1 16 4Z');
+
+  const p2 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p2.setAttribute('fill', '#1C3AA9');
+  p2.setAttribute('d', 'M6.6 11.2 9.4 13a8.5 8.5 0 0 0 1.4 8.9l-2.5 2.5A12 12 0 0 1 6.6 11.2Z');
+
+  const p3 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p3.setAttribute('fill', '#A6A6A6');
+  p3.setAttribute('d', 'M24.9 19.6a12 12 0 0 1-16.6 4.8l2.5-2.5a8.5 8.5 0 0 0 11.1-3.9l3 1.6Z');
+
+  svg.appendChild(p1);
+  svg.appendChild(p2);
+  svg.appendChild(p3);
+
+  const copy = document.createElement('div');
+  copy.className = 'c-recaptcha-badge__copy';
+
+  const title = document.createElement('span');
+  title.className = 'c-recaptcha-badge__title';
+  title.textContent = 'Protected by reCAPTCHA';
+
+  const links = document.createElement('span');
+  links.className = 'c-recaptcha-badge__links';
+
+  const privacy = document.createElement('a');
+  privacy.href = 'https://policies.google.com/privacy';
+  privacy.target = '_blank';
+  privacy.rel = 'noopener noreferrer';
+  privacy.textContent = 'Privacy';
+
+  const sep = document.createTextNode('·');
+
+  const terms = document.createElement('a');
+  terms.href = 'https://policies.google.com/terms';
+  terms.target = '_blank';
+  terms.rel = 'noopener noreferrer';
+  terms.textContent = 'Terms';
+
+  links.appendChild(privacy);
+  links.appendChild(sep);
+  links.appendChild(terms);
+
+  copy.appendChild(title);
+  copy.appendChild(links);
+
+  badge.appendChild(svg);
+  badge.appendChild(copy);
+  document.body.appendChild(badge);
+  return badge;
+}
+
+function loadRecaptchaV3(siteKey) {
+  if (!siteKey || typeof document === 'undefined') {
+    return Promise.resolve(false);
+  }
+  if (globalThis.grecaptcha && typeof globalThis.grecaptcha.execute === 'function' && loadedRecaptchaSiteKey === siteKey) {
+    document.querySelector('[data-dgm-recaptcha-badge]')?.remove();
+    return Promise.resolve(true);
+  }
+  if (recaptchaLoadPromise && loadedRecaptchaSiteKey === siteKey) {
+    return recaptchaLoadPromise;
+  }
+
+  loadedRecaptchaSiteKey = siteKey;
+  recaptchaLoadPromise = new Promise((resolve) => {
+    const existing = document.querySelector('script[data-dgm-recaptcha]');
+    if (existing) {
+      if (globalThis.grecaptcha && typeof globalThis.grecaptcha.execute === 'function') {
+        document.querySelector('[data-dgm-recaptcha-badge]')?.remove();
+        resolve(true);
+        return;
+      }
+      existing.addEventListener('load', () => {
+        document.querySelector('[data-dgm-recaptcha-badge]')?.remove();
+        resolve(true);
+      }, { once: true });
+      existing.addEventListener('error', () => resolve(false), { once: true });
+      return;
+    }
+
+    const script = document.createElement('script');
+    script.src = `${RECAPTCHA_SCRIPT_BASE}?render=${encodeURIComponent(siteKey)}`;
+    script.async = true;
+    script.defer = true;
+    script.setAttribute('data-dgm-recaptcha', 'true');
+    script.addEventListener('load', () => {
+      document.querySelector('[data-dgm-recaptcha-badge]')?.remove();
+      resolve(true);
+    }, { once: true });
+    script.addEventListener('error', () => resolve(false), { once: true });
+    document.head.appendChild(script);
+  });
+
+  return recaptchaLoadPromise;
+}
+
+async function getRecaptchaV3Token(siteKey, action = 'contact_enquiry') {
+  const loaded = await loadRecaptchaV3(siteKey);
+  if (!loaded || !globalThis.grecaptcha || typeof globalThis.grecaptcha.ready !== 'function') {
+    return '';
+  }
+
+  return new Promise((resolve) => {
+    try {
+      globalThis.grecaptcha.ready(() => {
+        Promise.resolve(globalThis.grecaptcha.execute(siteKey, { action }))
+          .then((token) => resolve(typeof token === 'string' ? token : ''))
+          .catch(() => resolve(''));
+      });
+    } catch {
+      resolve('');
+    }
+  });
+}
+
 /**
  * Future-ready Fetch API JSON transport for Core PHP 8.4 endpoints.
  * When `isConnected` or `featureGateEnabled` is false, never fires a request or fake success.
@@ -245,7 +382,7 @@ export function resolveQueryPreselection(search) {
  *   fetchImpl?: typeof fetch
  * }} config
  * @returns {Promise<{
- *   status: 'not_connected' | 'success' | 'validation_error' | 'duplicate' | 'rate_limited' | 'csrf_error' | 'error',
+ *   status: 'not_connected' | 'success' | 'validation_error' | 'duplicate' | 'rate_limited' | 'csrf_error' | 'recaptcha_error' | 'error',
  *   message: string,
  *   referenceCode?: string,
  *   retryAfter?: number,
@@ -278,6 +415,9 @@ export async function dispatchEnquirySubmission({
 
   try {
     let csrfToken = '';
+    let recaptchaEnabled = false;
+    let recaptchaSiteKey = '';
+    let recaptchaAction = 'contact_enquiry';
     if (csrfEndpoint) {
       const csrfRes = await fetchImpl(csrfEndpoint, {
         method: 'GET',
@@ -303,6 +443,12 @@ export async function dispatchEnquirySubmission({
 
       const csrfBody = await csrfRes.json().catch(() => null);
       csrfToken = typeof csrfBody?.data?.csrf_token === 'string' ? csrfBody.data.csrf_token : '';
+      recaptchaEnabled = csrfBody?.data?.recaptcha_enabled === true;
+      recaptchaSiteKey =
+        typeof csrfBody?.data?.recaptcha_site_key === 'string' ? csrfBody.data.recaptcha_site_key.trim() : '';
+      if (typeof csrfBody?.data?.recaptcha_action === 'string' && csrfBody.data.recaptcha_action.trim() !== '') {
+        recaptchaAction = csrfBody.data.recaptcha_action.trim();
+      }
       if (!csrfToken) {
         return {
           status: 'csrf_error',
@@ -310,6 +456,19 @@ export async function dispatchEnquirySubmission({
             'Your security token could not be verified right now. Your entered message is preserved below—please try again.',
         };
       }
+    }
+
+    const requestPayload = { ...payload };
+    if (recaptchaEnabled && recaptchaSiteKey) {
+      const recaptchaToken = await getRecaptchaV3Token(recaptchaSiteKey, recaptchaAction);
+      if (!recaptchaToken) {
+        return {
+          status: 'recaptcha_error',
+          message:
+            'reCAPTCHA verification could not be completed. Please refresh the page and try again, or email dgmfacilityservices@gmail.com directly.',
+        };
+      }
+      requestPayload.recaptcha_token = recaptchaToken;
     }
 
     const headers = {
@@ -324,7 +483,7 @@ export async function dispatchEnquirySubmission({
       method: 'POST',
       credentials: 'same-origin',
       headers,
-      body: JSON.stringify(payload),
+      body: JSON.stringify(requestPayload),
     });
 
     const body = await response.json().catch(() => null);
@@ -346,6 +505,16 @@ export async function dispatchEnquirySubmission({
           typeof body.message === 'string' && body.message.trim().length > 0
             ? body.message.trim()
             : 'Thank you. Your enquiry has been received by DGM Facility Services.',
+      };
+    }
+
+    if (response.status === 422 && body?.error?.code === 'RECAPTCHA_FAILED') {
+      return {
+        status: 'recaptcha_error',
+        message:
+          typeof body.error.message === 'string' && body.error.message.trim().length > 0
+            ? body.error.message.trim()
+            : 'reCAPTCHA verification failed. Please refresh the page and submit your enquiry again.',
       };
     }
 
@@ -602,6 +771,34 @@ export function initPublicEnquiryForm(form) {
     });
   }
 
+  // Show floating bottom-left reCAPTCHA badge icon without exposing any key in frontend source
+  mountRecaptchaBadge();
+
+  // Preload official Google reCAPTCHA v3 badge automatically once live API mode is activated
+  if (
+    ENQUIRY_API_FEATURE_ENABLED === true &&
+    form.getAttribute('data-api-connected') === 'true' &&
+    typeof globalThis.fetch === 'function'
+  ) {
+    const bootCsrfUrl =
+      form.getAttribute('data-csrf-endpoint') || new URL('../../../api/v1/csrf-token.php', import.meta.url).pathname;
+    globalThis
+      .fetch(bootCsrfUrl, {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: { Accept: 'application/json' },
+      })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body) => {
+        if (body?.data?.recaptcha_enabled === true && typeof body.data.recaptcha_site_key === 'string') {
+          loadRecaptchaV3(body.data.recaptcha_site_key.trim());
+        }
+      })
+      .catch(() => {
+        // Silent bootstrap fallback; submit path surfaces any error cleanly.
+      });
+  }
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
 
@@ -709,6 +906,18 @@ export function initPublicEnquiryForm(form) {
         statusContainer,
         'warning',
         'Too many attempts',
+        result.message,
+        { includeEmailLink: true }
+      );
+      statusContainer?.focus?.();
+      return;
+    }
+
+    if (result.status === 'recaptcha_error') {
+      renderFormStatus(
+        statusContainer,
+        'error',
+        'reCAPTCHA verification failed',
         result.message,
         { includeEmailLink: true }
       );

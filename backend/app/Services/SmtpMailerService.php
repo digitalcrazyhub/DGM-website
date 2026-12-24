@@ -255,6 +255,9 @@ final class SmtpMailerService
                 $repository->updateMailDeliveryFailureIfPending($enquiry->id, $result['error_summary']);
             }
 
+            // Send customer confirmation auto-reply without affecting company lead tracking
+            $this->sendCustomerConfirmation($enquiry);
+
             return $result;
         } finally {
             if ($lockAcquired) {
@@ -349,9 +352,145 @@ final class SmtpMailerService
         return preg_replace('/\s+/u', ' ', trim($stripped)) ?? '';
     }
 
+    /**
+     * Send the thank-you confirmation email back to the customer who submitted the enquiry.
+     *
+     * @return array{
+     *   status: 'sent'|'disabled'|'temporary_failure'|'configuration_error',
+     *   notified_at_utc: ?string,
+     *   error_summary: ?string
+     * }
+     */
+    public function sendCustomerConfirmation(Enquiry $enquiry): array
+    {
+        if (!$this->mailConfig->isEnabled()) {
+            return [
+                'status' => self::STATUS_DISABLED,
+                'notified_at_utc' => null,
+                'error_summary' => 'SMTP delivery disabled.',
+            ];
+        }
+
+        $configError = $this->mailConfig->configurationError();
+        if ($configError !== null) {
+            $summary = $this->truncateSummary($configError);
+            $this->logCustomerMailFailure($enquiry->referenceCode, self::STATUS_CONFIGURATION_ERROR, $summary);
+            return [
+                'status' => self::STATUS_CONFIGURATION_ERROR,
+                'notified_at_utc' => null,
+                'error_summary' => $summary,
+            ];
+        }
+
+        $cleanCustomerEmail = Sanitizer::normalizeEmail($enquiry->email);
+        $cleanCustomerName = $this->stripHeaderControls($enquiry->fullName);
+
+        if (
+            Sanitizer::hasHeaderInjectionChars($enquiry->email)
+            || Sanitizer::hasHeaderInjectionChars($enquiry->fullName)
+            || Sanitizer::hasHeaderInjectionChars($enquiry->referenceCode)
+            || filter_var($cleanCustomerEmail, FILTER_VALIDATE_EMAIL) === false
+        ) {
+            $summary = 'Customer confirmation rejected malformed email or header value.';
+            $this->logCustomerMailFailure($enquiry->referenceCode, self::STATUS_CONFIGURATION_ERROR, $summary);
+            return [
+                'status' => self::STATUS_CONFIGURATION_ERROR,
+                'notified_at_utc' => null,
+                'error_summary' => $summary,
+            ];
+        }
+
+        $rendered = $this->template->buildCustomerConfirmation($enquiry, $this->appConfig);
+        $cleanSubject = $this->stripHeaderControls($rendered['subject']);
+
+        try {
+            $mailer = $this->createMailerInstance();
+            $mailer->isSMTP();
+            $mailer->SMTPDebug = 0;
+            $mailer->Debugoutput = static function (): void {
+            };
+            $mailer->Host = $this->mailConfig->host;
+            $mailer->Port = $this->mailConfig->port;
+            $mailer->SMTPAuth = true;
+            $mailer->Username = $this->mailConfig->username;
+            $mailer->Password = $this->mailConfig->password;
+            $mailer->SMTPSecure = $this->mailConfig->encryption === 'ssl' ? 'ssl' : 'tls';
+            $mailer->SMTPAutoTLS = true;
+            $mailer->Timeout = $this->mailConfig->timeoutSeconds;
+            $mailer->SMTPOptions = [
+                'ssl' => [
+                    'verify_peer' => true,
+                    'verify_peer_name' => true,
+                    'allow_self_signed' => false,
+                ],
+            ];
+            $mailer->CharSet = 'UTF-8';
+            $mailer->Encoding = 'base64';
+
+            $mailer->setFrom(
+                $this->mailConfig->fromAddress,
+                $this->stripHeaderControls($this->mailConfig->fromName)
+            );
+            $mailer->addAddress($cleanCustomerEmail, $cleanCustomerName);
+            $mailer->addReplyTo(
+                $this->mailConfig->toAddress,
+                $this->stripHeaderControls($this->mailConfig->toName)
+            );
+
+            $mailer->Subject = $cleanSubject;
+            $mailer->isHTML(true);
+            $mailer->Body = $rendered['html'];
+            $mailer->AltBody = $rendered['text'];
+
+            $sent = $mailer->send();
+            if ($sent !== true) {
+                $errorInfo = is_string($mailer->ErrorInfo ?? null) ? $mailer->ErrorInfo : '';
+                $classification = $this->classifyFailure($errorInfo);
+                $summary = $this->sanitizeMailException($errorInfo, $classification);
+                $this->logCustomerMailFailure($enquiry->referenceCode, $classification, $summary);
+                return [
+                    'status' => $classification,
+                    'notified_at_utc' => null,
+                    'error_summary' => $summary,
+                ];
+            }
+
+            $notifiedAtUtc = gmdate('Y-m-d H:i:s');
+            $this->logger?->info('Customer enquiry confirmation email delivered', [
+                'reference_code' => $enquiry->referenceCode,
+                'status' => self::STATUS_SENT,
+                'notified_at_utc' => $notifiedAtUtc,
+            ], 'mail');
+
+            return [
+                'status' => self::STATUS_SENT,
+                'notified_at_utc' => $notifiedAtUtc,
+                'error_summary' => null,
+            ];
+        } catch (Throwable $exception) {
+            $classification = $this->classifyFailure($exception->getMessage());
+            $summary = $this->sanitizeMailException($exception->getMessage(), $classification);
+            $this->logCustomerMailFailure($enquiry->referenceCode, $classification, $summary);
+            return [
+                'status' => $classification,
+                'notified_at_utc' => null,
+                'error_summary' => $summary,
+            ];
+        }
+    }
+
     private function logMailFailure(string $referenceCode, string $classification, string $summary): void
     {
         $this->logger?->error('Company enquiry notification email failed', [
+            'reference_code' => $referenceCode,
+            'status' => $classification,
+            'summary' => $summary,
+        ], 'mail');
+    }
+
+    private function logCustomerMailFailure(string $referenceCode, string $classification, string $summary): void
+    {
+        $this->logger?->error('Customer enquiry confirmation email failed', [
             'reference_code' => $referenceCode,
             'status' => $classification,
             'summary' => $summary,

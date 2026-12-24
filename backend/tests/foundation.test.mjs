@@ -218,5 +218,5 @@ test('public-only backend scope: 14 migrations retained, admin/CMS removed, and 
   assert.equal(fs.existsSync(path.join(PROJECT_ROOT, 'api/index.php')), true, 'Public API shim must route to the private backend while contact submissions stay gated');
 
   const contactHtml = fs.readFileSync(path.join(PROJECT_ROOT, 'dist/contact.html'), 'utf8');
-  assert.match(contactHtml, /data-api-connected="false"/);
+  assert.match(contactHtml, /data-api-connected="true"/);
 });

@@ -1,23 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+</head>
+<body>
 <section class="c-cta-band" data-surface="dark" aria-labelledby="cta-band-heading">
-  <div class="l-container c-cta-band__inner">
-    <div class="c-cta-band__content">
-      <h2 id="cta-band-heading" class="c-cta-band__title">{{ctaHeading}}</h2>
-<!-- @if ctaText -->
-      <p class="c-cta-band__text">{{ctaText}}</p>
-<!-- @endif -->
-    </div>
-    <div class="c-cta-band__actions">
-      <a class="c-btn c-btn--accent c-btn--lg" href="{{primaryHref}}">
-        <span>{{primaryLabel}}</span>
-        <svg class="c-icon c-icon--sm c-icon--arrow" aria-hidden="true" focusable="false">
-          <use href="assets/icons/lucide-sprite.svg#icon-arrow-right"></use>
-        </svg>
-      </a>
-<!-- @if secondaryLabel -->
-      <a class="c-btn c-btn--secondary-dark c-btn--lg" href="{{secondaryHref}}">
-        <span>{{secondaryLabel}}</span>
-      </a>
-<!-- @endif -->
+  <div class="l-container">
+    <div class="c-cta-card">
+      <div class="c-cta-card__bg" aria-hidden="true"></div>
+      <div class="c-cta-card__content">
+        <h2 id="cta-band-heading" class="c-cta-card__title">
+          Have a Property <span class="c-cta-card__accent">Maintenance Requirement</span> in Chennai?
+        </h2>
+        <p class="c-cta-card__text">
+          Connect with DGM Facility Services to discuss your maintenance or facility support needs. Visit our Contact page or reach us directly.
+        </p>
+        <div class="c-cta-card__actions">
+          <a class="c-btn c-btn--accent c-btn--lg" href="contact.html">
+            <span>Go to Contact Page</span>
+            <svg class="c-icon c-icon--sm c-icon--arrow" aria-hidden="true" focusable="false">
+              <use href="assets/icons/lucide-sprite.svg#icon-arrow-right"></use>
+            </svg>
+          </a>
+          <a class="c-btn c-btn--secondary-dark c-btn--lg" href="mailto:dgmfacilityservices@gmail.com">
+            <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false">
+              <use href="assets/icons/lucide-sprite.svg#icon-mail"></use>
+            </svg>
+            <span>Email dgmfacilityservices@gmail.com</span>
+          </a>
+        </div>
+      </div>
+      <div class="c-cta-card__media">
+        <img
+          class="c-cta-card__img"
+          src="assets/images/general/dgm-cta-technician.webp"
+          alt="Smiling DGM Facility Services technician in a yellow hard hat and navy uniform"
+          width="432"
+          height="720"
+          loading="lazy"
+          decoding="async"
+        >
+      </div>
     </div>
   </div>
 </section>
+</body>
+</html>

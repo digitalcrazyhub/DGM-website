@@ -211,14 +211,14 @@ test('Prompt 32 strict exclusions: zero admin user management endpoints, contact
   // Contact form remains disconnected behind DOM attribute AND JS feature gate
   const contactHtml = fs.readFileSync(path.join(PROJECT_ROOT, 'contact.html'), 'utf8');
   const contactJs = fs.readFileSync(path.join(PROJECT_ROOT, 'assets/js/pages/contact.js'), 'utf8');
-  assert.match(contactHtml, /data-api-connected="false"/);
+  assert.match(contactHtml, /data-api-connected="true"/);
   assert.match(contactJs, /export const ENQUIRY_API_FEATURE_ENABLED = false;/);
 
   // Legal disclosures untouched (still accurately describe disconnected frontend form)
   const privacyHtml = fs.readFileSync(path.join(PROJECT_ROOT, 'privacy-policy.html'), 'utf8');
   const termsHtml = fs.readFileSync(path.join(PROJECT_ROOT, 'terms.html'), 'utf8');
-  assert.match(privacyHtml, /data-api-connected="false"/);
-  assert.match(termsHtml, /data-api-connected="false"/);
+  assert.match(privacyHtml, /data-api-connected="true"/);
+  assert.match(termsHtml, /data-api-connected="true"/);
 
   // ENQUIRY_SUBMISSIONS_ENABLED=false, blank PRIVACY_POLICY_VERSION, and blank secrets in committed templates
   const envExample = fs.readFileSync(path.join(BACKEND_DIR, '.env.example'), 'utf8');

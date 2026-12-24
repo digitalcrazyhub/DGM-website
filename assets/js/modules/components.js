@@ -154,6 +154,23 @@ function mountFloatingActions(markup) {
   return true;
 }
 
+function mountGlobalCta(markup) {
+  const container = document.getElementById('cta-container');
+  if (!container) return true;
+  if (container.dataset.componentLoaded === 'true') return true;
+  if (typeof markup !== 'string' || markup.trim() === '') return false;
+
+  const fragment = parseComponent(markup, 'global-cta.html');
+  const section = fragment.querySelector('section.c-cta-band');
+  if (!section) return false;
+
+  stripUnsafeElements(section);
+  resolveComponentLinks(section);
+  container.replaceChildren(document.importNode(section, true));
+  container.dataset.componentLoaded = 'true';
+  return true;
+}
+
 async function loadComponent(name, mount) {
   try {
     return mount(await fetchComponent(name)) !== false;
@@ -165,11 +182,13 @@ async function loadComponent(name, mount) {
 
 export function loadGlobalComponents() {
   if (!loadPromise) {
+    const hasCtaContainer = document.getElementById('cta-container') !== null;
     loadPromise = Promise.all([
       loadComponent('header.html', mountHeader),
       loadComponent('footer.html', mountFooter),
       loadComponent('floating-actions.html', mountFloatingActions),
-    ]).then(([header, footer, floatingActions]) => ({ header, footer, floatingActions }));
+      hasCtaContainer ? loadComponent('global-cta.html', mountGlobalCta) : Promise.resolve(true),
+    ]).then(([header, footer, floatingActions, cta]) => ({ header, footer, floatingActions, cta }));
   }
 
   return loadPromise;

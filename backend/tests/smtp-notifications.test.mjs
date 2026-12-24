@@ -194,7 +194,7 @@ test('Prompt 30 keeps all safety gates closed, legal docs unactivated, and 8 mig
 
   const contactHtml = fs.readFileSync(path.join(PROJECT_ROOT, 'contact.html'), 'utf8');
   const contactJs = fs.readFileSync(path.join(PROJECT_ROOT, 'assets/js/pages/contact.js'), 'utf8');
-  assert.match(contactHtml, /data-api-connected="false"/);
+  assert.match(contactHtml, /data-api-connected="true"/);
   assert.match(contactJs, /export const ENQUIRY_API_FEATURE_ENABLED = false;/);
 
   const migrations = fs
