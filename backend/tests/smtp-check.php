@@ -114,7 +114,7 @@ $enquiry = new Enquiry(
 $template = new EnquiryEmailTemplate();
 $rendered = $template->buildCompanyNotification($enquiry, $appCfg);
 
-$assertTrue(str_contains($rendered['subject'], 'DGM-2026-AB12CD34'), 'Subject contains enquiry reference code');
+$assertTrue($rendered['subject'] === 'New Website Enquiry – DGM Facility Services', 'Subject matches approved admin notification subject');
 $assertTrue(!str_contains($rendered['subject'], "\r") && !str_contains($rendered['subject'], "\n"), 'Subject contains zero CR/LF');
 $assertTrue(str_contains($rendered['html'], '&lt;script&gt;alert(1)&lt;/script&gt;'), 'HTML escapes customer name XSS attempt');
 $assertTrue(str_contains($rendered['html'], '&lt;b&gt;Urgent&lt;/b&gt;'), 'HTML escapes customer message markup');
@@ -129,7 +129,7 @@ $assertTrue(
 
 // 2b. Customer confirmation template escaping & exclusion of internal data
 $customerRendered = $template->buildCustomerConfirmation($enquiry, $appCfg);
-$assertTrue(str_contains($customerRendered['subject'], 'DGM-2026-AB12CD34'), 'Customer confirmation subject contains reference code');
+$assertTrue($customerRendered['subject'] === 'Your Enquiry Has Been Received – DGM Facility Services', 'Customer confirmation subject matches approved subject');
 $assertTrue(str_contains($customerRendered['html'], '&lt;script&gt;alert(1)&lt;/script&gt;'), 'Customer confirmation escapes XSS in name');
 $assertTrue(
     !str_contains($customerRendered['html'], '203.0.113.45')
@@ -165,6 +165,9 @@ $fakeSuccessTransport = new class {
     public array $SMTPOptions = [];
     public string $CharSet = '';
     public string $Encoding = '';
+    public string $XMailer = '';
+    public string $Sender = '';
+    public string $Hostname = '';
     public string $Subject = '';
     public string $Body = '';
     public string $AltBody = '';

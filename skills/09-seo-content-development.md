@@ -41,7 +41,7 @@ Author genuinely useful, corporate-grade, Chennai-focused website copy and imple
    - Unique `<title>` (`50–60 chars`), `<meta name="description">` (`145–155 chars`), self-referencing HTTPS `<link rel="canonical">`, and Open Graph / Twitter tags.
    - Single `<h1>` aligned to its Chennai target keyword, service-specific introduction, realistic Scope of Work, practical Chennai maintenance guidance, property/customer relevance, useful FAQs, and a pre-selected enquiry CTA (`?service=<exact-slug>`).
 4. **Honest Schema.org JSON-LD Only:**
-   - `HomeAndConstructionBusiness` (`LocalBusiness`) on Homepage & Contact page using verified Hasthinapuram address, email, and Chennai `areaServed` (append `telephone`/`openingHoursSpecification`/`logo` ONLY after confirmation; **never** add `aggregateRating` or fake reviews).
+   - `HomeAndConstructionBusiness` (`LocalBusiness`) on Homepage & Contact page using verified Ekkattuthangal address, email, and Chennai `areaServed` (append `telephone`/`openingHoursSpecification`/`logo` ONLY after confirmation; **never** add `aggregateRating` or fake reviews).
    - `Service` JSON-LD on each of the 9 service pages referencing `@id: https://dgmfacilityservices.com/#organization`.
    - `BreadcrumbList` JSON-LD on all 15 interior pages mirroring visible breadcrumb UI.
    - `FAQPage` JSON-LD **only** for FAQs visibly rendered on the same page.

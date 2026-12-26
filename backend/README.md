@@ -17,7 +17,7 @@ Core PHP 8.4 backend for the DGM Facility Services **public website only**. The 
 
 ## 2. Layout (36 Classes in `backend/app/`)
 
-Package footprint (including `vendor/`, excluding `storage/logs/` and `.env`): **`0.89 MB`** (`0.36 MB` without `vendor/`). A standalone DDL snapshot mirroring migrations `001`–`014` also exists at project root `database/schema.sql`.
+Package footprint (including `vendor/`, excluding `storage/logs/` and `.env`): **`0.89 MB`** (`0.36 MB` without `vendor/`). A standalone 4-table public-website SQL schema exists at `backend/database/schema.sql`.
 
 | Path | Count | Contents |
 | --- | ---: | --- |

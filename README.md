@@ -5,7 +5,7 @@
 
 Official website: https://dgmfacilityservices.com  
 Contact: dgmfacilityservices@gmail.com  
-Location: Hasthinapuram, Chennai, Tamil Nadu, India
+Location: Ekkattuthangal, Chennai, Tamil Nadu, India
 
 DGM Facility Services is a Chennai-based partnership providing residential and commercial property maintenance across nine approved service categories.
 
@@ -56,7 +56,7 @@ Following the client decision to retire the admin panel and CMS, this repository
 │   ├── tests/                  Backend contract, SMTP, DB, foundation, and integration tests
 │   ├── .env.example            Environment template (copy to .env; never commit .env)
 │   └── composer.json           phpmailer/phpmailer ^7.5 (locked at v7.5.0)
-├── database/schema.sql         Standalone DDL snapshot mirroring backend/database/migrations/001–014
+├── backend/database/schema.sql Standalone 4-table public-website SQL schema
 ├── doc/reference_image/        Design reference image (not deployed)
 ├── scripts/build.php           Compiles root HTML + static assets + api shim into dist/
 ├── tests/

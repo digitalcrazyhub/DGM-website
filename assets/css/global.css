@@ -178,12 +178,14 @@ h6 {
   line-height: var(--leading-body);
   color: var(--ink);
   max-width: var(--measure-body);
+  text-align: justify;
 }
 
 .t-sm {
   font-size: var(--text-sm);
   line-height: var(--leading-sm);
   color: var(--muted);
+  text-align: justify;
 }
 
 .t-xs {

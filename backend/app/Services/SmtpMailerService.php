@@ -27,6 +27,7 @@ final class SmtpMailerService
     public const STATUS_DISABLED = 'disabled';
     public const STATUS_TEMPORARY_FAILURE = 'temporary_failure';
     public const STATUS_CONFIGURATION_ERROR = 'configuration_error';
+    public const STATUS_INVALID_RECIPIENT = 'invalid_recipient';
     public const STATUS_ALREADY_NOTIFIED = 'already_notified';
 
     private const MAX_STORED_ERROR_LENGTH = 500;
@@ -149,11 +150,17 @@ final class SmtpMailerService
                 ],
             ];
             $mailer->CharSet = 'UTF-8';
-            $mailer->Encoding = 'base64';
+            $mailer->Encoding = 'quoted-printable';
+            $mailer->XMailer = ' ';
+            $mailer->Sender = $this->mailConfig->fromAddress;
+            $fromDomain = substr(strrchr($this->mailConfig->fromAddress, '@') ?: '', 1);
+            if ($fromDomain !== '') {
+                $mailer->Hostname = $fromDomain;
+            }
 
             $mailer->setFrom(
                 $this->mailConfig->fromAddress,
-                $this->stripHeaderControls($this->mailConfig->fromName)
+                'DGM Website Enquiry'
             );
             $mailer->addAddress(
                 $this->mailConfig->toAddress,
@@ -181,10 +188,13 @@ final class SmtpMailerService
             }
 
             $notifiedAtUtc = gmdate('Y-m-d H:i:s');
-            $this->logger?->info('Company enquiry notification email delivered', [
+            $this->logger?->info('Company enquiry notification email accepted by SMTP', [
                 'reference_code' => $enquiry->referenceCode,
                 'status' => self::STATUS_SENT,
-                'notified_at_utc' => $notifiedAtUtc,
+                'channel' => 'admin_notification',
+                'recipient' => $this->maskEmail($this->mailConfig->toAddress),
+                'reply_to' => $this->maskEmail($cleanReplyEmail),
+                'accepted_at_utc' => $notifiedAtUtc,
             ], 'mail');
 
             return [
@@ -247,7 +257,18 @@ final class SmtpMailerService
                 ];
             }
 
-            $result = $this->sendEnquiryNotification($enquiry);
+            $result = [
+                'status' => self::STATUS_TEMPORARY_FAILURE,
+                'notified_at_utc' => null,
+                'error_summary' => 'Company enquiry notification failed unexpectedly.',
+            ];
+            try {
+                $result = $this->sendEnquiryNotification($enquiry);
+            } catch (Throwable $exception) {
+                $summary = $this->sanitizeMailException($exception->getMessage(), self::STATUS_TEMPORARY_FAILURE);
+                $this->logMailFailure($enquiry->referenceCode, self::STATUS_TEMPORARY_FAILURE, $summary);
+                $result['error_summary'] = $summary;
+            }
 
             if ($result['status'] === self::STATUS_SENT && $result['notified_at_utc'] !== null) {
                 $repository->updateMailDeliverySuccessIfPending($enquiry->id, $result['notified_at_utc']);
@@ -255,8 +276,23 @@ final class SmtpMailerService
                 $repository->updateMailDeliveryFailureIfPending($enquiry->id, $result['error_summary']);
             }
 
-            // Send customer confirmation auto-reply without affecting company lead tracking
-            $this->sendCustomerConfirmation($enquiry);
+            // Send customer confirmation auto-reply independently so failure of either email never blocks the other
+            $customerResult = [
+                'status' => self::STATUS_TEMPORARY_FAILURE,
+                'notified_at_utc' => null,
+                'error_summary' => 'Customer confirmation failed unexpectedly.',
+            ];
+            try {
+                $customerResult = $this->sendCustomerConfirmation($enquiry);
+            } catch (Throwable $exception) {
+                $summary = $this->sanitizeMailException($exception->getMessage(), self::STATUS_TEMPORARY_FAILURE);
+                $this->logCustomerMailFailure($enquiry->referenceCode, self::STATUS_TEMPORARY_FAILURE, $summary);
+                $customerResult['error_summary'] = $summary;
+            }
+
+            $result['admin_email_accepted'] = $result['status'] === self::STATUS_SENT;
+            $result['customer_email_accepted'] = $customerResult['status'] === self::STATUS_SENT;
+            $result['customer_status'] = $customerResult['status'];
 
             return $result;
         } finally {
@@ -307,7 +343,34 @@ final class SmtpMailerService
             }
         }
 
+        foreach ([
+            '550 5.1.1',
+            '550-5.1.1',
+            'user unknown',
+            'does not exist',
+            'recipient address rejected',
+            'no such user',
+            'mailbox unavailable',
+        ] as $recipientNeedle) {
+            if (str_contains($lower, $recipientNeedle)) {
+                return self::STATUS_INVALID_RECIPIENT;
+            }
+        }
+
         return self::STATUS_TEMPORARY_FAILURE;
+    }
+
+    private function maskEmail(string $email): string
+    {
+        $clean = trim($email);
+        $atPos = strrpos($clean, '@');
+        if ($atPos === false || $atPos === 0) {
+            return '[INVALID]';
+        }
+        $local = substr($clean, 0, $atPos);
+        $domain = substr($clean, $atPos + 1);
+        $visible = mb_substr($local, 0, min(2, mb_strlen($local, 'UTF-8')), 'UTF-8');
+        return $visible . '***@' . $domain;
     }
 
     private function sanitizeMailException(string $rawMessage, string $classification): string
@@ -425,7 +488,16 @@ final class SmtpMailerService
                 ],
             ];
             $mailer->CharSet = 'UTF-8';
-            $mailer->Encoding = 'base64';
+            $mailer->Encoding = 'quoted-printable';
+            $mailer->XMailer = ' ';
+            $mailer->Sender = $this->mailConfig->fromAddress;
+            $fromDomain = substr(strrchr($this->mailConfig->fromAddress, '@') ?: '', 1);
+            if ($fromDomain !== '') {
+                $mailer->Hostname = $fromDomain;
+            }
+            if (method_exists($mailer, 'addCustomHeader')) {
+                $mailer->addCustomHeader('Auto-Submitted', 'auto-replied');
+            }
 
             $mailer->setFrom(
                 $this->mailConfig->fromAddress,
@@ -456,10 +528,13 @@ final class SmtpMailerService
             }
 
             $notifiedAtUtc = gmdate('Y-m-d H:i:s');
-            $this->logger?->info('Customer enquiry confirmation email delivered', [
+            $this->logger?->info('Customer enquiry confirmation email accepted by SMTP', [
                 'reference_code' => $enquiry->referenceCode,
                 'status' => self::STATUS_SENT,
-                'notified_at_utc' => $notifiedAtUtc,
+                'channel' => 'customer_auto_reply',
+                'recipient' => $this->maskEmail($cleanCustomerEmail),
+                'reply_to' => $this->maskEmail($this->mailConfig->toAddress),
+                'accepted_at_utc' => $notifiedAtUtc,
             ], 'mail');
 
             return [

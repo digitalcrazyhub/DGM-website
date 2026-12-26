@@ -10,7 +10,7 @@ These skills define project-specific engineering standards for the DGM Facility 
 
 - **Business:** DGM Facility Services — Doorstep General Maintenance
 - **Tagline:** Quality Work. Every Time.
-- **Location:** Hasthinapuram, Chennai, Tamil Nadu, India
+- **Location:** Ekkattuthangal, Chennai, Tamil Nadu, India
 - **Email:** dgmfacilityservices@gmail.com
 - **Website:** https://dgmfacilityservices.com
 - **Stack:** HTML5, CSS3 (**Soft Card UI** per `02-ui-ux-design.md`, Google Fonts `Poppins`), vanilla JavaScript ES modules, Fetch API, Core PHP 8.4, MySQL/MariaDB (PDO), PHPMailer (`^7.5`), JSON APIs

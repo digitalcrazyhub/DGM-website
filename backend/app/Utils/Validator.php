@@ -108,6 +108,7 @@ final class Validator
                 $errors['email'] = 'Please enter your email address.';
             } elseif (
                 strlen($email) > self::MAX_EMAIL_LENGTH
+                || filter_var($email, FILTER_VALIDATE_EMAIL) === false
                 || !self::hasValidEmailLocalPart($email)
                 || !self::hasValidEmailDomain($email)
             ) {

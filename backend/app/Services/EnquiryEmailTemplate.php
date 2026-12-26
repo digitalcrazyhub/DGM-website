@@ -35,13 +35,7 @@ final class EnquiryEmailTemplate
         $location = Sanitizer::cleanSingleLine($enquiry->location);
         $messageText = Sanitizer::cleanMultiLine($enquiry->message);
 
-        $subjectRaw = sprintf(
-            '[DGM Enquiry] %s — %s (%s)',
-            $referenceCode,
-            $this->cleanHeaderText($enquiryTypeLabel),
-            $this->cleanHeaderText($serviceLabel)
-        );
-        $subject = mb_substr($subjectRaw, 0, 180, 'UTF-8');
+        $subject = 'New Website Enquiry – DGM Facility Services';
 
         $html = $this->renderHtml(
             referenceCode: $referenceCode,
@@ -94,12 +88,7 @@ final class EnquiryEmailTemplate
         $location = Sanitizer::cleanSingleLine($enquiry->location);
         $messageText = Sanitizer::cleanMultiLine($enquiry->message);
 
-        $subject = mb_substr(
-            sprintf('Thank You for Contacting DGM Facility Services — %s', $referenceCode),
-            0,
-            180,
-            'UTF-8'
-        );
+        $subject = 'Your Enquiry Has Been Received – DGM Facility Services';
 
         $esc = static fn (string $v): string => Sanitizer::escapeHtml($v);
         $messageHtml = $messageText !== ''
@@ -123,13 +112,13 @@ final class EnquiryEmailTemplate
           <td style="background-color:#0b7aff;background-image:linear-gradient(135deg,#0066ff 0%,#0b7aff 52%,#1d8cff 100%);padding:24px 36px 48px;">
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
               <tr>
-                <td align="right" style="padding-bottom:28px;">
-                  <span style="font-size:20px;font-weight:700;letter-spacing:-0.4px;color:#ffffff;">DGM<sup style="font-size:10px;color:#f2c34b;">&#9679;</sup></span>
+                <td align="left" style="padding-bottom:18px;">
+                  <span style="font-size:15px;font-weight:700;letter-spacing:0.4px;color:#ffffff;">DGM Facility Services</span>
                 </td>
               </tr>
               <tr>
-                <td align="center" style="padding:10px 0 18px;">
-                  <h1 style="margin:0;font-size:24px;line-height:1.3;letter-spacing:0.6px;text-transform:uppercase;color:#ffffff;font-weight:700;">THANK YOU FOR<br>CONTACTING US!</h1>
+                <td align="left" style="padding:4px 0 8px;">
+                  <h1 style="margin:0;font-size:22px;line-height:1.3;color:#ffffff;font-weight:600;">Enquiry Confirmation</h1>
                 </td>
               </tr>
             </table>
@@ -139,7 +128,7 @@ final class EnquiryEmailTemplate
           <td style="padding:36px 40px 10px;">
             <h2 style="margin:0 0 16px;font-size:17px;line-height:1.4;color:#0f172a;font-weight:700;">Hello {$esc($fullName)},</h2>
             <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#475569;">
-              Thank you for reaching out to DGM Facility Services. We have received your property maintenance enquiry and our team will review it and get back to you shortly.
+              Thank you for contacting DGM Facility Services. We have received your property maintenance enquiry and our team will review your details and respond shortly.
             </p>
             <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#0f172a;font-weight:600;">Summary of your enquiry:</p>
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 20px;">
@@ -163,12 +152,12 @@ final class EnquiryEmailTemplate
               </tr>
             </table>
             <p style="margin:0 0 26px;font-size:13px;line-height:1.6;color:#64748b;">
-              Need to add any extra details? Simply reply to this email and quote your reference number.
+              If you would like to share additional details or photos, simply reply directly to this email and quote reference <strong>{$esc($referenceCode)}</strong>.
             </p>
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
               <tr>
-                <td align="center" style="padding:0 0 28px;">
-                  <a href="https://dgmfacilityservices.com" style="display:inline-block;padding:12px 34px;background-color:#0b7aff;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:999px;">Visit Our Website</a>
+                <td align="center" style="padding:0 0 24px;">
+                  <a href="mailto:dgmfacilityservices@gmail.com?subject=Re:%20{$esc($referenceCode)}" style="display:inline-block;padding:12px 30px;background-color:#0b7aff;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:999px;">Reply to DGM Facility Services</a>
                 </td>
               </tr>
             </table>
@@ -178,18 +167,17 @@ final class EnquiryEmailTemplate
           <td style="padding:20px 40px 28px;border-top:1px solid #eef1f5;">
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
               <tr>
-                <td valign="top" style="font-size:12px;line-height:1.6;color:#94a3b8;">
-                  Regards, DGM Facility Services<br>
-                  Hasthinapuram, Chennai
+                <td valign="top" style="font-size:12px;line-height:1.6;color:#64748b;">
+                  DGM Facility Services<br>
+                  No. 57, Jawaharlal Nehru Main Road, Ekkattuthangal, Chennai – 600032
                 </td>
-                <td valign="top" align="right" style="font-size:12px;line-height:1.6;color:#94a3b8;">
-                  <a href="https://dgmfacilityservices.com" style="color:#94a3b8;text-decoration:none;">dgmfacilityservices.com</a><br>
-                  <a href="mailto:dgmfacilityservices@gmail.com" style="color:#94a3b8;text-decoration:none;">dgmfacilityservices@gmail.com</a>
+                <td valign="top" align="right" style="font-size:12px;line-height:1.6;color:#64748b;">
+                  <a href="mailto:dgmfacilityservices@gmail.com" style="color:#64748b;text-decoration:none;">dgmfacilityservices@gmail.com</a>
                 </td>
               </tr>
               <tr>
-                <td colspan="2" style="padding-top:18px;font-size:11px;line-height:1.5;color:#cbd5e1;">
-                  This is an automated confirmation for your enquiry submitted on DGM Facility Services.
+                <td colspan="2" style="padding-top:14px;font-size:11px;line-height:1.5;color:#94a3b8;">
+                  You received this confirmation because an enquiry was submitted using this email address.
                 </td>
               </tr>
             </table>
@@ -221,7 +209,7 @@ HTML;
             $messageText !== '' ? $messageText : 'No message provided.',
             '----------------------------------------------------',
             'If you need to add details, reply to this email or write to dgmfacilityservices@gmail.com.',
-            'DGM Facility Services — Hasthinapuram, Chennai, Tamil Nadu',
+            'DGM Facility Services — Ekkattuthangal, Chennai, Tamil Nadu',
         ]);
 
         return [
@@ -306,13 +294,13 @@ HTML;
           <td style="background-color:#0b7aff;background-image:linear-gradient(135deg,#0066ff 0%,#0b7aff 52%,#1d8cff 100%);padding:24px 36px 48px;">
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
               <tr>
-                <td align="right" style="padding-bottom:28px;">
-                  <span style="font-size:20px;font-weight:700;letter-spacing:-0.4px;color:#ffffff;">DGM<sup style="font-size:10px;color:#f2c34b;">&#9679;</sup></span>
+                <td align="left" style="padding-bottom:18px;">
+                  <span style="font-size:15px;font-weight:700;letter-spacing:0.4px;color:#ffffff;">DGM Facility Services</span>
                 </td>
               </tr>
               <tr>
-                <td align="center" style="padding:10px 0 18px;">
-                  <h1 style="margin:0;font-size:24px;line-height:1.3;letter-spacing:0.6px;text-transform:uppercase;color:#ffffff;font-weight:700;">NEW ENQUIRY<br>RECEIVED!</h1>
+                <td align="left" style="padding:4px 0 8px;">
+                  <h1 style="margin:0;font-size:22px;line-height:1.3;color:#ffffff;font-weight:600;">New Website Enquiry</h1>
                 </td>
               </tr>
             </table>
@@ -320,9 +308,9 @@ HTML;
         </tr>
         <tr>
           <td style="padding:36px 40px 10px;">
-            <h2 style="margin:0 0 16px;font-size:17px;line-height:1.4;color:#0f172a;font-weight:700;">New Lead Notification — {$esc($referenceCode)}</h2>
+            <h2 style="margin:0 0 16px;font-size:17px;line-height:1.4;color:#0f172a;font-weight:700;">Enquiry Reference: {$esc($referenceCode)}</h2>
             <p style="margin:0 0 16px;font-size:14px;line-height:1.65;color:#475569;">
-              A new property maintenance enquiry has been submitted through the DGM Facility Services website and saved to your database.
+              A new property maintenance enquiry has been submitted and saved in the database.
             </p>
             <p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#0f172a;font-weight:600;">Enquiry details:</p>
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin:0 0 20px;">
@@ -353,12 +341,12 @@ HTML;
               </tr>
             </table>
             <p style="margin:0 0 26px;font-size:13px;line-height:1.6;color:#64748b;">
-              Click below to reply directly to the customer with their reference number.
+              Reply directly to this email to respond to the customer.
             </p>
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
               <tr>
-                <td align="center" style="padding:0 0 28px;">
-                  <a href="mailto:{$esc($email)}?subject=Re:%20{$esc($referenceCode)}" style="display:inline-block;padding:12px 34px;background-color:#0b7aff;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:999px;">Reply to Customer</a>
+                <td align="center" style="padding:0 0 24px;">
+                  <a href="mailto:{$esc($email)}?subject=Re:%20{$esc($referenceCode)}" style="display:inline-block;padding:12px 30px;background-color:#0b7aff;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:999px;">Reply to Customer</a>
                 </td>
               </tr>
             </table>
@@ -368,18 +356,17 @@ HTML;
           <td style="padding:20px 40px 28px;border-top:1px solid #eef1f5;">
             <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
               <tr>
-                <td valign="top" style="font-size:12px;line-height:1.6;color:#94a3b8;">
+                <td valign="top" style="font-size:12px;line-height:1.6;color:#64748b;">
                   DGM Facility Services<br>
-                  Hasthinapuram, Chennai
+                  No. 57, Jawaharlal Nehru Main Road, Ekkattuthangal, Chennai – 600032
                 </td>
-                <td valign="top" align="right" style="font-size:12px;line-height:1.6;color:#94a3b8;">
-                  <a href="https://dgmfacilityservices.com" style="color:#94a3b8;text-decoration:none;">dgmfacilityservices.com</a><br>
-                  <a href="mailto:dgmfacilityservices@gmail.com" style="color:#94a3b8;text-decoration:none;">dgmfacilityservices@gmail.com</a>
+                <td valign="top" align="right" style="font-size:12px;line-height:1.6;color:#64748b;">
+                  <a href="mailto:dgmfacilityservices@gmail.com" style="color:#64748b;text-decoration:none;">dgmfacilityservices@gmail.com</a>
                 </td>
               </tr>
               <tr>
-                <td colspan="2" style="padding-top:18px;font-size:11px;line-height:1.5;color:#cbd5e1;">
-                  Internal company notification generated for a stored website enquiry. Reply directly to respond to the customer.
+                <td colspan="2" style="padding-top:14px;font-size:11px;line-height:1.5;color:#94a3b8;">
+                  Internal notification for a stored DGM Facility Services website enquiry.
                 </td>
               </tr>
             </table>

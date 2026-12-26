@@ -48,176 +48,27 @@
 <body>
   <header id="navbar-container" class="site-header"></header>
   <main id="main-content">
-    <!-- Section 1: 404 Error & Primary Recovery Actions -->
+    <!-- Section 1: Minimal 404 Hero -->
     <section id="error-404" class="p-404-hero" aria-labelledby="error-404-title">
-      <div class="l-container">
-        <div class="p-404-grid" data-animate="fade-up">
-          <div class="p-404-content">
-            <span class="p-404-eyebrow">Error 404 &middot; Missing Route</span>
-            <p class="p-404-code">4<span class="p-404-code__accent">0</span>4</p>
-            <h1 id="error-404-title" class="p-404-title">Oops! Page Not Found</h1>
-            <p class="p-404-lead">
-              The page you&rsquo;re looking for may have been moved, removed, or is temporarily unavailable.
-            </p>
-            <p class="p-404-subcopy">
-              We can help you find your way back.
-            </p>
-
-            <div class="p-404-actions">
-              <a class="c-btn c-btn--primary c-btn--lg" href="index.html">
-                <span>Back to Homepage</span>
-                <svg class="c-icon c-icon--sm c-icon--arrow" aria-hidden="true" focusable="false">
-                  <use href="assets/icons/lucide-sprite.svg#icon-arrow-right"></use>
-                </svg>
-              </a>
-              <a class="c-btn c-btn--secondary c-btn--lg" href="services.html">
-                <span>Explore Our Services</span>
-              </a>
-              <a class="c-btn c-btn--ghost c-btn--lg" href="contact.html">
-                <span>Contact Us</span>
-              </a>
-            </div>
-
-            <p class="p-404-contact-note">
-              Need direct assistance? Write to our Chennai office at
-              <a href="mailto:dgmfacilityservices@gmail.com">dgmfacilityservices@gmail.com</a>.
-            </p>
+      <div class="p-404-gridlines" aria-hidden="true"></div>
+      <p class="p-404-watermark" aria-hidden="true">404</p>
+      <div class="l-container p-404-inner">
+        <div class="p-404-content" data-animate="stagger">
+          <h1 id="error-404-title" class="p-404-title" data-animate="fade-up">Page Not Found</h1>
+          <p class="p-404-lead" data-animate="fade-up">
+            The page you are looking for may have been moved, removed or is temporarily unavailable.
+          </p>
+          <div class="p-404-actions" data-animate="fade-up">
+            <a class="c-btn c-btn--dark c-btn--lg p-404-btn-primary" href="index.html">
+              <span>Go to Homepage</span>
+              <svg class="c-icon c-icon--sm c-icon--arrow" aria-hidden="true" focusable="false">
+                <use href="assets/icons/lucide-sprite.svg#icon-arrow-right"></use>
+              </svg>
+            </a>
+            <a class="c-btn c-btn--lg p-404-btn-secondary" href="contact.html">
+              <span>Contact Us</span>
+            </a>
           </div>
-
-          <aside class="p-404-visual" data-surface="dark" aria-label="DGM Facility Services Property Maintenance Mark">
-            <svg
-              class="p-404-visual__svg"
-              viewBox="0 0 360 220"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <!-- Architectural blueprint elevation inspired by residential and commercial property upkeep -->
-              <rect x="16" y="16" width="328" height="188" rx="10" stroke="rgba(255,255,255,0.14)" stroke-width="1.5" />
-              <line x1="16" y1="164" x2="344" y2="164" stroke="rgba(242,195,75,0.45)" stroke-width="1.5" />
-
-              <!-- Commercial building profile -->
-              <rect x="52" y="54" width="112" height="110" rx="4" fill="#183D6E" stroke="#CBD5E1" stroke-width="1.5" />
-              <rect x="70" y="72" width="22" height="18" rx="2" fill="#0B1F3B" stroke="#93C5FD" stroke-width="1.2" />
-              <rect x="104" y="72" width="22" height="18" rx="2" fill="#0B1F3B" stroke="#93C5FD" stroke-width="1.2" />
-              <rect x="138" y="72" width="14" height="18" rx="2" fill="#0B1F3B" stroke="#93C5FD" stroke-width="1.2" />
-              <rect x="70" y="102" width="22" height="18" rx="2" fill="#0B1F3B" stroke="#93C5FD" stroke-width="1.2" />
-              <rect x="104" y="102" width="22" height="18" rx="2" fill="#0B1F3B" stroke="#93C5FD" stroke-width="1.2" />
-              <rect x="138" y="102" width="14" height="18" rx="2" fill="#0B1F3B" stroke="#93C5FD" stroke-width="1.2" />
-              <rect x="94" y="134" width="28" height="30" rx="2" fill="#0B1F3B" stroke="#F2C34B" stroke-width="1.5" />
-
-              <!-- Residential pitched roof profile -->
-              <path d="M180 164V104L244 62L308 104V164H180Z" fill="#102D55" stroke="#FFFFFF" stroke-width="1.5" stroke-linejoin="round" />
-              <path d="M170 110L244 60L318 110" stroke="#F2C34B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-              <rect x="206" y="114" width="28" height="22" rx="2" fill="#0B1F3B" stroke="#93C5FD" stroke-width="1.2" />
-              <rect x="252" y="114" width="30" height="50" rx="2" fill="#0B1F3B" stroke="#F2C34B" stroke-width="1.5" />
-
-              <!-- Compass / route guide ring -->
-              <circle cx="298" cy="52" r="18" fill="#0B1F3B" stroke="#F2C34B" stroke-width="1.5" />
-              <path d="M298 42V62M288 52H308" stroke="#93C5FD" stroke-width="1.5" stroke-linecap="round" />
-            </svg>
-
-            <div class="p-404-visual__caption">
-              <p class="p-404-visual__brand">DGM Facility Services</p>
-              <p class="p-404-visual__tagline">Doorstep General Maintenance &middot; Quality Work. Every Time.</p>
-              <p class="p-404-visual__desc">
-                Residential and commercial property maintenance across Chennai delivered by our own technician team.
-              </p>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- Section 2: Additional Helpful Navigation -->
-    <section id="helpful-navigation" class="p-404-links-section" aria-labelledby="helpful-links-heading">
-      <div class="l-container">
-        <div class="p-404-links-header">
-          <h2 id="helpful-links-heading">Popular Website Destinations</h2>
-          <p>Jump directly to one of our core pages covering company overview, property sectors, or contract planning.</p>
-        </div>
-
-        <div class="p-404-cards" data-animate="stagger">
-          <a class="c-helpful-card" href="about.html">
-            <div>
-              <span class="c-helpful-card__icon" aria-hidden="true">
-                <svg class="c-icon" aria-hidden="true" focusable="false">
-                  <use href="assets/icons/lucide-sprite.svg#icon-users"></use>
-                </svg>
-              </span>
-              <h3 class="c-helpful-card__title">About Us</h3>
-              <p class="c-helpful-card__desc">
-                Learn about DGM Facility Services, our Hasthinapuram Chennai base, and our own technician team.
-              </p>
-            </div>
-            <span class="c-helpful-card__cta">
-              <span>Visit About Us</span>
-              <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false">
-                <use href="assets/icons/lucide-sprite.svg#icon-arrow-right"></use>
-              </svg>
-            </span>
-          </a>
-
-          <a class="c-helpful-card" href="services.html#service-catalogue">
-            <div>
-              <span class="c-helpful-card__icon" aria-hidden="true">
-                <svg class="c-icon" aria-hidden="true" focusable="false">
-                  <use href="assets/icons/lucide-sprite.svg#icon-home"></use>
-                </svg>
-              </span>
-              <h3 class="c-helpful-card__title">Residential Services</h3>
-              <p class="c-helpful-card__desc">
-                Maintenance support for individual homes, apartments, and residential associations in Chennai.
-              </p>
-            </div>
-            <span class="c-helpful-card__cta">
-              <span>Explore Residential</span>
-              <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false">
-                <use href="assets/icons/lucide-sprite.svg#icon-arrow-right"></use>
-              </svg>
-            </span>
-          </a>
-
-          <a class="c-helpful-card" href="services.html#service-catalogue">
-            <div>
-              <span class="c-helpful-card__icon" aria-hidden="true">
-                <svg class="c-icon" aria-hidden="true" focusable="false">
-                  <use href="assets/icons/lucide-sprite.svg#icon-building-2"></use>
-                </svg>
-              </span>
-              <h3 class="c-helpful-card__title">Commercial Services</h3>
-              <p class="c-helpful-card__desc">
-                Structured property upkeep for offices, workplaces, and commercial buildings across Chennai.
-              </p>
-            </div>
-            <span class="c-helpful-card__cta">
-              <span>Explore Commercial</span>
-              <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false">
-                <use href="assets/icons/lucide-sprite.svg#icon-arrow-right"></use>
-              </svg>
-            </span>
-          </a>
-
-          <a class="c-helpful-card" href="contact.html?type=maintenance_contract">
-            <div>
-              <span class="c-helpful-card__icon" aria-hidden="true">
-                <svg class="c-icon" aria-hidden="true" focusable="false">
-                  <use href="assets/icons/lucide-sprite.svg#icon-file-check"></use>
-                </svg>
-              </span>
-              <h3 class="c-helpful-card__title">Maintenance Contracts</h3>
-              <p class="c-helpful-card__desc">
-                Discuss tailored ongoing residential and commercial maintenance arrangements with our team.
-              </p>
-            </div>
-            <span class="c-helpful-card__cta">
-              <span>View Maintenance Contracts</span>
-              <svg class="c-icon c-icon--sm" aria-hidden="true" focusable="false">
-                <use href="assets/icons/lucide-sprite.svg#icon-arrow-right"></use>
-              </svg>
-            </span>
-          </a>
         </div>
       </div>
     </section>
