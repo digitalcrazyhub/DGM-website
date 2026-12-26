@@ -2256,19 +2256,36 @@ ul.c-safety-notice__list,
    ========================================================================== */
 .c-float-actions {
   position: fixed;
-  right: var(--s4);
+  right: calc(var(--s4) + env(safe-area-inset-right, 0px));
   bottom: calc(var(--s4) + env(safe-area-inset-bottom, 0px));
   z-index: var(--z-floating);
   display: flex;
   flex-direction: column;
   gap: var(--s2);
+  transition:
+    opacity var(--dur-fast) var(--ease-standard),
+    transform var(--dur-fast) var(--ease-standard),
+    visibility var(--dur-fast) var(--ease-standard);
+}
+
+.c-float-actions.is-hidden-for-form {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(12px);
 }
 
 @media (min-width: 640px) {
   .c-float-actions {
-    right: var(--s6);
+    right: calc(var(--s6) + env(safe-area-inset-right, 0px));
     bottom: calc(var(--s6) + env(safe-area-inset-bottom, 0px));
     gap: var(--s3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-float-actions {
+    transition: none;
   }
 }
 
